@@ -4,7 +4,7 @@
 # this is a same-disk tarball, not off-site backup.
 #
 # Install once: crontab -e (as a user that can read /var/www/te4/media)
-#   0 3 * * * /var/www/te4/infra/backup-media.sh >> /var/log/te4-backup.log 2>&1
+#   0 3 * * * /bin/bash /var/www/te4/infra/backup-media.sh >> /var/log/te4-backup.log 2>&1
 
 set -e
 
