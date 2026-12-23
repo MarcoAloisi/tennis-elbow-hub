@@ -41,7 +41,9 @@ def _build_response(outfit: Outfit, avg: Any, cnt: Any) -> OutfitResponse:
 
 
 @router.get("", response_model=PaginatedOutfitResponse)
+@limiter.limit("60/minute")
 async def get_outfits(
+    request: Request,
     db: AsyncSession = Depends(get_db),
     category: str | None = None,
     search: str | None = None,
@@ -86,7 +88,8 @@ async def get_outfits(
 
 
 @router.get("/uploaders", response_model=list[str])
-async def get_uploaders(db: AsyncSession = Depends(get_db)) -> Any:
+@limiter.limit("60/minute")
+async def get_uploaders(request: Request, db: AsyncSession = Depends(get_db)) -> Any:
     """Get distinct uploader names for the author filter dropdown."""
     result = await db.execute(
         select(Outfit.uploader_name).distinct().order_by(Outfit.uploader_name)

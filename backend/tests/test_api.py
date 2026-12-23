@@ -13,7 +13,7 @@ class TestHealthEndpoints:
         assert response.status_code == 200
         data = response.json()
         assert "message" in data
-        assert "Tennis Tracker" in data["message"]
+        assert "Tennis Elbow Hub" in data["message"]
 
     def test_health_check(self, client: TestClient) -> None:
         """Test the health check endpoint."""

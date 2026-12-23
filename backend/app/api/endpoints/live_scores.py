@@ -377,6 +377,8 @@ async def websocket_live_scores(
         scraper: Scraper service for fetching scores.
     """
     await manager.connect(websocket)
+    if websocket not in manager.active_connections:
+        return  # rejected: server full
 
     # Rate limiting for client messages
     # Max messages per minute

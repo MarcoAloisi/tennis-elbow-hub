@@ -39,7 +39,9 @@ class ScraperService:
             self._client = httpx.AsyncClient(
                 timeout=httpx.Timeout(30.0),
                 follow_redirects=True,
-                verify=False,
+                # Upstream drops idle connections at 5s, which is also our polling
+                # interval: reusing one fails with "Server disconnected".
+                limits=httpx.Limits(keepalive_expiry=2.0),
                 headers={
                     "User-Agent": "TennisTracker/1.0",
                     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
@@ -258,7 +260,8 @@ class ScraperService:
     ) -> GameServerList:
         """Fetch servers with optional filters.
 
-        Uses cached data if available, otherwise triggers a fetch.
+        Reads the polling loop's cache only. It never fetches: with a cold cache
+        and the upstream down, every visitor's request would hit Managames.
 
         Args:
             surface: Filter by surface name (case-insensitive).
@@ -269,11 +272,9 @@ class ScraperService:
         Returns:
             Filtered GameServerList.
         """
-        # specific fetch logic changed to prefer cache
-        if self._cache:
-            result = self._cache
-        else:
-            result = await self.fetch_servers()
+        result = self._cache or GameServerList(
+            servers=[], total=0, timestamp=datetime.now(timezone.utc).isoformat()
+        )
 
         filtered = result.servers
 

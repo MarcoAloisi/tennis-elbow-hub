@@ -1,5 +1,6 @@
 """User Profile API endpoints."""
 
+import time
 from typing import Any
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile
@@ -174,7 +175,9 @@ async def upload_avatar(
         raise HTTPException(status_code=422, detail="Failed to upload avatar. Please try again.")
 
     profile = await _get_or_create_profile(user, db)
-    profile.avatar_url = public_url
+    # The path is stable per user and nginx serves /media/ as immutable for a
+    # year, so the URL has to change or browsers keep showing the old picture.
+    profile.avatar_url = f"{public_url}?v={int(time.time())}"
     await db.commit()
     await db.refresh(profile)
     return await _build_profile_out(profile)

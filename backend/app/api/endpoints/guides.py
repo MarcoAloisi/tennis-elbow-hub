@@ -152,7 +152,9 @@ async def get_guides(
 
 
 @router.get("/tags", response_model=list[str])
+@limiter.limit("60/minute")
 async def get_tags(
+    request: Request,
     db: AsyncSession = Depends(get_db),
 ) -> Any:
     """Get distinct tags across all guides."""
@@ -172,7 +174,9 @@ async def get_tags(
 
 
 @router.get("/{slug}", response_model=GuideResponse)
+@limiter.limit("60/minute")
 async def get_guide_by_slug(
+    request: Request,
     slug: str,
     db: AsyncSession = Depends(get_db),
 ) -> Any:
@@ -210,11 +214,11 @@ async def create_guide(
     # Upload thumbnail to Supabase Storage if provided
     if thumbnail is not None and thumbnail.size and thumbnail.size > 0:
         try:
-            content, ext = await local_storage.process_upload(thumbnail)
+            image_bytes, ext = await local_storage.process_upload(thumbnail)
             settings = get_settings()
             filename = f"{uuid.uuid4()}.{ext}"
             thumbnail_url = local_storage.save_file(
-                BUCKET_NAME, filename, content,
+                BUCKET_NAME, filename, image_bytes,
                 media_root=settings.media_root,
                 base_url=settings.media_base_url,
                 min_free_disk_mb=settings.min_free_disk_mb,
@@ -289,11 +293,11 @@ async def update_guide(
     new_thumbnail_url = guide.thumbnail_url
     if thumbnail is not None and thumbnail.size and thumbnail.size > 0:
         try:
-            content, ext = await local_storage.process_upload(thumbnail)
+            image_bytes, ext = await local_storage.process_upload(thumbnail)
             settings = get_settings()
             filename = f"{uuid.uuid4()}.{ext}"
             new_thumbnail_url = local_storage.save_file(
-                BUCKET_NAME, filename, content,
+                BUCKET_NAME, filename, image_bytes,
                 media_root=settings.media_root,
                 base_url=settings.media_base_url,
                 min_free_disk_mb=settings.min_free_disk_mb,

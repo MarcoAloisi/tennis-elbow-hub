@@ -117,7 +117,8 @@ async def upload_multiple_match_logs(
     summary="Get sample analysis",
     description="Returns a sample match analysis for testing purposes.",
 )
-async def get_sample_analysis() -> MatchAnalysisResponse:
+@limiter.limit("60/minute")
+async def get_sample_analysis(request: Request) -> MatchAnalysisResponse:
     """Get a sample match analysis for testing.
 
     Returns:
@@ -166,6 +167,7 @@ async def get_sample_analysis() -> MatchAnalysisResponse:
         points_on_second_serve_total=15,
         return_points_won=15,
         return_points_total=35,
+        return_winners=3,
         total_points_won=48,
     )
 
@@ -173,6 +175,7 @@ async def get_sample_analysis() -> MatchAnalysisResponse:
         break_points_won=2,
         break_points_total=4,
         break_games_won=2,
+        break_games_total=5,
         set_points_saved=0,
         match_points_saved=0,
     )
@@ -213,12 +216,14 @@ async def get_sample_analysis() -> MatchAnalysisResponse:
                     points_on_second_serve_total=12,
                     return_points_won=12,
                     return_points_total=30,
+                    return_winners=2,
                     total_points_won=42,
                 ),
                 break_points=BreakPointStats(
                     break_points_won=1,
                     break_points_total=3,
                     break_games_won=1,
+                    break_games_total=5,
                     set_points_saved=1,
                     match_points_saved=0,
                 ),

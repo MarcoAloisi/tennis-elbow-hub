@@ -4,7 +4,9 @@ Tracks finished matches (5+ games) and persists daily statistics.
 Stateless implementation relying on Database for concurrency safety.
 """
 
+import asyncio
 import time
+from collections import Counter
 from datetime import date, datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -67,6 +69,7 @@ class StatsService:
     # ponytail: was 30s -> full ~3MB table scan every 30s = most of Supabase egress.
     # H2H/form a few hours stale is fine; append-on-finish if freshness matters.
     APPEARANCES_CACHE_TTL_SECONDS = 6 * 3600
+    TOP_PLAYERS_CACHE_TTL_SECONDS = 300
 
     def __init__(self) -> None:
         """Initialize the stats service."""
@@ -89,6 +92,7 @@ class StatsService:
         # public /h2h endpoint, so neither can trigger more than one query
         # per APPEARANCES_CACHE_TTL_SECONDS regardless of call volume.
         self._appearances_cache: tuple[float, list[dict[str, Any]]] | None = None
+        self._top_players_cache: dict[tuple[str, int], tuple[float, list[dict[str, Any]]]] = {}
 
     def _get_today(self) -> date:
         """Get current date in configured timezone."""
@@ -156,10 +160,10 @@ class StatsService:
                         continue
 
             # 2. VALIDATION
-            is_started = server.is_started
-            has_enough_games = server.nb_game >= self.MIN_GAMES_THRESHOLD
-            
-            if is_started and has_enough_games:
+            # Do not filter on server.nb_game here: it is the host's career game
+            # count, so it silently dropped every match hosted by a new player.
+            # _try_finish_match applies MIN_GAMES_THRESHOLD to the real score.
+            if server.is_started:
                 # 3. ATOMIC DB WRITE
                 # Try to finish the match. DB constraint prevents double counting.
                 counted = await self._try_finish_match(server, today)
@@ -169,7 +173,7 @@ class StatsService:
                 else:
                     logger.info(f"Received duplicate finish for {server.match_name} (already counted by another worker)")
             else:
-                pass # Ignored (waiting or too short)
+                pass # Ignored (still waiting for an opponent)
 
         self._previous_matches = current_matches
         return finished_count
@@ -214,7 +218,7 @@ class StatsService:
                                 except ValueError:
                                     pass
                                     
-                if total_games < 5:
+                if total_games < self.MIN_GAMES_THRESHOLD:
                     logger.warning(f"Ignoring finished match {server.match_id} due to insufficient games ({total_games}): '{clean_score}'")
                     return False
                 
@@ -521,6 +525,10 @@ class StatsService:
 
     async def get_top_players_async(self, limit: int = 5, time_range: str = "this_month") -> list[dict[str, Any]]:
         """Get the top players with most matches in the specified time range."""
+        cached = self._top_players_cache.get((time_range, limit))
+        if cached and time.monotonic() - cached[0] < self.TOP_PLAYERS_CACHE_TTL_SECONDS:
+            return cached[1]
+
         today = self._get_today()
         
         if time_range == "last_month":
@@ -545,19 +553,19 @@ class StatsService:
                     .order_by(FinishedMatch.created_at.asc())
                 )
                 match_records = result.all()
-                
-                from collections import Counter
+
+            def tally() -> list[dict[str, Any]]:
                 player_counts = Counter()
                 player_latest_elo = {}
-                
+
                 for row in match_records:
                     name = row.match_name
                     p1_elo = row.p1_elo
                     p2_elo = row.p2_elo
-                    
+
                     if not name:
                         continue
-                        
+
                     # Filter out matches with less than 5 games
                     total_games = 0
                     if row.score:
@@ -574,7 +582,7 @@ class StatsService:
                                         pass
                     if total_games < 5:
                         continue
-                        
+
                     if " vs " in name:
                         p1, p2 = name.split(" vs ", 1)
                         p1, p2 = self._resolve_name(p1.strip(), alias_map), self._resolve_name(p2.strip(), alias_map)
@@ -592,14 +600,20 @@ class StatsService:
                             player_counts[resolved] += 1
                             if p1_elo is not None and p1_elo > 0:
                                 player_latest_elo[resolved] = p1_elo
-                
+
                 top_players = player_counts.most_common(limit)
-                
+
                 return [
                     {"name": name, "matches": count, "latest_elo": player_latest_elo.get(name)}
                     for name, count in top_players
                 ]
-                
+
+            # ~88k rows for a full year: run inline, this loop froze every other
+            # request and the live-score push for over a second.
+            top_players = await asyncio.to_thread(tally)
+            self._top_players_cache[(time_range, limit)] = (time.monotonic(), top_players)
+            return top_players
+
         except Exception as e:
             logger.error(f"Failed to fetch top players: {e}")
             return []
@@ -957,26 +971,30 @@ class StatsService:
                 return "L"
             return "?"
 
-        appearances: list[dict[str, Any]] = []
-        for row in rows:
-            if not row.match_name or " vs " not in row.match_name:
-                continue
-            raw_p1, raw_p2 = row.match_name.split(" vs ", 1)
-            p1 = self._resolve_name(raw_p1.strip(), alias_map)
-            p2 = self._resolve_name(raw_p2.strip(), alias_map)
-            if not _is_real_player_name(p1) or not _is_real_player_name(p2):
-                continue
+        def build() -> list[dict[str, Any]]:
+            appearances: list[dict[str, Any]] = []
+            for row in rows:
+                if not row.match_name or " vs " not in row.match_name:
+                    continue
+                raw_p1, raw_p2 = row.match_name.split(" vs ", 1)
+                p1 = self._resolve_name(raw_p1.strip(), alias_map)
+                p2 = self._resolve_name(raw_p2.strip(), alias_map)
+                if not _is_real_player_name(p1) or not _is_real_player_name(p2):
+                    continue
 
-            winner_resolved = self._resolve_name(row.winner.strip(), alias_map) if row.winner else None
+                winner_resolved = self._resolve_name(row.winner.strip(), alias_map) if row.winner else None
 
-            appearances.append({
-                "name": p1, "opponent": p2, "result": _result_for(p1, winner_resolved),
-                "surface": row.surface, "mod": row.mod, "date": row.date,
-            })
-            appearances.append({
-                "name": p2, "opponent": p1, "result": _result_for(p2, winner_resolved),
-                "surface": row.surface, "mod": row.mod, "date": row.date,
-            })
+                appearances.append({
+                    "name": p1, "opponent": p2, "result": _result_for(p1, winner_resolved),
+                    "surface": row.surface, "mod": row.mod, "date": row.date,
+                })
+                appearances.append({
+                    "name": p2, "opponent": p1, "result": _result_for(p2, winner_resolved),
+                    "surface": row.surface, "mod": row.mod, "date": row.date,
+                })
+            return appearances
+
+        appearances = await asyncio.to_thread(build)
         self._appearances_cache = (time.monotonic(), appearances)
         return appearances
 

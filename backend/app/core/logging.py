@@ -83,9 +83,11 @@ def setup_logging() -> logging.Logger:
     # is otherwise untouched by the app's own logging config (see
     # _RedactTokenFilter docstring). Guard against double-registration in
     # case setup_logging() ever runs more than once in a process.
-    uvicorn_access_logger = logging.getLogger("uvicorn.access")
-    if not any(isinstance(f, _RedactTokenFilter) for f in uvicorn_access_logger.filters):
-        uvicorn_access_logger.addFilter(_RedactTokenFilter())
+    # "uvicorn.error" is the logger that prints the WebSocket "[accepted]" line.
+    for name in ("uvicorn.access", "uvicorn.error"):
+        uvicorn_logger = logging.getLogger(name)
+        if not any(isinstance(f, _RedactTokenFilter) for f in uvicorn_logger.filters):
+            uvicorn_logger.addFilter(_RedactTokenFilter())
 
     return logger
 
