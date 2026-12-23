@@ -170,7 +170,7 @@ Known exceptions with their own controls: the set tabs in `MatchDetailModal`, th
 - **It is a scoreboard, not a match broadcast.** Everything on it comes from the feed: surface, points on the floor, who serves and into which box, break, set and match points. No players, shots or ball flight: the feed does not carry them.
 - **Meaning of the light:** the half of the player with the big point lights up and the other half dims, more for set and match points. Break point is amber (`--color-break-point`), set and match point are lime.
 - **Unknown surface:** grey court. Never guess hard.
-- **On `/live`** it sits above the list, 324px tall (436px on phones, score first and court under it). The results must stay in the first screen.
+- **On `/live`** it sits above the list, 324px tall. On phones the score comes first and the court goes under it, 359px in all: the next match must still show its score on a 390 × 844 screen.
 - **On the home page** it builds itself as the page scrolls. The scroll itself is never taken over.
 - **Motion:** only when the score changes, plus a slight camera shift that follows the mouse. It draws nothing when idle or off screen.
 - **Fallback:** a still with the same names, points and notes when there is no WebGL or the visitor prefers reduced motion.

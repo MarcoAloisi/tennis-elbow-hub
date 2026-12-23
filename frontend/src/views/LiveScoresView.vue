@@ -414,13 +414,38 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
   .conn {
     margin-left: 0;
   }
+
+  .court-hint {
+    margin-bottom: var(--space-2);
+  }
 }
 
-/* The totals wrap onto a third line once they load. */
-@media (max-width: 480px) {
+/* The totals load late: keep the tabs beside them and the second line reserved. */
+@media (min-width: 481px) {
+  .page-header {
+    flex-wrap: nowrap;
+  }
+}
+
+@media (max-width: 960px) {
   .finding {
-    min-height: 85px;
+    min-height: 52px;
     align-content: start;
+  }
+}
+
+@media (max-width: 640px) {
+  .finding {
+    min-height: 46px;
+    column-gap: var(--space-3);
+    font-size: var(--font-size-sm);
+  }
+}
+
+/* Three lines on the narrowest phones. */
+@media (max-width: 374px) {
+  .finding {
+    min-height: 71px;
   }
 }
 </style>

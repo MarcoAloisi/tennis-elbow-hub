@@ -290,7 +290,7 @@ export async function createScene(canvas: HTMLCanvasElement, options: SceneOptio
   }
 
   // --- camera: the slab always fits whole ---
-  const LABELS_PX = 38 // left free at the bottom for the names
+  const LABELS_PX = options.light ? 24 : 38 // left free at the bottom for the names, one line on phones
   const look = new Vector2()
   const lookTarget = new Vector2()
   const target = new Vector3()

@@ -219,5 +219,30 @@ canvas.picture.ready {
   .end-name {
     font-size: var(--font-size-base);
   }
+
+  /* One line under the court: the ball already shows who serves. */
+  canvas ~ .end {
+    max-width: 38%;
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  canvas ~ .end-2 {
+    flex-direction: row-reverse;
+  }
+
+  canvas ~ .end[class*='pressure-'] {
+    max-width: 60%;
+  }
+
+  canvas ~ .end .end-note {
+    flex: none;
+  }
+
+  canvas ~ .end:not([class*='pressure-']) .end-note,
+  .live-court:has(.court-message) canvas ~ .end {
+    display: none;
+  }
 }
 </style>

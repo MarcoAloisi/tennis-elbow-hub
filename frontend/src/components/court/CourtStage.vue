@@ -109,4 +109,60 @@ function openMatchDetail(detail: MatchRef) {
     min-height: 0;
   }
 }
+
+/* Every pixel here pushes the other matches down, so the card packs into fewer lines. */
+@media (max-width: 768px) {
+  .court-stage {
+    grid-template-rows: minmax(207px, auto) 152px;
+    min-height: 359px;
+  }
+
+  .court-stage .scorecard :deep(.match-card) {
+    gap: var(--space-2);
+    padding-bottom: 0;
+  }
+
+  .scorecard :deep(.player-row) {
+    min-height: 42px;
+  }
+
+  /* 51% ━━━━━ 49% on one line */
+  .scorecard :deep(.win-probability-container) {
+    margin-top: 0;
+  }
+
+  .scorecard :deep(.win-probability-trigger) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 28px;
+  }
+
+  .scorecard :deep(.win-probability-bar) {
+    flex: 1;
+  }
+
+  .scorecard :deep(.win-probability-labels) {
+    display: contents;
+  }
+
+  .scorecard :deep(.win-probability-label:first-child) {
+    order: -1;
+  }
+
+  /* Without "Singles" the rest fits beside the game log button. Doubles show four names anyway. */
+  .scorecard :deep(.footer-tag:first-child) {
+    display: none;
+  }
+
+  .scorecard :deep(.footer-tag:nth-child(2)::before) {
+    content: none;
+  }
+}
+
+@media (max-width: 374px) {
+  .scorecard :deep(.footer-tag) {
+    font-size: var(--font-size-xs);
+  }
+}
 </style>
