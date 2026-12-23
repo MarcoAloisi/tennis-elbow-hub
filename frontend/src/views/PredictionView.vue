@@ -136,8 +136,9 @@ function formatDeadline(dt: string) {
             <button
                 v-for="t in activeTournaments"
                 :key="t.id"
-                class="trn-pick-btn"
-                :class="{ active: t.id === selectedTournamentId }"
+                type="button"
+                class="chip"
+                :aria-pressed="t.id === selectedTournamentId"
                 @click="selectedTournamentId = t.id"
             >
                 <span class="trn-pick-name">{{ t.name }}</span>
@@ -209,8 +210,8 @@ function formatDeadline(dt: string) {
                         <ScoringLegend :draw="store.activeTournament.draw_data" />
 
                         <!-- Already submitted -->
-                        <div v-if="alreadySubmitted" class="submitted-notice">
-                            ✓ You have submitted your prediction for this tournament.
+                        <div v-if="alreadySubmitted" class="alert-success">
+                            You have submitted your prediction for this tournament.
                         </div>
 
                         <!-- Qualifying bracket (only if draw has qualifying matches) -->
@@ -242,7 +243,7 @@ function formatDeadline(dt: string) {
 
                         <!-- Submit bar -->
                         <div v-if="canSubmit && !submitSuccess" class="submit-bar">
-                            <div v-if="submitError" class="submit-error">{{ submitError }}</div>
+                            <div v-if="submitError" class="alert-error" role="alert">{{ submitError }}</div>
                             <div class="submit-row">
                                 <input
                                     v-model="nicknameInput"
@@ -252,17 +253,17 @@ function formatDeadline(dt: string) {
                                     @keyup.enter="handleSubmit"
                                 />
                                 <button
-                                    class="submit-btn"
+                                    class="btn btn-primary"
                                     :disabled="store.loading"
                                     @click="handleSubmit"
                                 >
-                                    {{ store.loading ? 'Submitting...' : 'Submit Prediction →' }}
+                                    {{ store.loading ? 'Submitting...' : 'Submit Prediction' }}
                                 </button>
                             </div>
                             <div class="submit-hint">One submission per IP. Cannot be changed after submit.</div>
                         </div>
 
-                        <div v-if="submitSuccess" class="success-notice">
+                        <div v-if="submitSuccess" class="alert-success" role="status">
                             Prediction submitted! Check the leaderboard tab.
                         </div>
                     </template>
@@ -348,15 +349,6 @@ function formatDeadline(dt: string) {
 .tournament-picker {
     display: flex; gap: var(--space-2); flex-wrap: wrap; margin-bottom: var(--space-2);
 }
-.trn-pick-btn {
-    display: flex; align-items: center; gap: var(--space-2);
-    background: var(--color-surface); border: 1px solid var(--color-border);
-    border-radius: var(--radius-md); padding: var(--space-2) var(--space-4);
-    cursor: pointer; font-size: var(--font-size-sm); color: var(--color-text-secondary);
-    transition: all var(--transition-fast);
-}
-.trn-pick-btn:hover { border-color: var(--color-accent); color: var(--color-text-primary); }
-.trn-pick-btn.active { border-color: var(--color-accent); color: var(--color-accent); background: var(--color-accent-light); font-weight: var(--font-weight-semibold); }
 .trn-pick-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
 .trn-pick-status { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); padding: 1px var(--space-2); border-radius: var(--radius-full); }
 .trn-pick-status.open { background: var(--color-success-light); color: var(--color-brand-live); }
@@ -390,21 +382,13 @@ function formatDeadline(dt: string) {
 .section-heading { font-size: var(--font-size-base); font-weight: var(--font-weight-semibold); color: var(--color-text-secondary); margin-bottom: var(--space-3); }
 
 /* Submit bar */
+.submit-bar .alert-error, .tab-content .alert-success { margin-bottom: var(--space-4); }
 .submit-bar { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); margin-top: var(--space-4); }
-.submit-error { background: var(--color-error-light); border: 1px solid var(--color-error-border); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); color: var(--color-error); font-size: var(--font-size-sm); margin-bottom: var(--space-3); }
 .submit-row { display: flex; gap: var(--space-3); align-items: center; }
-.nick-input { flex: 1; background: var(--color-bg-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text-primary); font-size: var(--font-size-sm); padding: var(--space-2) var(--space-3); outline: none; }
-.nick-input:focus { border-color: var(--color-accent); }
-.submit-btn { background: var(--color-accent); color: var(--color-text-inverse); font-weight: var(--font-weight-bold); font-size: var(--font-size-sm); padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); border: none; cursor: pointer; white-space: nowrap; }
-.submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.nick-input { flex: 1; background: var(--color-bg-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text-primary); font-size: var(--font-size-sm); padding: var(--space-2) var(--space-3); }
 .submit-hint { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-2); }
 
 /* Notices */
-.submitted-notice, .success-notice {
-    background: var(--color-success-light); border: 1px solid var(--color-success-border);
-    border-radius: var(--radius-md); padding: var(--space-3) var(--space-4);
-    color: var(--color-success); font-size: var(--font-size-sm); margin-bottom: var(--space-4);
-}
 .no-tournament { color: var(--color-text-muted); font-size: var(--font-size-sm); padding: var(--space-6) 0; }
 .empty { color: var(--color-text-muted); font-size: var(--font-size-sm); text-align: center; padding: var(--space-8); }
 
@@ -412,8 +396,7 @@ function formatDeadline(dt: string) {
 .archive-section { padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
 .archive-title { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); color: var(--color-text-primary); margin-bottom: var(--space-4); }
 .archive-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-3); }
-.archive-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4); transition: border-color var(--transition-fast); }
-.archive-card:hover { border-color: var(--color-accent); }
+.archive-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4); }
 .archive-name { font-weight: var(--font-weight-semibold); color: var(--color-text-primary); margin-bottom: var(--space-1); }
 .archive-meta { font-size: var(--font-size-sm); color: var(--color-text-muted); }
 .archive-entries { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-2); }

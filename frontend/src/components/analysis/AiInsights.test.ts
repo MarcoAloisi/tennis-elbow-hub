@@ -26,7 +26,7 @@ test('shows markup in the AI answer as text and still formats its markdown', asy
   store.matches = [{ info: {}, player1: { name }, player2: { name: 'B' } }] as any
   const root = document.createElement('div')
   createApp(AiInsights).use(pinia).mount(root)
-  root.querySelector<HTMLButtonElement>('.ai-analyze-btn')!.click()
+  root.querySelector('button')!.click()
   await vi.waitFor(() => expect(root.querySelector('.ai-sections')).not.toBeNull())
   await nextTick()
 

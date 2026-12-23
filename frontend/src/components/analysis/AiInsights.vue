@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { Bot, Sparkles, RefreshCw, AlertCircle, Target, AlertTriangle, Lightbulb, CheckCircle, FileText } from 'lucide-vue-next'
+import { Sparkles, RefreshCw, TriangleAlert } from 'lucide-vue-next'
 import { apiUrl } from '@/config/api'
 import { useAnalysisStore } from '@/stores/analysis'
 
@@ -98,17 +98,14 @@ function formatContent(text: string): string {
   <div class="ai-section">
     <!-- Initial state -->
     <div v-if="!hasAnalyzed && !isLoading" class="ai-prompt-card">
-      <div class="ai-icon-wrapper">
-        <Bot :size="40" stroke-width="1.5" />
-      </div>
       <h3>AI Match Coach</h3>
       <p>Get personalized coaching insights for this match. Our AI will analyze your performance and provide actionable feedback.</p>
-      <button class="ai-analyze-btn" @click="requestAnalysis" :disabled="isLoading">
-        <Sparkles :size="18" />
+      <button class="btn btn-primary btn-lg" @click="requestAnalysis" :disabled="isLoading">
+        <Sparkles :size="16" aria-hidden="true" />
         Get AI Analysis
       </button>
-      <div v-if="errorMsg" class="ai-error">
-        <AlertCircle :size="16" />
+      <div v-if="errorMsg" class="ai-error alert-error" role="alert">
+        <TriangleAlert :size="16" aria-hidden="true" />
         {{ errorMsg }}
         <button class="retry-link" @click="requestAnalysis">Try Again</button>
       </div>
@@ -125,11 +122,10 @@ function formatContent(text: string): string {
     <div v-if="hasAnalyzed && !isLoading" class="ai-result-card">
       <div class="ai-result-header">
         <div class="ai-result-title">
-          <Bot :size="22" />
           <h3>AI Coach Analysis</h3>
         </div>
-        <button class="btn btn-ghost btn-sm" @click="requestAnalysis" title="Re-analyze">
-          <RefreshCw :size="16" />
+        <button class="btn btn-ghost btn-sm" @click="requestAnalysis" title="Re-analyze" aria-label="Re-analyze">
+          <RefreshCw :size="16" aria-hidden="true" />
         </button>
       </div>
 
@@ -138,7 +134,6 @@ function formatContent(text: string): string {
         <!-- Match Summary -->
         <div v-if="analysis.match_summary" class="ai-section-card" style="--section-color: var(--color-accent)">
           <div class="section-header">
-            <FileText :size="18" class="section-icon" />
             <h4>Match Summary</h4>
           </div>
           <div class="section-body" v-html="formatContent(analysis.match_summary)"></div>
@@ -147,7 +142,6 @@ function formatContent(text: string): string {
         <!-- Strengths -->
         <div v-if="analysis.strengths?.length" class="ai-section-card" style="--section-color: var(--color-success)">
           <div class="section-header">
-            <Target :size="18" class="section-icon" />
             <h4>Strengths</h4>
           </div>
           <div class="section-body">
@@ -163,7 +157,6 @@ function formatContent(text: string): string {
         <!-- Areas for Improvement -->
         <div v-if="analysis.areas_for_improvement?.length" class="ai-section-card" style="--section-color: var(--color-warning)">
           <div class="section-header">
-            <AlertTriangle :size="18" class="section-icon" />
             <h4>Areas for Improvement</h4>
           </div>
           <div class="section-body">
@@ -179,7 +172,6 @@ function formatContent(text: string): string {
         <!-- Tactical Insights -->
         <div v-if="analysis.tactical_insights?.length" class="ai-section-card" style="--section-color: var(--color-accent)">
           <div class="section-header">
-            <Lightbulb :size="18" class="section-icon" />
             <h4>Tactical Insights</h4>
           </div>
           <div class="section-body">
@@ -195,7 +187,6 @@ function formatContent(text: string): string {
         <!-- Key Takeaways -->
         <div v-if="analysis.key_takeaways?.length" class="ai-section-card" style="--section-color: var(--color-success)">
           <div class="section-header">
-            <CheckCircle :size="18" class="section-icon" />
             <h4>Key Takeaways</h4>
           </div>
           <div class="section-body">
@@ -208,8 +199,8 @@ function formatContent(text: string): string {
 
       </div>
 
-      <div v-if="errorMsg" class="ai-error" style="padding: var(--space-4) var(--space-6);">
-        <AlertCircle :size="16" />
+      <div v-if="errorMsg" class="ai-error alert-error" role="alert">
+        <TriangleAlert :size="16" aria-hidden="true" />
         {{ errorMsg }}
       </div>
     </div>
@@ -233,18 +224,6 @@ function formatContent(text: string): string {
   gap: var(--space-3);
 }
 
-.ai-icon-wrapper {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-accent);
-}
-
 .ai-prompt-card h3 {
   margin: 0;
 }
@@ -254,31 +233,6 @@ function formatContent(text: string): string {
   max-width: 450px;
   margin: 0;
   font-size: var(--font-size-sm);
-}
-
-.ai-analyze-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-6);
-  background: var(--color-accent);
-  color: var(--color-text-inverse);
-  border-radius: var(--radius-full);
-  font-weight: var(--font-weight-semibold);
-  font-size: var(--font-size-sm);
-  transition: all var(--transition-fast);
-  cursor: pointer;
-  margin-top: var(--space-2);
-}
-
-.ai-analyze-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(59, 177, 67, 0.3);
-}
-
-.ai-analyze-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 
 /* Loading */
@@ -369,11 +323,6 @@ function formatContent(text: string): string {
   border-bottom: 1px solid var(--color-border);
 }
 
-.section-icon {
-  color: var(--section-color);
-  flex-shrink: 0;
-}
-
 .section-header h4 {
   margin: 0;
 }
@@ -424,17 +373,13 @@ function formatContent(text: string): string {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--color-error);
-  font-size: var(--font-size-sm);
   margin-top: var(--space-3);
 }
 
 .retry-link {
-  color: var(--color-accent);
+  color: inherit;
   text-decoration: underline;
   cursor: pointer;
-  background: none;
-  border: none;
   font-size: var(--font-size-sm);
 }
 </style>

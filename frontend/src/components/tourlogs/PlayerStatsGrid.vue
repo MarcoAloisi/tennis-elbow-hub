@@ -4,7 +4,6 @@
  * Displays player statistics or tour averages in a grid format
  */
 import { computed } from 'vue'
-import { ChartColumn } from 'lucide-vue-next'
 
 const props = defineProps({
     stats: {
@@ -189,9 +188,6 @@ const matchCount = computed(() => {
 
     <!-- Empty State -->
     <div v-else class="empty-state">
-        <div class="empty-icon-wrapper">
-          <ChartColumn class="empty-icon" :size="48" :stroke-width="1.5" />
-        </div>
         <p>No statistics available</p>
         <span class="empty-hint">Upload tour log data to see player statistics</span>
     </div>
@@ -266,16 +262,6 @@ const matchCount = computed(() => {
     padding: var(--space-4);
     background: var(--color-bg-secondary);
     border-radius: var(--radius-md);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.stat-item:hover:not(.empty) {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-.stat-item:hover:not(.empty) {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .stat-item.empty {
@@ -302,7 +288,7 @@ const matchCount = computed(() => {
 .pct-warning { color: var(--color-pct-warning) !important; }
 .pct-neutral { color: var(--color-text-primary) !important; }
 .pct-good { color: var(--color-pct-good) !important; }
-.pct-excellent { color: var(--color-brand-primary) !important; }
+.pct-excellent { color: var(--color-pct-excellent) !important; }
 
 .pct-excellent {
     color: var(--color-pct-excellent) !important;
@@ -317,25 +303,6 @@ const matchCount = computed(() => {
     padding: var(--space-12);
     text-align: center;
     color: var(--color-text-muted);
-}
-
-.empty-icon-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: var(--color-info-light); 
-  color: var(--color-info);
-  margin: 0 auto var(--space-4);
-  box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
-}
-
-.empty-icon-wrapper {
-  color: #60a5fa;
-  background: rgba(192, 132, 252, 0.1);
-  box-shadow: 0 0 20px rgba(192, 132, 252, 0.15);
 }
 
 .empty-state p {

@@ -18,7 +18,7 @@ const parts = computed(() => props.points.map(splitPoint))
   padding: 0 var(--space-1);
   border-radius: var(--radius-sm);
   background: var(--color-warning-light);
-  color: var(--color-warning);
+  color: var(--color-break-point);
   font-weight: var(--font-weight-bold);
   text-decoration: none;
   cursor: help;

@@ -2,7 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { supabase } from '@/config/supabase'
 import { apiUrl } from '@/config/api'
-import { RefreshCw, User } from 'lucide-vue-next'
+import { RefreshCw } from 'lucide-vue-next'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ErrorAlert from '@/components/common/ErrorAlert.vue'
 
@@ -47,7 +47,7 @@ onMounted(fetchUsers)
 <template>
   <div class="admin-users">
     <div class="admin-users-header">
-      <h1><User :size="24" /> Registered Users</h1>
+      <h1>Registered Users</h1>
       <button class="btn-refresh" @click="fetchUsers" :disabled="isLoading">
         <RefreshCw :size="16" :class="{ spinning: isLoading }" /> Refresh
       </button>

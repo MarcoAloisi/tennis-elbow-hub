@@ -26,6 +26,7 @@
 </template>
 
 <script setup lang="ts">
+import '@/assets/styles/auth.css'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'

@@ -118,9 +118,8 @@ function openGameLog() {
   cursor: pointer;
 }
 
-.game-log-btn:hover,
-.game-log-btn:focus-visible {
-  color: var(--color-accent);
-  border-color: var(--color-accent);
+.game-log-btn:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-border-hover);
 }
 </style>

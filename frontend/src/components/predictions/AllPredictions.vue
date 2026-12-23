@@ -1,6 +1,7 @@
 <!-- frontend/src/components/predictions/AllPredictions.vue -->
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { ArrowLeft, Trash2 } from 'lucide-vue-next'
 import {
     usePredictionsStore,
     type PredictionEntry,
@@ -90,7 +91,7 @@ function formatPick(item: MatchBreakdownItem): string {
         <!-- Detail view overlay -->
         <div v-if="viewingEntry" class="detail-overlay">
             <div class="detail-header">
-                <button class="back-btn" @click="closeEntry">← Back</button>
+                <button class="btn btn-ghost" @click="closeEntry"><ArrowLeft :size="16" aria-hidden="true" /> Back</button>
                 <span class="detail-title">{{ viewingEntry.nickname }}'s Prediction</span>
                 <span class="detail-score">{{ viewingEntry.total_score }} pts</span>
             </div>
@@ -189,8 +190,9 @@ function formatPick(item: MatchBreakdownItem): string {
                             <button
                                 v-if="authStore.isAdmin"
                                 class="del-btn"
+                                :aria-label="`Delete the prediction by ${entry.nickname}`"
                                 @click="removeEntry(entry)"
-                            >✕</button>
+                            ><Trash2 :size="16" aria-hidden="true" /></button>
                         </td>
                     </tr>
                 </tbody>
@@ -217,8 +219,6 @@ function formatPick(item: MatchBreakdownItem): string {
 /* Detail overlay */
 .detail-overlay { display: flex; flex-direction: column; gap: var(--space-4); }
 .detail-header { display: flex; align-items: center; gap: var(--space-4); padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
-.back-btn { background: none; border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-1) var(--space-3); color: var(--color-text-secondary); cursor: pointer; font-size: var(--font-size-sm); }
-.back-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
 .detail-title { flex: 1; font-weight: var(--font-weight-semibold); color: var(--color-text-primary); }
 .detail-score { font-family: var(--font-mono); font-weight: var(--font-weight-bold); color: var(--color-accent); }
 

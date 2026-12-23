@@ -7,7 +7,7 @@ import Image from '@tiptap/extension-image'
 import { useAuthStore } from '@/stores/auth'
 import { useGuidesStore } from '@/stores/guides'
 import { apiUrl } from '@/config/api'
-import { CircleHelp } from 'lucide-vue-next'
+import { X } from 'lucide-vue-next'
 
 const props = defineProps({
   visible: Boolean,
@@ -333,26 +333,24 @@ async function submitForm() {
     <div class="modal-content">
       <div class="modal-header">
         <h2>{{ isEditing ? 'Edit Guide' : 'Add New Guide' }}</h2>
-        <button class="btn-close" @click="emit('close')">✕</button>
+        <button class="btn-close" @click="emit('close')" aria-label="Close"><X :size="20" aria-hidden="true" /></button>
       </div>
 
       <form @submit.prevent="submitForm" class="guide-form">
         <!-- Guide Type Selector -->
         <div class="form-group">
           <label>Guide Type</label>
-          <div class="type-selector">
+          <div class="seg" role="group" aria-label="Guide type">
             <button
               type="button"
-              class="type-btn"
-              :class="{ active: formModel.guide_type === 'written' }"
+              :aria-pressed="formModel.guide_type === 'written'"
               @click="formModel.guide_type = 'written'"
             >
               Written article
             </button>
             <button
               type="button"
-              class="type-btn"
-              :class="{ active: formModel.guide_type === 'video' }"
+              :aria-pressed="formModel.guide_type === 'video'"
               @click="formModel.guide_type = 'video'"
             >
               Video guide
@@ -393,7 +391,7 @@ async function submitForm() {
           <div class="selected-tags" v-if="selectedTags.length">
             <span v-for="tag in selectedTags" :key="tag" class="tag-chip">
               {{ tag }}
-              <button type="button" class="remove-tag" @click="removeTag(tag)">×</button>
+              <button type="button" class="remove-tag" @click="removeTag(tag)" :aria-label="`Remove ${tag}`"><X :size="16" aria-hidden="true" /></button>
             </span>
           </div>
           <div class="tag-dropdown-wrapper">
@@ -446,7 +444,7 @@ async function submitForm() {
           <div class="content-label-row">
             <label>Content</label>
             <button type="button" class="help-toggle" @click="showFormattingHelp = !showFormattingHelp" title="Formatting guide">
-              <CircleHelp :size="16" /> Formatting Guide
+              Formatting Guide
             </button>
           </div>
 
@@ -455,7 +453,7 @@ async function submitForm() {
             <div v-if="showFormattingHelp" class="formatting-help">
               <div class="help-header">
                 <strong>Formatting guide</strong>
-                <button type="button" class="help-close" @click="showFormattingHelp = false">✕</button>
+                <button type="button" class="help-close" @click="showFormattingHelp = false" aria-label="Close"><X :size="16" aria-hidden="true" /></button>
               </div>
               <div class="help-grid">
                 <div class="help-section">
@@ -552,7 +550,7 @@ async function submitForm() {
             <div class="drop-zone-content">
               <div v-if="thumbnailFile" class="file-name-container">
                 <span class="file-name">{{ thumbnailFile.name }}</span>
-                <button type="button" class="remove-image-btn" @click="removeThumbnail" title="Remove image">✕</button>
+                <button type="button" class="remove-image-btn" @click="removeThumbnail" title="Remove image" aria-label="Remove image"><X :size="16" aria-hidden="true" /></button>
               </div>
               <span v-else>
                 <template v-if="isEditing && !thumbnailFile">
@@ -568,8 +566,8 @@ async function submitForm() {
         </div>
 
         <!-- Alerts -->
-        <div v-if="uploadError" class="alert error-alert">{{ uploadError }}</div>
-        <div v-if="uploadSuccess" class="alert success-alert">
+        <div v-if="uploadError" class="alert-error" role="alert">{{ uploadError }}</div>
+        <div v-if="uploadSuccess" class="alert-success" role="status">
           {{ isEditing ? 'Guide updated successfully!' : 'Guide created successfully!' }}
         </div>
 
@@ -671,41 +669,7 @@ input, textarea, select {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-input:focus, textarea:focus, select:focus {
-  outline: none;
-  border-color: var(--color-brand-primary);
-  box-shadow: 0 0 0 3px var(--color-accent-light);
-}
-
 /* Type Selector */
-.type-selector {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.type-btn {
-  flex: 1;
-  padding: var(--space-3) var(--space-4);
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-secondary);
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.type-btn.active {
-  border-color: var(--color-brand-primary);
-  background: var(--color-accent-light);
-  color: var(--color-brand-primary);
-}
-
-.type-btn:hover:not(.active) {
-  border-color: var(--color-text-muted);
-  color: var(--color-text-primary);
-}
-
 /* Tag dropdown */
 .tag-group {
   position: relative;
@@ -826,9 +790,8 @@ input:focus, textarea:focus, select:focus {
 }
 
 .help-toggle:hover {
-  color: var(--color-brand-primary);
-  border-color: var(--color-brand-primary);
-  background: rgba(163, 230, 53, 0.06);
+  color: var(--color-text-primary);
+  border-color: var(--color-border-hover);
 }
 
 /* Formatting Help Popup */
@@ -1042,10 +1005,13 @@ input:focus, textarea:focus, select:focus {
   transition: all 0.2s ease;
 }
 
-.drop-zone:hover,
+.drop-zone:hover {
+  border-color: var(--color-border-hover);
+}
+
 .drop-zone.is-dragover {
-  border-color: var(--color-brand-primary);
-  background: rgba(163, 230, 53, 0.05);
+  border-color: var(--color-accent);
+  background: var(--color-accent-light);
 }
 
 .file-input-hidden {
@@ -1077,25 +1043,6 @@ input:focus, textarea:focus, select:focus {
   cursor: pointer;
   padding: 2px var(--space-2);
   font-size: var(--font-size-xs);
-}
-
-/* Alerts */
-.alert {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-}
-
-.error-alert {
-  background: var(--color-error-light);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  color: var(--color-error);
-}
-
-.success-alert {
-  background: var(--color-success-light);
-  border: 1px solid rgba(34, 197, 94, 0.3);
-  color: var(--color-success);
 }
 
 /* Actions */

@@ -25,17 +25,18 @@ defineProps({
 </template>
 
 <style scoped>
+/* In the page, above the footer: it covers nothing, with or without a bottom bar */
 .kofi-widget {
-  position: fixed;
-  bottom: var(--space-6);
-  right: var(--space-6);
-  z-index: 100;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
-  min-height: 40px;
+  width: fit-content;
+  min-height: 44px;
+  margin: var(--space-8) auto 0;
   padding: 0 var(--space-4);
-  background-color: var(--color-bg-tertiary);
+  background-color: var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-border);
   color: var(--color-text-primary);
   border-radius: var(--radius-full);
   font-weight: var(--font-weight-semibold);
@@ -54,34 +55,30 @@ defineProps({
 
 .kofi-icon {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-brand-primary);
+  color: var(--color-text-secondary);
 }
 
 .heart-svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
+  width: 20px;
+  height: 20px;
 }
 
-@media (max-width: 768px) {
+/* The page is 1200px wide. From here the margin beside it has room for a 76px tile that stays in view.
+   From 1600px the tour promos use that margin down to 700px, so the tile needs height below them. */
+@media (min-width: 1400px) and (max-width: 1599px), (min-width: 1600px) and (min-height: 832px) {
   .kofi-widget {
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    justify-content: center;
-    bottom: var(--space-4);
+    position: fixed;
     right: var(--space-4);
-  }
-
-  .kofi-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
+    bottom: var(--space-6);
+    z-index: 100;
+    flex-direction: column;
+    gap: var(--space-1);
+    width: 76px;
+    margin: 0;
+    padding: var(--space-3) var(--space-2);
+    border-radius: var(--radius-lg);
+    font-size: var(--font-size-xs);
+    text-align: center;
   }
 }
 </style>

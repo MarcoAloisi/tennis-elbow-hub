@@ -187,8 +187,8 @@ const radarData = computed(() => {
     calcPressurePoints(p2)
   ]
 
-  const primaryColor = getThemeColor('--color-brand-primary') || '#3BB143'
-  const secondaryColor = getThemeColor('--color-text-secondary') || '#64748b'
+  const primaryColor = getThemeColor('--color-player-1')
+  const secondaryColor = getThemeColor('--color-player-2')
 
   const hexToRgba = (hex, alpha) => {
     let r = 0, g = 0, b = 0
@@ -233,8 +233,8 @@ const barData = computed(() => {
   const p1 = props.player1
   const p2 = props.player2
 
-  const primaryColor = getThemeColor('--color-brand-primary') || '#3BB143'
-  const secondaryColor = getThemeColor('--color-text-secondary') || '#64748b'
+  const primaryColor = getThemeColor('--color-player-1')
+  const secondaryColor = getThemeColor('--color-player-2')
 
   return {
     labels: ['Winners', 'Aces', 'Break Pts', 'Net Pts'],

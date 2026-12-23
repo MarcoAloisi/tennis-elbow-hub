@@ -152,7 +152,7 @@ canvas.picture.ready {
 }
 
 .end {
-  --pressure-color: var(--color-brand-primary);
+  --pressure-color: var(--color-break-point);
   position: absolute;
   bottom: var(--space-3);
   max-width: 46%;
@@ -192,10 +192,6 @@ canvas.picture.ready {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-secondary);
-}
-
-.pressure-BP {
-  --pressure-color: var(--color-break-point);
 }
 
 [class*='pressure-'] .end-note,

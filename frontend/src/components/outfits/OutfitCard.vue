@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Copy, Pencil, Trash2, User } from 'lucide-vue-next'
+import { Check, Copy, Pencil, Trash2, User } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useOutfitsStore } from '@/stores/outfits'
@@ -95,18 +95,18 @@ const formattedDate = computed(() => {
 
       <div class="meta-info">
         <span class="uploader">
-          <User class="icon" :size="14" aria-hidden="true" /> {{ outfit.uploader_name }}
+          <User :size="16" aria-hidden="true" /> {{ outfit.uploader_name }}
         </span>
         <span class="date">{{ formattedDate }}</span>
       </div>
       
       <div v-if="authStore.isAdmin" class="admin-actions">
-        <button class="btn-edit" @click="emit('edit', outfit)" title="Edit Outfit">
-          <Pencil :size="14" aria-hidden="true" /> Edit
+        <button class="btn btn-sm btn-secondary" @click="emit('edit', outfit)" title="Edit Outfit">
+          <Pencil :size="16" aria-hidden="true" /> Edit
         </button>
-        <button class="btn-delete" @click="deleteOutfit" :disabled="isDeleting" title="Delete Outfit">
-          <span v-if="isDeleting">Deleting...</span>
-          <span v-else><Trash2 :size="14" aria-hidden="true" /> Delete</span>
+        <button class="btn btn-sm btn-secondary" @click="deleteOutfit" :disabled="isDeleting" title="Delete Outfit">
+          <template v-if="isDeleting">Deleting...</template>
+          <template v-else><Trash2 :size="16" aria-hidden="true" /> Delete</template>
         </button>
       </div>
       
@@ -115,13 +115,13 @@ const formattedDate = computed(() => {
           {{ outfit.outfit_code }}
         </div>
         <button 
-          class="btn-copy" 
+          class="btn btn-secondary"
           :class="{ 'copied': copied }"
           @click="copyCode"
           :title="copied ? 'Copied!' : 'Copy to clipboard'"
         >
-          <span v-if="copied">✓ Copied</span>
-          <span v-else class="icon-text"><Copy :size="14" aria-hidden="true" /> Copy code</span>
+          <span v-if="copied" class="icon-text"><Check :size="16" aria-hidden="true" /> Copied</span>
+          <span v-else class="icon-text"><Copy :size="16" aria-hidden="true" /> Copy code</span>
         </button>
       </div>
     </div>
@@ -134,23 +134,16 @@ const formattedDate = computed(() => {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  transition: all var(--transition-base);
   display: flex;
   flex-direction: column;
   height: 100%;
-}
-
-.outfit-card:hover {
-  border-color: var(--color-brand-primary);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-4px);
 }
 
 .image-container {
   position: relative;
   width: 100%;
   padding-top: 100%; /* 1:1 Aspect Ratio (Square) by default */
-  background-color: var(--color-bg-tertiary);
+  background-color: var(--color-bg-primary);
   overflow: hidden;
 }
 
@@ -161,20 +154,15 @@ const formattedDate = computed(() => {
   width: 100%;
   height: 100%;
   object-fit: contain; /* Often better for outfits to avoid cropping */
-  transition: transform 0.5s ease;
-}
-
-.outfit-card:hover .outfit-image {
-  transform: scale(1.05);
 }
 
 .category-badge {
   position: absolute;
   top: 12px;
   right: 12px;
-  background-color: rgba(15, 23, 42, 0.9);
+  background-color: var(--color-badge-bg);
   backdrop-filter: blur(4px);
-  color: #ffffff;
+  color: var(--color-text-primary);
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
   font-size: var(--font-size-xs);
@@ -198,6 +186,7 @@ const formattedDate = computed(() => {
   color: var(--color-text-primary);
   margin: 0 0 var(--space-2) 0;
   line-height: var(--line-height-tight);
+  overflow-wrap: anywhere;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -209,6 +198,7 @@ const formattedDate = computed(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--space-3);
   margin-bottom: var(--space-4);
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
@@ -218,14 +208,16 @@ const formattedDate = computed(() => {
   display: flex;
   align-items: center;
   gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.meta-info .date {
+  flex: none;
 }
 
 .code-section {
   margin-top: auto; /* Push to bottom */
-  background: var(--color-bg-secondary);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-  padding: var(--space-3);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -234,7 +226,7 @@ const formattedDate = computed(() => {
 .code-preview {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
-  background: var(--color-bg-tertiary);
+  background: var(--color-bg-secondary);
   padding: var(--space-2);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -242,32 +234,8 @@ const formattedDate = computed(() => {
   white-space: nowrap;
 }
 
-.btn-copy {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  padding: var(--space-2) var(--space-4);
-  background-color: var(--color-bg-tertiary);
-  color: var(--color-text-primary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-copy:hover {
-  background-color: var(--color-bg-hover);
-  border-color: var(--color-brand-primary);
-  color: var(--color-brand-primary);
-}
-
-.btn-copy.copied {
-  background-color: var(--color-success-light);
-  border-color: var(--color-brand-live);
-  color: var(--color-brand-live);
+.copied {
+  color: var(--color-success);
 }
 
 .admin-actions {
@@ -275,51 +243,6 @@ const formattedDate = computed(() => {
   justify-content: flex-end;
   gap: var(--space-2);
   margin-bottom: var(--space-3);
-}
-
-.btn-edit {
-  background: transparent;
-  color: var(--color-brand-primary);
-  border: 1px solid var(--color-accent-light);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.btn-edit:hover {
-  background: var(--color-accent-light);
-  border-color: var(--color-brand-primary);
-}
-
-.btn-delete {
-  background: transparent;
-  color: var(--color-error);
-  border: 1px solid var(--color-error-border);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.btn-delete:hover:not(:disabled) {
-  background: var(--color-error-light);
-  border-color: var(--color-error);
-}
-
-.btn-delete:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 
 .rate-error {

@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import '@/assets/styles/gallery.css'
 import { ref, computed, onMounted, onServerPrefetch } from 'vue'
+import { useRoute } from 'vue-router'
 import { useGuidesStore } from '@/stores/guides'
 import { useAuthStore } from '@/stores/auth'
 import GuideCard from '@/components/guides/GuideCard.vue'
@@ -7,8 +9,9 @@ import GuideFormModal from '@/components/guides/GuideFormModal.vue'
 import { useDebouncedSearch } from '@/composables/useDebouncedSearch'
 import { usePagination } from '@/composables/usePagination'
 import { useModalAccessibility } from '@/composables/useModalAccessibility'
-import { Plus, Search, Video, BookOpen, BookMarked } from 'lucide-vue-next'
+import { Plus, Search, X } from 'lucide-vue-next'
 
+const route = useRoute()
 const guidesStore = useGuidesStore()
 const authStore = useAuthStore()
 
@@ -50,9 +53,13 @@ function fetchFiltered(overrides = {}) {
 onServerPrefetch(() => Promise.all([guidesStore.fetchGuides(), guidesStore.fetchTags()]))
 
 // In the browser this refreshes the prerendered list in the background.
-onMounted(() => {
-  guidesStore.fetchGuides()
-  guidesStore.fetchTags()
+onMounted(async () => {
+  const tags = guidesStore.fetchTags()
+  // The tour pages link here as /guides?filter=xkt
+  const wanted = String(route.query.filter ?? '').toLowerCase()
+  if (!wanted) return guidesStore.fetchGuides()
+  await tags
+  setTag(guidesStore.tags.find((name) => name.toLowerCase() === wanted) ?? 'All')
 })
 
 // Live search with debounce (replaces manual setTimeout pattern)
@@ -125,17 +132,9 @@ function onFormSaved() {
       <div>
         <h1>Guides</h1>
         <p class="page-lead">Tutorials and articles to help you master Tennis Elbow 4.</p>
-        <p class="page-intro">
-          Whether you're setting up Tennis Elbow 4 for online play for the first time or looking to sharpen your
-          competitive edge, this section covers both video tutorials and written articles. Topics range from initial
-          mod installation and server connection, to gameplay mechanics like shot timing and surface adjustments, to
-          tournament-specific guides for the XKT and WTSL tours. New guides are added as the community tests new
-          strategies and the mod evolves — check back periodically or use the search and tag filters below to find
-          exactly what you need.
-        </p>
       </div>
       <button v-if="authStore.isAdmin" class="btn btn-primary" @click="openAddForm">
-        <Plus :size="15" stroke-width="2.5" /> Add Guide
+        <Plus :size="16" aria-hidden="true" /> Add Guide
       </button>
     </header>
 
@@ -168,7 +167,7 @@ function onFormSaved() {
         </div>
 
         <div class="search-bar-wrapper">
-          <span class="search-bar-icon"><Search :size="18" /></span>
+          <span class="search-bar-icon"><Search :size="16" aria-hidden="true" /></span>
           <input
             type="text"
             v-model="searchQuery"
@@ -176,7 +175,7 @@ function onFormSaved() {
             aria-label="Search guides"
             class="search-bar-input"
           />
-          <button v-if="searchQuery" class="search-bar-clear" @click="searchQuery = ''" title="Clear search" aria-label="Clear search">✕</button>
+          <button v-if="searchQuery" class="search-bar-clear" @click="searchQuery = ''" title="Clear search" aria-label="Clear search"><X :size="16" aria-hidden="true" /></button>
         </div>
       </div>
     </div>
@@ -195,10 +194,11 @@ function onFormSaved() {
     <!-- Empty / Loading State -->
     <div v-else class="empty-state-dashed">
       <div v-if="guidesStore.loading || !guidesStore.loaded" class="loading-spinner-lg"></div>
+      <div v-else-if="guidesStore.error" class="load-error">
+        <p class="alert-error" role="alert">The guides could not be loaded.</p>
+        <button type="button" class="btn btn-secondary" @click="fetchFiltered()">Try again</button>
+      </div>
       <div v-else class="no-results">
-        <div class="empty-icon-wrapper">
-          <BookMarked class="empty-icon" :size="48" :stroke-width="1.5" />
-        </div>
         <h3>No guides found</h3>
         <p v-if="searchQuery || selectedTag !== 'All' || selectedType">Try adjusting your search or filters.</p>
         <p v-else>No guides available yet.</p>
@@ -222,7 +222,7 @@ function onFormSaved() {
           <button
             v-else
             class="page-btn"
-            :class="{ active: p === guidesStore.pagination.page }"
+            :aria-current="p === guidesStore.pagination.page ? 'page' : undefined"
             @click="goToPage(p)"
           >
             {{ p }}
@@ -239,6 +239,18 @@ function onFormSaved() {
         </button>
       </div>
     </div>
+
+    <section class="page-about" aria-labelledby="about-guides">
+      <h2 id="about-guides">About these guides</h2>
+      <p>
+        Whether you're setting up Tennis Elbow 4 for online play for the first time or looking to sharpen your
+        competitive edge, this section covers both video tutorials and written articles. Topics range from initial
+        mod installation and server connection, to gameplay mechanics like shot timing and surface adjustments, to
+        tournament-specific guides for the XKT and WTSL tours. New guides are added as the community tests new
+        strategies and the mod evolves — check back periodically or use the search and tag filters above to find
+        exactly what you need.
+      </p>
+    </section>
 
     <!-- Guide Form Modal -->
     <GuideFormModal
@@ -321,32 +333,12 @@ function onFormSaved() {
   padding-left: var(--space-12);
 }
 
-.empty-icon-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 80px;
-  height: 80px;
-  border-radius: 50%;
-  background: var(--color-success-light); 
-  color: var(--color-success);
-  margin: 0 auto var(--space-4);
-  box-shadow: 0 0 20px rgba(34, 197, 94, 0.2);
-}
-
-.empty-icon-wrapper {
-  color: #4ade80;
-  background: rgba(74, 222, 128, 0.1);
-  box-shadow: 0 0 20px rgba(74, 222, 128, 0.15);
-}
-
 /* Grid */
 .guides-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: var(--space-6);
 }
-
 
 
 /* Pagination — uses global classes from components.css */

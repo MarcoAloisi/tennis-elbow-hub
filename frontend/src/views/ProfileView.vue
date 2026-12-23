@@ -1,7 +1,7 @@
 <template>
   <div class="profile-page">
     <div v-if="loading" class="loading">Loading profile...</div>
-    <div v-else-if="error" class="error-msg">{{ error }}</div>
+    <div v-else-if="error" class="alert-error" role="alert">{{ error }}</div>
     <div v-else-if="profile" class="profile-container">
 
       <!-- Avatar -->
@@ -126,7 +126,7 @@
           <input v-model="form.favorite_tournament" type="text" />
         </div>
 
-        <p v-if="saveError" class="error-msg">{{ saveError }}</p>
+        <p v-if="saveError" class="alert-error" role="alert">{{ saveError }}</p>
         <button type="submit" :disabled="saving">{{ saving ? 'Saving...' : 'Save Changes' }}</button>
       </form>
 
@@ -136,7 +136,7 @@
     <div class="search-section">
       <h2 class="search-title">Find a Player</h2>
       <div class="search-bar">
-        <Search :size="16" class="search-icon" />
+        <Search :size="16" class="search-icon" aria-hidden="true" />
         <input
           v-model="searchQuery"
           @input="onSearchInput"
@@ -145,7 +145,7 @@
           class="search-input"
         />
       </div>
-      <p v-if="searchError" class="search-error">{{ searchError }}</p>
+      <p v-if="searchError" class="alert-error" role="alert">{{ searchError }}</p>
       <div v-if="searchLoading" class="search-loading">Searching…</div>
       <div v-else-if="searchResults.length" class="search-results">
         <div
@@ -161,7 +161,7 @@
           />
           <div class="result-info">
             <span class="result-name">{{ r.display_name }}</span>
-            <span v-if="r.player_verified && r.player_name" class="result-player">{{ r.player_name }} ✓</span>
+            <span v-if="r.player_verified && r.player_name" class="result-player icon-text">{{ r.player_name }} <Check :size="16" role="img" aria-label="Verified" /></span>
           </div>
         </div>
       </div>
@@ -173,7 +173,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { Search } from 'lucide-vue-next'
+import { Check, Search } from 'lucide-vue-next'
 import { useProfile } from '@/composables/useProfile'
 import { apiUrl } from '@/config/api'
 import { supabase } from '@/config/supabase'
@@ -304,11 +304,6 @@ onMounted(async () => {
   padding: var(--space-16);
   color: var(--color-text-secondary);
 }
-.error-msg {
-  color: var(--color-error);
-  text-align: center;
-  padding: var(--space-8);
-}
 .avatar-section {
   text-align: center;
   margin-bottom: var(--space-6);
@@ -412,7 +407,7 @@ onMounted(async () => {
   display: block;
   font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
-  color: var(--color-brand-primary);
+  color: var(--color-text-primary);
 }
 .stat-label {
   font-size: var(--font-size-xs);
@@ -508,20 +503,14 @@ button:disabled {
   color: var(--color-text-primary);
   font-size: var(--font-size-sm);
   box-sizing: border-box;
-  transition: border-color var(--transition-fast);
 }
-.search-input:focus {
-  outline: none;
-  border-color: var(--color-brand-primary);
-}
-.search-loading, .search-empty, .search-error {
+.search-loading, .search-empty {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   text-align: center;
   padding: var(--space-4) 0;
   margin: 0;
 }
-.search-error { color: var(--color-error); }
 .search-results {
   display: flex;
   flex-direction: column;
@@ -540,8 +529,8 @@ button:disabled {
   transition: all var(--transition-fast);
 }
 .search-result-card:hover {
-  border-color: var(--color-brand-primary);
-  background: var(--color-bg-hover);
+  border-color: var(--color-border-hover);
+  background: var(--color-bg-tertiary);
 }
 .result-avatar {
   width: 36px;

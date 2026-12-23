@@ -266,11 +266,7 @@ function getPercentClass(player, stat) {
     width: auto;
     margin: 0;
     font-weight: var(--font-weight-bold);
-    color: var(--color-accent);
-}
-
-.stats-table.list .stats-row:hover {
-  background: var(--color-bg-hover);
+    color: var(--color-text-primary);
 }
 
 .stats-table.list .stats-row:last-child {
@@ -294,13 +290,6 @@ function getPercentClass(player, stat) {
     gap: var(--space-3);
     align-items: center;
     text-align: center;
-    box-shadow: var(--shadow-sm);
-    transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.stats-table.grid .stats-row.card-item:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
 }
 
 .card-label {
@@ -360,7 +349,7 @@ function getPercentClass(player, stat) {
 }
 
 .stats-value.winner, .p1-value.winner, .p2-value.winner span {
-  color: var(--color-brand-primary);
+  color: var(--color-win);
   font-weight: var(--font-weight-bold);
 }
 
@@ -389,7 +378,7 @@ function getPercentClass(player, stat) {
 }
 
 .pct-excellent {
-    color: var(--color-brand-primary) !important;
+    color: var(--color-pct-excellent) !important;
 }
 
 .pct-excellent {

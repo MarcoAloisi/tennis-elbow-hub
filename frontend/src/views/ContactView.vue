@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CheckCircle2 } from 'lucide-vue-next'
+import { CircleCheck } from 'lucide-vue-next'
 import { ref, computed } from 'vue'
 import { apiUrl } from '../config/api'
 
@@ -75,7 +75,7 @@ const resetForm = () => {
 
       <!-- Success State -->
       <div v-if="status === 'success'" class="success-card">
-        <CheckCircle2 class="success-icon" :size="48" aria-hidden="true" />
+        <CircleCheck class="success-icon" :size="40" aria-hidden="true" />
         <h2>Message Sent!</h2>
         <p>Thanks for reaching out. We'll get back to you as soon as possible.</p>
         <button class="btn btn-primary" @click="resetForm">Send Another Message</button>
@@ -123,7 +123,7 @@ const resetForm = () => {
           </span>
         </div>
 
-        <div v-if="status === 'error'" class="error-msg">
+        <div v-if="status === 'error'" class="alert-error" role="alert">
           {{ errorMsg }}
         </div>
 
@@ -204,14 +204,6 @@ const resetForm = () => {
   font-size: var(--font-size-sm);
   color: var(--color-text-primary);
   font-family: inherit;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-  outline: none;
-}
-
-.form-group input:focus,
-.form-group textarea:focus {
-  border-color: var(--color-accent);
-  box-shadow: 0 0 0 3px var(--color-accent-light);
 }
 
 .form-group input::placeholder,
@@ -233,7 +225,6 @@ const resetForm = () => {
   color: var(--color-error);
 }
 
-/* Buttons */
 
 .spinner {
   width: 16px;
@@ -255,8 +246,8 @@ const resetForm = () => {
 }
 
 .success-icon {
-  font-size: var(--font-size-2xl);
-  margin-bottom: var(--space-4);
+  margin: 0 auto var(--space-4);
+  color: var(--color-success);
 }
 
 .success-card h2 {
@@ -267,16 +258,6 @@ const resetForm = () => {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
   margin-bottom: var(--space-6);
-}
-
-/* Error */
-.error-msg {
-  background: var(--color-error-light);
-  border: 1px solid var(--color-error-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--font-size-sm);
-  color: var(--color-error);
 }
 
 @media (max-width: 768px) {

@@ -206,9 +206,8 @@ async function saveQualifierMap() {
 .admin-input {
     width: 100%; background: var(--color-surface); border: 1px solid var(--color-border);
     border-radius: var(--radius-md); color: var(--color-text-primary); font-size: var(--font-size-sm);
-    padding: var(--space-2) var(--space-3); outline: none; margin-bottom: var(--space-2);
+    padding: var(--space-2) var(--space-3); margin-bottom: var(--space-2);
 }
-.admin-input:focus { border-color: var(--color-accent); }
 .input-row { display: flex; gap: var(--space-2); }
 .input-row .admin-input { margin-bottom: 0; }
 .btn-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -217,7 +216,7 @@ async function saveQualifierMap() {
     font-weight: var(--font-weight-medium); cursor: pointer; border: 1px solid var(--color-border);
     background: var(--color-surface); color: var(--color-text-primary); transition: all var(--transition-fast);
 }
-.admin-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.admin-btn:hover { border-color: var(--color-border-hover); color: var(--color-text-primary); }
 .admin-btn.primary { background: var(--color-accent); color: var(--color-text-inverse); border-color: var(--color-accent); }
 .admin-btn.primary:hover { background: var(--color-accent-hover); }
 .admin-btn.warning { border-color: var(--color-warning); color: var(--color-warning); }
@@ -233,7 +232,7 @@ async function saveQualifierMap() {
     color: var(--color-text-primary); font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold); cursor: pointer;
 }
-.qual-header:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.qual-header:hover { border-color: var(--color-border-hover); color: var(--color-text-primary); }
 .qual-body { padding-top: var(--space-3); }
 .qual-hint { color: var(--color-text-muted); font-size: var(--font-size-xs); margin-bottom: var(--space-2); }
 .qual-grid { display: flex; flex-direction: column; gap: var(--space-1); }
@@ -246,9 +245,8 @@ async function saveQualifierMap() {
 .qual-input {
     background: var(--color-surface); border: 1px solid var(--color-border);
     border-radius: var(--radius-sm); color: var(--color-text-primary);
-    padding: var(--space-1) var(--space-2); font-size: var(--font-size-xs); outline: none;
+    padding: var(--space-1) var(--space-2); font-size: var(--font-size-xs);
 }
-.qual-input:focus { border-color: var(--color-accent); }
 .qual-eff { color: var(--color-accent); font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qual-actions { margin-top: var(--space-3); display: flex; justify-content: flex-end; }
 </style>

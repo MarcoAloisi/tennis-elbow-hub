@@ -7,7 +7,6 @@ import ResultCard from './ResultCard.vue'
 import type { MatchRef } from '@/stores/scores'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ErrorAlert from '@/components/common/ErrorAlert.vue'
-import { Activity } from 'lucide-vue-next'
 
 const MODS: { value: string | null; label: string }[] = [
   { value: null, label: 'All' },
@@ -128,7 +127,7 @@ onMounted(load)
       />
     </div>
 
-    <ErrorAlert v-if="error" :message="error" type="error" />
+    <ErrorAlert v-if="error" :message="error" />
 
     <div v-if="isLoading && !results.length" class="loading-state">
       <LoadingSpinner size="lg" />
@@ -136,9 +135,6 @@ onMounted(load)
     </div>
 
     <div v-else-if="!results.length" class="empty-state">
-      <div class="empty-icon-wrapper">
-        <Activity class="empty-icon" :size="64" :stroke-width="1.5" />
-      </div>
       <h3>No results found</h3>
       <p>No finished matches for this day{{ mod || searchQuery ? ' with these filters' : '' }}.</p>
     </div>
@@ -170,7 +166,7 @@ onMounted(load)
           <button
             v-else
             class="page-btn"
-            :class="{ active: p === page }"
+            :aria-current="p === page ? 'page' : undefined"
             @click="goToPage(p)"
           >
             {{ p }}
@@ -242,21 +238,4 @@ onMounted(load)
   text-align: center;
 }
 
-.empty-icon-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  background: var(--color-success-light);
-  color: var(--color-success);
-  box-shadow: 0 0 20px rgba(34, 197, 94, 0.2);
-}
-
-.empty-icon-wrapper {
-  color: var(--color-brand-primary);
-  background: rgba(212, 255, 95, 0.1);
-  box-shadow: 0 0 20px rgba(212, 255, 95, 0.15);
-}
 </style>

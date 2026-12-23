@@ -12,7 +12,6 @@ import {
   Legend
 } from 'chart.js'
 import { useAnalysisStore } from '@/stores/analysis'
-import { TrendingUp } from 'lucide-vue-next'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend)
 
@@ -247,10 +246,7 @@ const summaryStats = computed(() => {
   <div class="perf-overview">
     <!-- Header -->
     <div class="perf-header">
-      <div class="perf-title-row">
-        <TrendingUp :size="20" class="title-icon" />
-        <h3>Performance Trends</h3>
-      </div>
+      <h3>Performance Trends</h3>
       <div class="perf-controls">
         <div class="seg" role="group" aria-label="Period">
           <button 
@@ -323,20 +319,6 @@ const summaryStats = computed(() => {
   gap: var(--space-3);
 }
 
-.perf-title-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.title-icon {
-  color: var(--color-accent);
-}
-
-.perf-title-row h3 {
-  margin: 0;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -366,11 +348,6 @@ const summaryStats = computed(() => {
   cursor: pointer;
 }
 
-.stat-select:focus {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
-
 .summary-cards {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -391,7 +368,7 @@ const summaryStats = computed(() => {
 .summary-value {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
-  color: var(--color-accent);
+  color: var(--color-text-primary);
   font-family: var(--font-mono);
 }
 

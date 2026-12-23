@@ -100,7 +100,7 @@ function getMedal(index) {
                     <div v-for="stat in category.stats" :key="stat.key" class="stat-section">
                         <div class="stat-header">
                             <span class="stat-name">{{ stat.label }}</span>
-                            <span class="stat-direction">{{ stat.higher ? '↑ Better' : '↓ Better' }}</span>
+                            <span class="stat-direction">{{ stat.higher ? 'Higher is better' : 'Lower is better' }}</span>
                         </div>
                         
                         <div class="top-players">
@@ -221,7 +221,7 @@ function getMedal(index) {
 
 .value {
     font-weight: var(--font-weight-semibold);
-    color: var(--color-brand-primary);
+    color: var(--color-text-primary);
 }
 
 .no-data {

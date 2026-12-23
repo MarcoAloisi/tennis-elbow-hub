@@ -83,6 +83,7 @@ function clearFilters() {
   padding: 0 var(--space-3);
   background: var(--color-bg-card);
   border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--color-border);
   color: var(--color-text-muted);
 }
 
@@ -114,6 +115,7 @@ function clearFilters() {
   place-items: center;
   border-radius: var(--radius-md);
   background: var(--color-bg-card);
+  box-shadow: inset 0 0 0 1px var(--color-border);
   color: var(--color-text-secondary);
   cursor: pointer;
   transition: background-color var(--transition-fast), color var(--transition-fast);

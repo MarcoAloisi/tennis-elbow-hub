@@ -2,23 +2,24 @@
 name: Tennis Elbow Hub
 description: Flat scoreboard-style community hub for Tennis Elbow 4 players
 colors:
-  lime-signal: "#D4FF5F"
-  live-green: "#22C55E"
-  night-background: "#0B1210"
-  night-surface: "#121B18"
-  night-tone-2: "#19261F"
-  night-tone-3: "#223229"
-  night-border: "#1D2A25"
-  night-ink: "#EAF0EC"
-  night-ink-secondary: "#AAB8B1"
-  night-ink-muted: "#8E9C95"
-  error: "#F87171"
-  warning: "#F59E0B"
-  info: "#60A5FA"
-  surface-hard: "#60A5FA"
-  surface-clay: "#F97316"
-  surface-grass: "#22C55E"
-  surface-indoor: "#D6B84A"
+  emerald: "#10B981"
+  ball: "#BEF264"
+  score: "#FFFFFF"
+  big-point: "#FFB02E"
+  background: "#0E1113"
+  surface: "#161B1E"
+  tone-2: "#1E2529"
+  tone-3: "#273036"
+  border: "#2B343A"
+  border-strong: "#46535B"
+  ink: "#E4E8EB"
+  ink-secondary: "#9CA3AF"
+  error: "#FF8A7A"
+  warning: "#FFB454"
+  surface-hard: "#4F95FF"
+  surface-clay: "#E87448"
+  surface-grass: "#8CC152"
+  surface-indoor: "#E0AF4E"
   discord: "#5865F2"
 typography:
   display:
@@ -71,32 +72,30 @@ spacing:
   "16": "64px"
 components:
   button-primary:
-    backgroundColor: "{colors.lime-signal}"
-    textColor: "{colors.night-background}"
+    backgroundColor: "{colors.emerald}"
+    textColor: "{colors.background}"
     rounded: "{rounded.md}"
     padding: "0 16px"
     height: "40px"
   button-secondary:
-    backgroundColor: "{colors.night-tone-2}"
-    textColor: "{colors.night-ink}"
+    backgroundColor: "{colors.tone-2}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.md}"
     padding: "0 16px"
     height: "40px"
   card:
-    backgroundColor: "{colors.night-surface}"
+    backgroundColor: "{colors.surface}"
     rounded: "{rounded.lg}"
     padding: "24px"
   input:
-    backgroundColor: "{colors.night-tone-2}"
-    textColor: "{colors.night-ink}"
+    backgroundColor: "{colors.tone-2}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.md}"
     padding: "12px 16px"
-  nav-link-active:
-    backgroundColor: "{colors.night-tone-2}"
-    textColor: "{colors.night-ink}"
-    rounded: "{rounded.md}"
+  nav-cell:
+    textColor: "{colors.ink}"
     padding: "0 16px"
-    height: "40px"
+    height: "52px"
 ---
 
 # Design System: Tennis Elbow Hub
@@ -107,17 +106,27 @@ One dark theme, one typeface, one scale. The values live in `frontend/src/assets
 
 **Creative North Star: "The Scoreboard"**
 
-A flat, dense, tool-like hub. Surfaces are separated by tone steps, not shadows. Colour carries data (live state, court surface, win percentage, tour tags). Lime is reserved for live, links and the primary action.
+A flat, dense, tool-like hub. Surfaces are separated by tone steps, not shadows. Each colour has one job, so the eye lands on the match first and on the menu last.
 
 There is only a dark theme. The light theme was removed on 2026-12-23 at the owner's request.
 
 ## Colors
 
-- **Lime Signal**: primary buttons, links, winning values. Text on it is `--color-text-inverse`, never white (1.15:1).
-- **Live Green**: live dot and LIVE label.
-- **Background, surface, tone-2, tone-3, border**: page, card, control and selected layers.
-- **Ink, ink-secondary, ink-muted**: three text levels. Muted is the lowest allowed for text (4.72:1 on tone-3).
-- **Data**: court surfaces, win percentage, tags, Discord. Reds and blues use the lighter step (`#F87171`, `#60A5FA`) because `#EF4444`, `#3B82F6` and `#DC2626` fall below 4.5:1 on the dark tones.
+The palette is "Pro Scoreboard", chosen by the owner on 2026-12-23: a neutral near-black that sits well with every court, and emerald as the brand.
+
+| Job | Token | Where, and nowhere else |
+|---|---|---|
+| Score | `--color-score` | points and the games of the set being played; at least 7:1 |
+| Ball | `--color-ball` | who serves, and the number that just went up |
+| Live and current | `--color-brand-live`, `--color-brand-primary` | live dot, the line under the current page, links, primary button |
+| Big point | `--color-break-point` | break, set and match point |
+| Court | `--color-surface-*` | 3px top edge and small label of a match card |
+| Ink, ink-secondary | `--color-text-primary`, `--color-text-secondary` | names and titles; ELO, finished sets and other details |
+| Depth | background, surface, tone-2, tone-3 | page, card, control, selected. Lighter is closer |
+
+- **Never tint a score or its box** with the colour of the court.
+- **One loud colour.** The ball yellow stops working if it is also on buttons, filters or charts.
+- Text on emerald is `--color-text-inverse`, never white (2.5:1).
 
 ## Typography
 
@@ -142,11 +151,11 @@ Line heights: 1.25, 1.5, 1.75. Letter spacing: `tight` for large titles, `wide` 
 - **Rhythm:** 4 to 8px inside a control, 16px between controls, 24px between blocks, 64px between home sections.
 - **Content column:** 1200px, side padding 24px (16px at 768px and below). Narrow columns: 800px (guides, legal), 640px (contact), 420px (accounts).
 - **Page header:** `h1`, then `.page-lead`, then an optional `.page-intro`. Left aligned.
-- **Header:** 60px sticky (56px phone); the menu collapses at 900px.
+- **Header:** a floating bar of cells, 52px (48px on phones), sticky. What does not fit moves into More.
 
 ## Elevation & Depth
 
-Flat, except inside the live court. Only floating layers (menus, modals, toasts, cookie and promo cards) use `--shadow-lg` or `--shadow-xl`.
+Flat, except inside the live court. Only floating layers (header, menus, modals, toasts, cookie and promo cards) use `--shadow-lg` or `--shadow-xl`.
 
 ## Shapes
 
@@ -160,7 +169,8 @@ Flat, except inside the live court. Only floating layers (menus, modals, toasts,
 - **Filter panel:** `.filters-bar` with `.filter-group`, `.filter-label`, `.filter-input`, `.filter-select`, `.filter-pair`.
 - **Account pages:** `.auth-page`, `.auth-card`, `.auth-links`.
 - **Focus:** a global 2px accent outline (`base.css`).
-- **Scoreboard match card (signature):** status and court surface, players with ELO, sets and current point in a tonal box, win probability bar, footer with the game log button. On `/live` the whole card is a button that puts the match on court: one real button stretched over the card, with names, win probability and Game log above it.
+- **Header (signature):** one bar at every width, like the score on television. The first cell is the live count. The current page has a thin emerald line and no filled cell: a filled one draws the eye more than the court does.
+- **Scoreboard match card (signature):** status and court surface, players with ELO, sets and current point in a tonal box, win probability bar in greys, footer with the game log button. The number that just went up turns ball yellow for 2.5 s (`lastPoint.ts`). In the list, set and match points replace the LIVE label; break points are too frequent to call out there. Only the match on court has a pulsing dot. On `/live` the whole card is a button that puts the match on court: one real button stretched over the card, with names, win probability and Game log above it.
 - **Live court (signature):** one match drawn as a 3D court (`frontend/src/components/court/`). It is the only realistic, lit piece in a flat interface, so there is one per page. See below.
 
 Known exceptions with their own controls: the set tabs in `MatchDetailModal`, the bracket set buttons, the guide editor toolbar and the admin tables.
@@ -168,7 +178,7 @@ Known exceptions with their own controls: the set tabs in `MatchDetailModal`, th
 ## Live court
 
 - **It is a scoreboard, not a match broadcast.** Everything on it comes from the feed: surface, points on the floor, who serves and into which box, break, set and match points. No players, shots or ball flight: the feed does not carry them.
-- **Meaning of the light:** the half of the player with the big point lights up and the other half dims, more for set and match points. Break point is amber (`--color-break-point`), set and match point are lime.
+- **Meaning of the light:** the half of the player with the big point lights up and the other half dims, more for set and match points. Break, set and match points are amber (`--color-break-point`).
 - **Unknown surface:** grey court. Never guess hard.
 - **On `/live`** it sits above the list, 324px tall. On phones the score comes first and the court goes under it, 359px in all: the next match must still show its score on a 390 × 844 screen.
 - **On the home page** it builds itself as the page scrolls. The scroll itself is never taken over.
@@ -182,4 +192,5 @@ Known exceptions with their own controls: the set tabs in `MatchDetailModal`, th
 - **Do** give every control at least 24px of height, 40px when it stands alone.
 - **Do** use real buttons and links for anything clickable.
 - **Don't** add another tab, chip or button style: extend the shared one.
-- **Don't** mark a card with a coloured side bar; use a full border or a tone step.
+- **Don't** colour the edge of a card for decoration: the 3px top edge means the court of a match.
+- **Don't** use false urgency or invented counters. Every number on the site comes from the feed or the database.

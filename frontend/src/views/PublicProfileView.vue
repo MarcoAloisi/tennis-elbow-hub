@@ -1,7 +1,7 @@
 <template>
   <div class="profile-page">
     <div v-if="loading" class="loading">Loading profile...</div>
-    <div v-else-if="error" class="error-msg">{{ error }}</div>
+    <div v-else-if="error" class="alert-error" role="alert">{{ error }}</div>
     <div v-else-if="profile" class="profile-container">
 
       <div class="avatar-section">
@@ -100,11 +100,6 @@ onMounted(() => fetchPublicProfile(route.params.userId as string))
   padding: var(--space-16);
   color: var(--color-text-secondary);
 }
-.error-msg {
-  color: var(--color-error);
-  text-align: center;
-  padding: var(--space-8);
-}
 .avatar-section {
   text-align: center;
   margin-bottom: var(--space-6);
@@ -182,7 +177,7 @@ onMounted(() => fetchPublicProfile(route.params.userId as string))
   display: block;
   font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
-  color: var(--color-brand-primary);
+  color: var(--color-text-primary);
 }
 .stat-label {
   font-size: var(--font-size-xs);

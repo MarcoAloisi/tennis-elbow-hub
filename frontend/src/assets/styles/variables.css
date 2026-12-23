@@ -3,93 +3,104 @@
  * 
  * DESIGN SYSTEM:
  * - Typography: Inter everywhere, weight and size carry the hierarchy
- * - Colors: flat tone steps, colour only on data, lime reserved for live + primary action
+ * - Colors: neutral tone steps and one job per colour, see DESIGN.md
  */
 
 :root {
   color-scheme: dark;
   /* === Dark theme (the only one) === */
-  --color-background: #0B1210;
-  --color-surface: #121B18;
-  --color-border: #1D2A25;
-  --color-border-hover: #2C3D36;
+  --color-background: #0E1113;
+  --color-surface: #161B1E;
+  --color-border: #2B343A;
+  --color-border-hover: #46535B;
 
   /* Text */
-  --color-text-primary: #EAF0EC;
-  --color-text-secondary: #AAB8B1;
-  --color-text-muted: #8E9C95;
-  --color-text-inverse: #0B1210;
+  --color-text-primary: #E4E8EB;
+  --color-text-secondary: #9CA3AF;
+  --color-text-muted: #9CA3AF;
+  --color-text-inverse: #0E1113;
+  --color-score: #FFFFFF; /* points and games of the set being played, nothing else */
 
   /* Brand / Accents */
-  --color-brand-primary: #D4FF5F;
-  --color-brand-accent: #2E7D32;
-  --color-brand-live: #22C55E;
+  --color-brand-primary: #10B981;
+  --color-brand-live: #10B981;
+  --color-ball: #BEF264; /* who serves and the number that just went up, nothing else */
 
   /* Accent Derivatives */
   --color-accent: var(--color-brand-primary);
-  --color-accent-light: rgba(212, 255, 95, 0.1);
-  --color-accent-hover: #C8F04D;
+  --color-accent-light: rgba(16, 185, 129, 0.12);
+  --color-accent-hover: #34D3A0;
 
   /* Mappings for component compatibility */
   --color-bg-primary: var(--color-background);
-  --color-bg-secondary: #19261F;
-  --color-bg-tertiary: #223229;
+  --color-bg-secondary: #1E2529;
+  --color-bg-tertiary: #273036;
   --color-bg-card: var(--color-surface);
   --color-bg-hover: rgba(255, 255, 255, 0.05);
 
   --color-tennis-green: var(--color-brand-primary);
 
   /* Semantic Colors */
-  --color-error: #f87171;
-  --color-error-light: rgba(239, 68, 68, 0.1);
-  --color-error-border: rgba(239, 68, 68, 0.3);
-  --color-error-hover: rgba(239, 68, 68, 0.2);
-  --color-success: #22C55E;
-  --color-success-light: rgba(34, 197, 94, 0.1);
-  --color-success-border: rgba(34, 197, 94, 0.2);
-  --color-success-hover: rgba(34, 197, 94, 0.15);
-  --color-warning: #F59E0B;
-  --color-warning-light: rgba(245, 158, 11, 0.1);
-  --color-info: #60a5fa;
-  --color-info-light: rgba(59, 130, 246, 0.1);
+  --color-error: #FF8A7A;
+  --color-error-light: rgba(255, 138, 122, 0.12);
+  --color-error-border: rgba(255, 138, 122, 0.35);
+  --color-error-hover: rgba(255, 138, 122, 0.2);
+  --color-success: #10B981;
+  --color-success-light: rgba(16, 185, 129, 0.12);
+  --color-success-border: rgba(16, 185, 129, 0.3);
+  --color-success-hover: rgba(16, 185, 129, 0.2);
+  --color-warning: #FFB454;
+  --color-warning-light: rgba(255, 180, 84, 0.12);
+  --color-info: #D9B48A;
+  --color-info-light: rgba(217, 180, 138, 0.12);
 
   /* Accent derivatives for focus/glow */
   --color-accent-focus: 0 0 0 3px var(--color-accent-light);
   --color-accent-glow: none;
 
   /* Surface Colors */
-  --color-surface-hard: #60a5fa;
-  --color-surface-clay: #F97316;
-  --color-surface-grass: #22C55E;
-  --color-surface-indoor: #D6B84A;
+  --color-surface-hard: #4F95FF;
+  --color-surface-clay: #E87448;
+  --color-surface-grass: #8CC152;
+  --color-surface-indoor: #E0AF4E;
 
   /* Percentage / Performance Colors */
-  --color-pct-danger: #f87171;
-  --color-pct-warning: #f97316;
-  --color-pct-good: #22c55e;
-  --color-pct-excellent: #D4FF5F;
+  --color-pct-danger: var(--color-error);
+  --color-pct-warning: var(--color-warning);
+  --color-pct-good: var(--color-success);
+  --color-pct-excellent: var(--color-success);
 
   /* Tag / Badge Colors */
-  --color-tag-xkt: #60a5fa;
-  --color-tag-xkt-bg: rgba(59, 130, 246, 0.15);
-  --color-tag-wtsl: #22c55e;
-  --color-tag-wtsl-bg: rgba(34, 197, 94, 0.15);
-  --color-tag-gameplay: #f97316;
-  --color-tag-gameplay-bg: rgba(249, 115, 22, 0.15);
-  --color-tag-video: #60a5fa;
-  --color-tag-video-bg: rgba(59, 130, 246, 0.15);
-  --color-tag-written: #10b981;
-  --color-tag-written-bg: rgba(16, 185, 129, 0.15);
+  --color-tag-xkt: var(--color-text-primary);
+  --color-tag-xkt-bg: var(--color-bg-tertiary);
+  --color-tag-wtsl: var(--color-text-primary);
+  --color-tag-wtsl-bg: var(--color-bg-tertiary);
+  --color-tag-gameplay: var(--color-text-primary);
+  --color-tag-gameplay-bg: var(--color-bg-tertiary);
+  --color-tag-video: var(--color-text-primary);
+  --color-tag-video-bg: var(--color-bg-tertiary);
+  --color-tag-written: var(--color-text-primary);
+  --color-tag-written-bg: var(--color-bg-tertiary);
 
   /* Brand External */
   --color-discord: #5865F2;
 
   /* Win/Loss Colors */
-  --color-win: #84cc16;
-  --color-loss: #f59e0b;
+  --color-win: var(--color-success);
+  --color-loss: var(--color-error);
 
-  /* Break point on the live court. Set and match points use the brand lime. */
-  --color-break-point: #FFC766;
+  /* Break, set and match point, on the live court and in the game log */
+  --color-break-point: #FFB02E;
+
+  /* The two players: name marker, win probability bar and match charts */
+  --color-player-1: #E4E8EB;
+  --color-player-2: #D9B48A;
+
+  /* Label over a picture (Video, Article, Male) and rating stars */
+  --color-badge-bg: rgba(14, 17, 19, 0.92);
+  --color-rating: #E0AF4E;
+
+  --color-discord-ink: #8690F6;
 
   /* Typography */
   --font-body: 'Inter', system-ui, sans-serif;

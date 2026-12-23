@@ -59,10 +59,19 @@ export default defineConfig(({ mode }) => {
         if (!html.includes(content)) throw new Error(`${route} was prerendered without its content`)
         // The CSP in public/_headers forbids inline scripts, so the store state travels
         // as a JSON block that main.ts reads.
-        const page = html.replace(
+        let page = html.replace(
           '<script>window.__INITIAL_STATE__=',
           '<script type="application/json" id="initial-state">',
         )
+        // Measured on a simulated phone: on /live the app competes with four stylesheets and delays the first
+        // paint. On the home page the same trick only delays the app.
+        if (route === '/live') {
+          page = page.replace(
+            /<script type="module"[^>]* src="(\/assets\/app-[^"]+)">/,
+            '<script type="module" src="/boot.js" data-app="$1">',
+          )
+          if (!page.includes('data-app="/assets/')) throw new Error('/live does not load the app')
+        }
         if (page.includes('<script>')) throw new Error(`${route} has an inline script, which the CSP blocks`)
         return page
       },

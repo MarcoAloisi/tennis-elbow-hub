@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { Star } from 'lucide-vue-next'
 
 const props = defineProps<{
   avgRating: number | null
@@ -34,7 +35,7 @@ function starClass(star: number) {
         @mouseenter="interactive && (hovered = star)"
         @mouseleave="interactive && (hovered = null)"
         @click="interactive && emit('rate', star)"
-      >★</button>
+      ><Star :size="16" fill="currentColor" aria-hidden="true" /></button>
     </div>
     <span v-if="ratingCount > 0" class="rating-meta">
       {{ avgRating?.toFixed(1) }} · {{ ratingCount }} {{ ratingCount === 1 ? 'rating' : 'ratings' }}
@@ -58,18 +59,17 @@ function starClass(star: number) {
 .star-btn {
   background: none;
   border: none;
-  padding: 0;
-  min-width: 24px;
-  min-height: 24px;
-  font-size: var(--font-size-base);
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
   color: var(--color-text-muted);
   cursor: default;
   transition: color 0.1s;
 }
 
 .star-btn.filled {
-  color: var(--color-warning);
+  color: var(--color-rating);
 }
 
 .stars.interactive .star-btn {
@@ -78,7 +78,7 @@ function starClass(star: number) {
 
 .stars.interactive .star-btn:hover,
 .stars.interactive .star-btn.filled {
-  color: var(--color-warning);
+  color: var(--color-rating);
 }
 
 .rating-meta {

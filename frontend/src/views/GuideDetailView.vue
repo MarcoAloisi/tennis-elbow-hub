@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AlertTriangle } from 'lucide-vue-next'
+import { ArrowLeft, Play, X } from 'lucide-vue-next'
 import { onMounted, onServerPrefetch, computed, ref } from 'vue'
 import { useHead } from '@unhead/vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -102,29 +102,26 @@ function closeExpanded() {
 
     <!-- Error state -->
     <div v-else-if="guidesStore.error" class="error-container">
-      <AlertTriangle class="error-icon" :size="32" aria-hidden="true" />
       <h2>Guide not found</h2>
       <p>{{ guidesStore.error }}</p>
-      <button class="btn btn-secondary" @click="goBack">← Back to Guides</button>
+      <button class="btn btn-secondary" @click="goBack"><ArrowLeft :size="16" aria-hidden="true" /> Back to Guides</button>
     </div>
 
     <!-- Guide content -->
     <article v-else-if="guide" class="guide-article">
       <!-- Back link -->
-      <button class="btn btn-secondary" @click="goBack">← Back to Guides</button>
+      <button class="btn btn-secondary" @click="goBack"><ArrowLeft :size="16" aria-hidden="true" /> Back to Guides</button>
 
       <!-- Video Player / Header Image -->
       <div v-if="isVideo" class="video-container">
-        <div v-if="!isVideoPlaying" class="video-thumbnail" @click="playVideo">
-          <img v-if="thumbnailUrl" :src="thumbnailUrl" :alt="guide.title" class="thumbnail-img" />
-          <div class="play-overlay">
-            <div class="play-button">
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M8 5v14l11-7z"/>
-              </svg>
-            </div>
-          </div>
-        </div>
+        <button v-if="!isVideoPlaying" type="button" class="video-thumbnail" :aria-label="`Play video: ${guide.title}`" @click="playVideo">
+          <img v-if="thumbnailUrl" :src="thumbnailUrl" alt="" class="thumbnail-img" />
+          <span class="play-overlay">
+            <span class="play-button">
+              <Play :size="40" fill="currentColor" aria-hidden="true" />
+            </span>
+          </span>
+        </button>
         <div v-else class="video-embed">
           <iframe
             :src="`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0`"
@@ -166,7 +163,7 @@ function closeExpanded() {
     <!-- Image Lightbox -->
     <Transition name="lightbox-fade">
       <div v-if="expandedImage" class="lightbox-overlay" @click="closeExpanded">
-        <button class="lightbox-close" @click="closeExpanded" aria-label="Close expanded image">✕</button>
+        <button class="lightbox-close" @click="closeExpanded" aria-label="Close expanded image"><X :size="20" aria-hidden="true" /></button>
         <img :src="expandedImage" class="lightbox-img" alt="Expanded view" @click.stop />
       </div>
     </Transition>
@@ -204,10 +201,6 @@ function closeExpanded() {
   to { transform: rotate(360deg); }
 }
 
-.error-icon {
-  font-size: var(--font-size-2xl);
-}
-
 /* Back button */
 
 /* Video */
@@ -218,6 +211,9 @@ function closeExpanded() {
 }
 
 .video-thumbnail {
+  display: block;
+  width: 100%;
+  padding: 0;
   position: relative;
   aspect-ratio: 16 / 9;
   cursor: pointer;
@@ -228,11 +224,6 @@ function closeExpanded() {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s ease;
-}
-
-.video-thumbnail:hover .thumbnail-img {
-  transform: scale(1.03);
 }
 
 .play-overlay {
@@ -242,33 +233,26 @@ function closeExpanded() {
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.3);
-  transition: background 0.2s ease;
-}
-
-.video-thumbnail:hover .play-overlay {
-  background: rgba(0, 0, 0, 0.5);
 }
 
 .play-button {
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.9);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.2s ease;
+  transition: background-color var(--transition-fast);
 }
 
 .play-button svg {
-  width: 36px;
-  height: 36px;
-  color: var(--color-accent);
-  margin-left: var(--space-1);
+  color: var(--color-text-inverse);
+  margin-left: var(--space-1); /* a triangle looks off centre without it */
 }
 
 .video-thumbnail:hover .play-button {
-  transform: scale(1.1);
+  background: rgba(255, 255, 255, 1);
 }
 
 .video-embed {
@@ -327,8 +311,8 @@ function closeExpanded() {
 .tag-pill.wtsl { background: var(--color-tag-wtsl-bg); color: var(--color-tag-wtsl); }
 .tag-pill.gameplay { background: var(--color-tag-gameplay-bg); color: var(--color-tag-gameplay); }
 .tag-pill:not(.xkt):not(.wtsl):not(.gameplay) {
-  background: var(--color-accent-light);
-  color: var(--color-brand-primary);
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
 }
 
 .type-badge {
@@ -338,8 +322,8 @@ function closeExpanded() {
   font-weight: var(--font-weight-bold);
 }
 
-.type-badge.video { background: var(--color-tag-video-bg); color: var(--color-tag-video); }
-.type-badge.written { background: var(--color-tag-written-bg); color: var(--color-tag-written); }
+.type-badge.video { background: var(--color-bg-tertiary); color: var(--color-text-primary); }
+.type-badge.written { background: var(--color-bg-tertiary); color: var(--color-text-primary); }
 
 .article-meta {
   display: flex;
@@ -388,11 +372,10 @@ function closeExpanded() {
 .article-body :deep(a) {
   color: var(--color-brand-primary);
   text-decoration: underline;
-  transition: opacity 0.15s ease;
 }
 
 .article-body :deep(a:hover) {
-  opacity: 0.8;
+  color: var(--color-accent-hover);
 }
 
 .article-body :deep(img) {
@@ -401,13 +384,7 @@ function closeExpanded() {
   margin: var(--space-6) 0;
   box-shadow: var(--shadow-md);
   cursor: zoom-in;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
   animation: img-fade-in 0.4s ease;
-}
-
-.article-body :deep(img:hover) {
-  transform: scale(1.01);
-  box-shadow: var(--shadow-lg);
 }
 
 @keyframes img-fade-in {

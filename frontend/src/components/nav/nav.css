@@ -1,0 +1,203 @@
+/* The header: one bar of cells that floats over the page, like the score on television.
+   It stays quiet, with light text and one thin line under the current page, so the match is the brightest thing on the screen. */
+.nav-bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  background: linear-gradient(var(--color-background) 40%, transparent);
+  pointer-events: none; /* the page shows beside the bar and takes the clicks there */
+}
+
+/* An open menu goes over the cookie banner and the other floating cards (9999) */
+.nav-bar:has(.nav-menu[open]) {
+  z-index: 10000;
+}
+
+.nav-row {
+  --row: 52px;
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  height: var(--row);
+  margin: 0 auto;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  box-shadow: 0 0 0 1px var(--color-border-hover), var(--shadow-lg);
+  pointer-events: auto;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  height: var(--row);
+  padding: 0 var(--space-4);
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  white-space: nowrap;
+}
+
+.nav-brand:hover {
+  color: var(--color-text-primary);
+}
+
+/* The logo file is a picture, so its colour comes from here */
+.nav-logo {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  background: var(--color-brand-primary);
+  mask: url(/icon-96.png) center / contain no-repeat;
+}
+
+.nav-list {
+  display: flex;
+  align-items: center;
+}
+
+.nav-list > li,
+.nav-row > .account {
+  border-left: 1px solid var(--color-border-hover);
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--row);
+  padding: 0 var(--space-4);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.nav-item:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-hover);
+}
+
+/* The last cell follows the corners of the bar */
+.account .nav-item,
+.more .nav-item {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+/* Above the cell next to it */
+.nav-item:focus-visible {
+  z-index: 1;
+}
+
+/* The current page. It is a border, so it survives high contrast mode. */
+.nav-item[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  border-top: 2px solid var(--color-brand-primary);
+}
+
+.nav-menu {
+  position: relative;
+}
+
+.nav-menu > summary {
+  list-style: none;
+}
+
+.nav-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-menu[open] > summary {
+  color: var(--color-text-primary);
+  background: var(--color-bg-tertiary);
+}
+
+.nav-chevron {
+  flex: none;
+  transition: transform var(--transition-fast);
+}
+
+.nav-menu[open] .nav-chevron {
+  transform: rotate(180deg);
+}
+
+.nav-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 240px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  padding: var(--space-1);
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-hover);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+}
+
+.nav-panel-list + .nav-panel-list {
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--color-border-hover);
+}
+
+.nav-panel-list :is(a, button) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  text-align: left;
+}
+
+.nav-panel-list :is(a, button):hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-hover);
+}
+
+.nav-panel-list a[aria-current] {
+  color: var(--color-text-primary);
+  background: var(--color-bg-tertiary);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.nav-panel-list :focus-visible {
+  outline-offset: -2px;
+}
+
+.nav-panel-name {
+  padding: var(--space-3) var(--space-3) var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 45em) {
+  .nav-bar {
+    padding: var(--space-2);
+  }
+
+  .nav-row {
+    --row: 48px;
+    width: 100%;
+  }
+
+  .nav-brand {
+    justify-content: center;
+    min-width: 44px;
+    padding: 0 var(--space-2);
+  }
+}

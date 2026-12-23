@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { X } from 'lucide-vue-next'
 
 const DISMISSED_KEY = 'ig_cta_dismissed'
 const visible = ref(false)
@@ -22,9 +23,18 @@ function dismiss() {
 </script>
 
 <template>
+  <!-- A link in the page, under Ko-fi. The card only shows where the margin is wide enough to cover nothing. -->
+  <a href="https://www.instagram.com/te4__tv/" target="_blank" rel="noopener noreferrer" class="ig-link">
+    <svg class="ig-link-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2" y="2" width="20" height="20" rx="5" fill="#dc2743" />
+      <circle cx="12" cy="12" r="4.5" fill="none" stroke="white" stroke-width="2" />
+      <circle cx="17" cy="7" r="1.2" fill="white" />
+    </svg>
+    Follow us on Instagram
+  </a>
   <Transition name="ig-slide">
     <div v-if="visible" class="ig-cta" role="complementary" aria-label="Follow on Instagram">
-      <button class="ig-close" @click="dismiss" aria-label="Dismiss">×</button>
+      <button class="ig-close" @click="dismiss" aria-label="Dismiss"><X :size="16" aria-hidden="true" /></button>
       <div class="ig-body">
         <svg class="ig-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <rect x="2" y="2" width="20" height="20" rx="5" fill="#dc2743" />
@@ -71,10 +81,9 @@ function dismiss() {
   right: var(--space-1);
   width: 32px;
   height: 32px;
-  background: none;
+  display: grid;
+  place-items: center;
   color: var(--color-text-muted);
-  font-size: var(--font-size-lg);
-  line-height: 1;
   cursor: pointer;
   border-radius: var(--radius-md);
   transition: color var(--transition-fast);
@@ -147,12 +156,31 @@ function dismiss() {
   opacity: 0;
 }
 
-@media (max-width: 480px) {
+.ig-link {
+  display: none;
+}
+
+@media (max-width: 1899px) {
   .ig-cta {
-    left: var(--space-3);
-    right: var(--space-3);
-    bottom: var(--space-3);
-    width: auto;
+    display: none;
+  }
+
+  .ig-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: fit-content;
+    min-height: 44px;
+    margin: var(--space-2) auto 0;
+    padding: 0 var(--space-4);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .ig-link-icon {
+    width: 20px;
+    height: 20px;
   }
 }
 </style>

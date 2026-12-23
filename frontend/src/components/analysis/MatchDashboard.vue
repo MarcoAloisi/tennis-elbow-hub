@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import '@/assets/styles/filters.css'
 import { ref } from 'vue'
 import { useAnalysisStore } from '@/stores/analysis'
 import StatsTable from '@/components/analysis/StatsTable.vue'
 import PerformanceOverview from '@/components/analysis/PerformanceOverview.vue'
-import { BarChart2, Target, LineChart, User, ArrowDown, ArrowUp } from 'lucide-vue-next'
+import { User, ArrowDown, ArrowLeft, ArrowUp } from 'lucide-vue-next'
 import { useMatchStats } from '@/composables/useMatchStats'
 
 const emit = defineEmits(['back', 'openIdentityModal', 'openMatch'])
@@ -15,9 +16,9 @@ const activeStatsTab = ref('global')
 const showAllStats = ref(false)
 
 const dashboardTabs = [
-  { id: 'global', label: 'Global Statistics', icon: BarChart2 },
-  { id: 'archetype', label: 'Your Archetype', icon: Target },
-  { id: 'performance', label: 'Performance Overview', icon: LineChart }
+  { id: 'global', label: 'Global Statistics' },
+  { id: 'archetype', label: 'Your Archetype' },
+  { id: 'performance', label: 'Performance Overview' }
 ]
 
 function formatDate(dateStr: string) {
@@ -37,14 +38,14 @@ function formatDate(dateStr: string) {
   <div class="dashboard-container">
     <div class="dashboard-header">
         <button class="btn btn-ghost back-btn" @click="emit('back')">
-            <span class="back-icon">←</span> Load Match Log Files
+            <ArrowLeft :size="16" aria-hidden="true" /> Load Match Log Files
         </button>
         
         <div class="title-row">
             <h2 class="dashboard-title">Career Dashboard</h2>
             <div class="subtitle-actions">
                 <button class="btn btn-secondary" @click="emit('openIdentityModal')">
-                    <span class="btn-icon-left"><User :size="16" /></span> Manage Identity
+                    <User :size="16" aria-hidden="true" /> Manage Identity
                 </button>
                 
                 <label class="toggle-switch" title="Hide CPU matches">
@@ -86,7 +87,7 @@ function formatDate(dateStr: string) {
                 <div class="filter-pair">
                     <input id="filter-date-start" type="date" v-model="store.filters.dateStart" class="filter-input" />
                     <span class="date-separator">to</span>
-                    <input id="filter-date-end" type="date" v-model="store.filters.dateEnd" class="filter-input" />
+                    <input id="filter-date-end" aria-label="To date" type="date" v-model="store.filters.dateEnd" class="filter-input" />
                 </div>
             </div>
 
@@ -123,8 +124,7 @@ function formatDate(dateStr: string) {
                 :aria-pressed="activeStatsTab === tab.id"
                 @click="activeStatsTab = tab.id"
             >
-                <component :is="tab.icon" :size="16" aria-hidden="true" />
-                <span class="tab-label">{{ tab.label }}</span>
+                {{ tab.label }}
             </button>
         </div></div>
 
@@ -213,9 +213,6 @@ function formatDate(dateStr: string) {
 
             <div v-else-if="activeStatsTab === 'archetype'" class="tab-panel">
                 <div class="coming-soon-panel">
-                    <div class="coming-soon-icon-wrapper mod-target">
-                        <Target :size="48" stroke-width="1.5" />
-                    </div>
                     <h3>Your Playing Archetype</h3>
                     <p>Discover your unique playing style based on your match history. We'll analyze your patterns to identify whether you're an aggressive baseliner, a serve-and-volleyer, or something else entirely.</p>
                     <div class="feature-tags">
@@ -278,7 +275,7 @@ function formatDate(dateStr: string) {
                     </td> 
                     <td class="score-cell">{{ match.info?.score }}</td>
                     <td>{{ match.info?.duration }}</td>
-                    <td><button class="btn btn-sm btn-primary" :aria-label="`View ${match.info?.player1_name} vs ${match.info?.player2_name}, ${formatDate(match.info?.date)}`">View</button></td>
+                    <td><button class="btn btn-sm btn-secondary" :aria-label="`View ${match.info?.player1_name} vs ${match.info?.player2_name}, ${formatDate(match.info?.date)}`">View</button></td>
                 </tr>
                 <tr v-if="store.filteredMatches.length === 0">
                     <td colspan="7" class="text-center">No matches found matching filters</td>
@@ -330,7 +327,7 @@ code {
 .stat-value {
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-accent);
+    color: var(--color-text-primary);
 }
 
 .stat-label {
@@ -536,16 +533,6 @@ code {
     padding: var(--space-4);
     background: var(--color-bg-secondary);
     border-radius: var(--radius-md);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.stat-item:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-.stat-item:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .stat-item .stat-value {
@@ -637,7 +624,7 @@ code {
 }
 
 .pct-warning {
-    color: #f97316 !important;  /* Orange for 31-49% */
+    color: var(--color-pct-warning) !important;  /* Orange for 31-49% */
 }
 
 .pct-neutral {
@@ -645,7 +632,7 @@ code {
 }
 
 .pct-good {
-    color: var(--color-success) !important;  /* Green for 61-89% */
+    color: var(--color-pct-good) !important;  /* Green for 61-89% */
 }
 
 .pct-excellent {
@@ -653,7 +640,7 @@ code {
 }
 
 .pct-excellent {
-    color: #D4FF5F !important;  /* Neon in dark mode */
+    color: var(--color-pct-excellent) !important;
 }
 
 /* ============================================
@@ -750,10 +737,6 @@ code {
 }
 
 /* Identity Button */
-
-.btn-icon-left {
-    font-size: var(--font-size-base);
-}
 
 /* Date Separator */
 

@@ -3,7 +3,7 @@ import { watch, toRef } from 'vue'
 import { usePlayerDetails } from '@/composables/usePlayerDetails'
 import { useModalAccessibility } from '@/composables/useModalAccessibility'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
-import { X, Trophy, Target, BarChart3, Hash, Calendar, Activity } from 'lucide-vue-next'
+import { X } from 'lucide-vue-next'
 
 const props = defineProps<{
   open: boolean
@@ -34,7 +34,8 @@ watch(
       return
     }
     fetchPlayerDetails(playerName, elo)
-  }
+  },
+  { immediate: true }
 )
 
 function formatDate(isoString: string | null): string {
@@ -84,28 +85,24 @@ function formatDate(isoString: string | null): string {
       <div v-else-if="playerDetails" class="player-modal-body">
           <div class="detail-stats-grid">
             <div class="detail-stat">
-              <Trophy :size="18" class="detail-stat-icon win" />
               <div class="detail-stat-content">
                 <span class="detail-stat-value">{{ playerDetails.wins }}</span>
                 <span class="detail-stat-label">Wins</span>
               </div>
             </div>
             <div class="detail-stat">
-              <Target :size="18" class="detail-stat-icon loss" />
               <div class="detail-stat-content">
                 <span class="detail-stat-value">{{ playerDetails.losses }}</span>
                 <span class="detail-stat-label">Losses</span>
               </div>
             </div>
             <div class="detail-stat">
-              <BarChart3 :size="18" class="detail-stat-icon rate" />
               <div class="detail-stat-content">
                 <span class="detail-stat-value">{{ playerDetails.win_rate }}%</span>
                 <span class="detail-stat-label">Win Rate</span>
               </div>
             </div>
             <div class="detail-stat">
-              <Hash :size="18" class="detail-stat-icon total" />
               <div class="detail-stat-content">
                 <span class="detail-stat-value">{{ playerDetails.total_matches }}</span>
                 <span class="detail-stat-label">Total</span>
@@ -113,7 +110,7 @@ function formatDate(isoString: string | null): string {
             </div>
           </div>
           <div class="detail-section">
-            <h3><Activity :size="16" /> Recent Activity</h3>
+            <h3>Recent Activity</h3>
             <div class="activity-pills">
               <span class="activity-pill">
                 <strong>{{ playerDetails.matches_last_7_days }}</strong> matches last 7 days
@@ -124,7 +121,7 @@ function formatDate(isoString: string | null): string {
             </div>
           </div>
           <div class="detail-section" v-if="playerDetails.best_win">
-            <h3><Trophy :size="16" /> Best Win</h3>
+            <h3>Best Win</h3>
             <div class="highlight-match win-highlight">
               <span class="match-result-badge W">W</span>
               <div class="match-info">
@@ -136,7 +133,7 @@ function formatDate(isoString: string | null): string {
             </div>
           </div>
           <div class="detail-section" v-if="playerDetails.worst_loss">
-            <h3><Target :size="16" /> Worst Loss</h3>
+            <h3>Worst Loss</h3>
             <div class="highlight-match loss-highlight">
               <span class="match-result-badge L">L</span>
               <div class="match-info">
@@ -148,7 +145,7 @@ function formatDate(isoString: string | null): string {
             </div>
           </div>
           <div class="detail-section" v-if="playerDetails.recent_matches?.length">
-            <h3><Calendar :size="16" /> Last {{ playerDetails.recent_matches.length }} Matches</h3>
+            <h3>Last {{ playerDetails.recent_matches.length }} Matches</h3>
             <div class="recent-matches-list">
               <div class="recent-match" v-for="(match, i) in playerDetails.recent_matches" :key="i">
                 <span class="match-result-badge" :class="match.result">{{ match.result }}</span>
@@ -273,15 +270,6 @@ function formatDate(isoString: string | null): string {
   border-radius: var(--radius-md);
 }
 
-.detail-stat-icon {
-  flex-shrink: 0;
-}
-
-.detail-stat-icon.win { color: var(--color-success); }
-.detail-stat-icon.loss { color: var(--color-error); }
-.detail-stat-icon.rate { color: var(--color-info); }
-.detail-stat-icon.total { color: var(--color-warning); }
-
 .detail-stat-content {
   display: flex;
   flex-direction: column;
@@ -308,9 +296,6 @@ function formatDate(isoString: string | null): string {
 }
 
 .detail-section h3 {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   color: var(--color-text-secondary);
   margin-bottom: var(--space-3);
 }
@@ -405,7 +390,7 @@ function formatDate(isoString: string | null): string {
 .match-elo {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
-  color: var(--color-brand-live, var(--color-success));
+  color: var(--color-text-secondary);
   white-space: nowrap;
 }
 
@@ -464,7 +449,7 @@ function formatDate(isoString: string | null): string {
 .recent-elo {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
-  color: var(--color-brand-live, var(--color-success));
+  color: var(--color-text-secondary);
   min-width: 40px;
   text-align: right;
 }

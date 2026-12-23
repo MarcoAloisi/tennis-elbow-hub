@@ -358,7 +358,7 @@ function onTabKeydown(event: KeyboardEvent) {
   margin-bottom: var(--space-2);
   padding: 1px var(--space-2);
   border-radius: var(--radius-full);
-  background: var(--color-success-light);
+  background: var(--color-surface);
   color: var(--color-brand-live);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
@@ -437,11 +437,11 @@ function onTabKeydown(event: KeyboardEvent) {
 }
 
 .marker-1 {
-  background: #60A5FA;
+  background: var(--color-player-1);
 }
 
 .marker-2 {
-  background: #2DD4BF;
+  background: var(--color-player-2);
 }
 
 .side-heads {
@@ -494,7 +494,7 @@ function onTabKeydown(event: KeyboardEvent) {
 }
 
 .score-table tbody .score-live {
-  color: var(--color-accent);
+  color: var(--color-text-primary);
 }
 
 .ball {
@@ -503,7 +503,7 @@ function onTabKeydown(event: KeyboardEvent) {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--color-accent);
+  background: var(--color-ball);
 }
 
 .set-tabs {
@@ -606,14 +606,14 @@ function onTabKeydown(event: KeyboardEvent) {
 }
 
 .pill-break {
-  color: var(--color-error);
-  background: var(--color-error-light);
-  border: 1px solid var(--color-error-border);
+  color: var(--color-break-point);
+  background: var(--color-warning-light);
+  border: 1px solid transparent;
 }
 
 .pill-tb {
-  color: var(--color-accent);
-  background: var(--color-accent-light);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-tertiary);
   border: 1px solid transparent;
 }
 
@@ -626,7 +626,7 @@ function onTabKeydown(event: KeyboardEvent) {
 }
 
 .game-result {
-  color: var(--color-accent);
+  color: var(--color-text-primary);
   font-weight: var(--font-weight-bold);
 }
 

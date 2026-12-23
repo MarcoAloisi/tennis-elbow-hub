@@ -4,6 +4,7 @@
  * Displays filterable match statistics table with sortable columns
  */
 import { ref, computed, watch } from 'vue'
+import { ArrowDown, ArrowUp } from 'lucide-vue-next'
 import { usePagination } from '@/composables/usePagination'
 import { parseDate } from '@/stores/tourLogs'
 
@@ -134,12 +135,6 @@ function getEloDiffClass(playerElo, opponentElo) {
     if (diff < -200) return 'elo-lower'
     return ''
 }
-
-// Get sort indicator
-function getSortIndicator(key) {
-    if (sortKey.value !== key) return ''
-    return sortOrder.value === 'asc' ? '↑' : '↓'
-}
 </script>
 
 <template>
@@ -159,7 +154,7 @@ function getSortIndicator(key) {
                             <!-- Its click bubbles to the cell, so the padding stays clickable -->
                             <button type="button" class="th-content">
                                 {{ col.label }}
-                                <span class="sort-indicator" aria-hidden="true">{{ getSortIndicator(col.key) }}</span>
+                                <component :is="sortOrder === 'asc' ? ArrowUp : ArrowDown" v-if="sortKey === col.key" :size="16" aria-hidden="true" />
                             </button>
                         </th>
                     </tr>
@@ -192,7 +187,6 @@ function getSortIndicator(key) {
                         v-else
                         type="button"
                         class="page-btn"
-                        :class="{ active: p === page }"
                         :aria-current="p === page ? 'page' : undefined"
                         @click="goToPage(p)"
                     >{{ p }}</button>
@@ -247,12 +241,12 @@ function getSortIndicator(key) {
 }
 
 .data-table th.sortable:hover {
-    background: var(--color-bg-hover);
+    background: var(--color-bg-tertiary); /* solid: the header sticks over the rows */
 }
 
 .data-table th.sorted {
-    background: var(--color-accent-light);
-    color: var(--color-brand-primary);
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-primary);
 }
 
 .th-content {
@@ -264,12 +258,6 @@ function getSortIndicator(key) {
     color: inherit;
 }
 
-.sort-indicator {
-    font-size: var(--font-size-xs);
-    opacity: 0.8;
-    min-width: 10px;
-}
-
 .data-table td {
     padding: var(--space-1) var(--space-1);
     border-bottom: 1px solid var(--color-border);
@@ -279,11 +267,11 @@ function getSortIndicator(key) {
 }
 
 .data-table tbody tr:hover {
-    background: var(--color-bg-hover, rgba(0, 0, 0, 0.02));
+    background: var(--color-bg-hover);
 }
 
 .player-cell {
-    color: var(--color-brand-primary);
+    color: var(--color-text-primary);
     font-weight: var(--font-weight-semibold);
 }
 

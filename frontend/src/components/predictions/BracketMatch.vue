@@ -1,6 +1,7 @@
 <!-- frontend/src/components/predictions/BracketMatch.vue -->
 <script setup lang="ts">
 import { computed } from 'vue'
+import { Check } from 'lucide-vue-next'
 import type { DrawMatch, PickData, PlayerInfo, SetsCount } from '@/stores/predictions'
 
 const props = defineProps<{
@@ -82,7 +83,7 @@ const actualResult = computed(() => parseActualSets(props.match.score))
         >
             <span class="seed">{{ match.player1.seed ? `(${match.player1.seed})` : '' }}</span>
             <span class="name">{{ match.player1.name }}</span>
-            <span v-if="isSelected(match.player1)" class="check">✓</span>
+            <span v-if="isSelected(match.player1)" class="check"><Check :size="16" aria-hidden="true" /></span>
         </div>
 
         <div class="divider" />
@@ -102,7 +103,7 @@ const actualResult = computed(() => parseActualSets(props.match.score))
         >
             <span class="seed">{{ match.player2.seed ? `(${match.player2.seed})` : '' }}</span>
             <span class="name">{{ match.player2.name }}</span>
-            <span v-if="isSelected(match.player2)" class="check">✓</span>
+            <span v-if="isSelected(match.player2)" class="check"><Check :size="16" aria-hidden="true" /></span>
         </div>
 
         <!-- Sets / Retirement picker — always rendered in edit mode for consistent card height -->

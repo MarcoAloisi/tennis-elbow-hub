@@ -33,6 +33,7 @@
 </template>
 
 <script setup lang="ts">
+import '@/assets/styles/auth.css'
 import { ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 

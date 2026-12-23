@@ -3,7 +3,7 @@ import { ref, onMounted } from 'vue'
 import { supabase } from '@/config/supabase'
 import { apiUrl } from '@/config/api'
 import { clearApprovalCache } from '@/router'
-import { Shield, Check, X, RefreshCw, User, UserCheck } from 'lucide-vue-next'
+import { Check, X, RefreshCw, User } from 'lucide-vue-next'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
 import ErrorAlert from '@/components/common/ErrorAlert.vue'
 
@@ -119,7 +119,6 @@ onMounted(fetchAll)
   <div class="admin-panel">
     <div class="panel-header">
       <div class="panel-title">
-        <Shield :size="24" class="title-icon" />
         <h1>Admin Panel</h1>
       </div>
       <button class="btn-refresh" @click="fetchAll" :disabled="isLoading" title="Refresh">
@@ -134,7 +133,6 @@ onMounted(fetchAll)
     <!-- Pending Signups -->
     <section class="panel-section">
       <h2 class="section-title">
-        <UserCheck :size="20" />
         Pending Signup Approvals
         <span class="badge badge--orange" v-if="!isLoading">{{ signups.length }}</span>
       </h2>
@@ -142,7 +140,6 @@ onMounted(fetchAll)
       <LoadingSpinner v-if="isLoading" />
 
       <div v-else-if="signups.length === 0" class="empty-state">
-        <Check :size="36" class="empty-icon" />
         <p>No pending signups</p>
       </div>
 
@@ -150,7 +147,7 @@ onMounted(fetchAll)
         <div v-for="s in signups" :key="s.user_id" class="item-card">
           <div class="card-info">
             <div class="user-icon-wrap user-icon-wrap--orange">
-              <User :size="18" />
+              <User :size="16" aria-hidden="true" />
             </div>
             <div class="card-details">
               <span class="display-name">{{ s.display_name || 'Unnamed user' }}</span>
@@ -160,7 +157,7 @@ onMounted(fetchAll)
           </div>
           <div class="card-actions">
             <button class="btn-approve" @click="approveSignup(s.user_id)" :disabled="actionLoading === s.user_id">
-              <Check :size="15" /> Approve
+              <Check :size="16" aria-hidden="true" /> Approve
             </button>
           </div>
         </div>
@@ -170,7 +167,6 @@ onMounted(fetchAll)
     <!-- Player Link Verifications -->
     <section class="panel-section" style="margin-top: var(--space-6)">
       <h2 class="section-title">
-        <Shield :size="20" />
         Pending Player Link Verifications
         <span class="badge" v-if="!isLoading">{{ verifications.length }}</span>
       </h2>
@@ -178,7 +174,6 @@ onMounted(fetchAll)
       <LoadingSpinner v-if="isLoading" />
 
       <div v-else-if="verifications.length === 0" class="empty-state">
-        <Check :size="36" class="empty-icon" />
         <p>No pending verifications</p>
       </div>
 
@@ -186,7 +181,7 @@ onMounted(fetchAll)
         <div v-for="v in verifications" :key="v.user_id" class="item-card">
           <div class="card-info">
             <div class="user-icon-wrap">
-              <User :size="18" />
+              <User :size="16" aria-hidden="true" />
             </div>
             <div class="card-details">
               <span class="display-name">{{ v.display_name || 'Unnamed user' }}</span>
@@ -197,10 +192,10 @@ onMounted(fetchAll)
           </div>
           <div class="card-actions">
             <button class="btn-approve" @click="approveVerification(v.user_id)" :disabled="actionLoading === v.user_id">
-              <Check :size="15" /> Approve
+              <Check :size="16" aria-hidden="true" /> Approve
             </button>
             <button class="btn-reject" @click="rejectVerification(v.user_id)" :disabled="actionLoading === v.user_id">
-              <X :size="15" /> Reject
+              <X :size="16" aria-hidden="true" /> Reject
             </button>
           </div>
         </div>
@@ -230,8 +225,6 @@ onMounted(fetchAll)
   gap: var(--space-3);
 }
 
-.title-icon { color: var(--color-info); }
-
 .btn-refresh {
   display: flex;
   align-items: center;
@@ -246,7 +239,7 @@ onMounted(fetchAll)
   transition: all var(--transition-fast);
 }
 
-.btn-refresh:hover:not(:disabled) { color: var(--color-text-primary); border-color: var(--color-accent); }
+.btn-refresh:hover:not(:disabled) { color: var(--color-text-primary); border-color: var(--color-border-hover); }
 .btn-refresh:disabled { opacity: 0.5; cursor: not-allowed; }
 
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -301,8 +294,6 @@ onMounted(fetchAll)
   padding: var(--space-6) 0;
   color: var(--color-text-muted);
 }
-
-.empty-icon { color: var(--color-success); opacity: 0.6; }
 
 .card-list {
   display: flex;

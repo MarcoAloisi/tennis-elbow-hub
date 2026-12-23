@@ -4,7 +4,7 @@ import { useAnalysisStore } from '@/stores/analysis'
 import StatsTable from '@/components/analysis/StatsTable.vue'
 import StatsChart from '@/components/analysis/StatsChart.vue'
 import AiInsights from '@/components/analysis/AiInsights.vue'
-import { ClipboardList, BarChart, ArrowLeft, Trophy, Clock, Calendar } from 'lucide-vue-next'
+import { ArrowLeft } from 'lucide-vue-next'
 
 const emit = defineEmits(['back'])
 
@@ -39,9 +39,7 @@ function formatDate(dateStr: string) {
     <div class="match-info-card">
       <div class="match-info-header">
         <button class="btn btn-ghost" @click="emit('back')">
-          <span class="icon-text">
-              <ArrowLeft :size="16" /> Back to Dashboard
-          </span>
+          <ArrowLeft :size="16" aria-hidden="true" /> Back to Dashboard
         </button>
         <span class="badge badge-success">Analysis Complete</span>
       </div>
@@ -69,15 +67,9 @@ function formatDate(dateStr: string) {
         </div>
         
         <div class="match-meta">
-          <span v-if="store.matchInfo?.tournament" class="icon-text">
-            <Trophy :size="14" class="text-accent" /> {{ store.matchInfo.tournament }}
-          </span>
-          <span v-if="store.matchInfo?.duration" class="icon-text">
-            <Clock :size="14" class="text-accent" /> {{ store.matchInfo.duration }}
-          </span>
-          <span v-if="store.matchInfo?.date" class="icon-text">
-            <Calendar :size="14" class="text-accent" /> {{ formatDate(store.matchInfo.date) }}
-          </span>
+          <span v-if="store.matchInfo?.tournament">{{ store.matchInfo.tournament }}</span>
+          <span v-if="store.matchInfo?.duration">{{ store.matchInfo.duration }}</span>
+          <span v-if="store.matchInfo?.date">{{ formatDate(store.matchInfo.date) }}</span>
         </div>
       </div>
     </div>
@@ -89,14 +81,14 @@ function formatDate(dateStr: string) {
         :aria-pressed="activeTab === 'table'"
         @click="activeTab = 'table'"
       >
-        <span class="icon-text"><ClipboardList :size="16" /> Statistics</span>
+        Statistics
       </button>
       <button 
         type="button"
         :aria-pressed="activeTab === 'chart'"
         @click="activeTab = 'chart'"
       >
-        <span class="icon-text"><BarChart :size="16" /> Charts</span>
+        Charts
       </button>
     </div>
 
@@ -201,7 +193,7 @@ code {
   font-size: var(--font-size-lg);
   font-family: var(--font-mono);
   font-weight: var(--font-weight-bold);
-  color: var(--color-accent);
+  color: var(--color-text-primary);
 }
 
 .vs-text {
@@ -212,10 +204,15 @@ code {
 .match-meta {
   display: flex;
   justify-content: center;
-  gap: var(--space-6);
+  gap: var(--space-2);
   flex-wrap: wrap;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
+}
+
+.match-meta span + span::before {
+  content: '·';
+  margin-right: var(--space-2);
 }
 
 /* Tabs */
@@ -245,11 +242,6 @@ code {
   
   .vs-display {
     order: -1;
-  }
-  
-  .match-meta {
-    flex-direction: column;
-    gap: var(--space-2);
   }
 }
 
@@ -288,7 +280,7 @@ code {
 }
 
 .pct-warning {
-    color: #f97316 !important;  /* Orange for 31-49% */
+    color: var(--color-warning) !important;  /* Orange for 31-49% */
 }
 
 .pct-neutral {
@@ -304,7 +296,7 @@ code {
 }
 
 .pct-excellent {
-    color: #D4FF5F !important;  /* Neon in dark mode */
+    color: var(--color-brand-primary) !important;  /* Neon in dark mode */
 }
 
 /* ============================================
@@ -324,8 +316,6 @@ code {
 /* Ensure filters-bar wraps nicely */
 
 /* Dark mode text fixes */
-
-
 
 
 .player-meta {

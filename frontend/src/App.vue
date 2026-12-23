@@ -1,33 +1,18 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { RouterView, RouterLink, useRoute, useRouter } from 'vue-router'
+import { RouterView, RouterLink, useRoute } from 'vue-router'
 import { useHead } from '@unhead/vue'
-type ElWithHandler = HTMLElement & { _clickOutsideHandler?: (e: MouseEvent) => void }
-const vClickOutside = {
-  mounted(el: ElWithHandler, binding: { value: () => void }) {
-    el._clickOutsideHandler = (event: MouseEvent) => {
-      if (!event.composedPath().includes(el)) binding.value()
-    }
-    document.addEventListener('click', el._clickOutsideHandler)
-  },
-  unmounted(el: ElWithHandler) {
-    if (el._clickOutsideHandler) {
-      document.removeEventListener('click', el._clickOutsideHandler)
-    }
-  },
-}
 import { useAuthStore } from './stores/auth'
 import { usePresenceStore } from './stores/presence'
+import SiteHeader from './components/nav/SiteHeader.vue'
 import TourPromo from './components/common/TourPromo.vue'
 import KofiWidget from './components/common/KofiWidget.vue'
 import CookieConsent from './components/common/CookieConsent.vue'
 import InstagramCTA from './components/common/InstagramCTA.vue'
 import { useModalAccessibility } from './composables/useModalAccessibility'
 import { bannerOpen } from './utils/consent'
-import { LogOut, Database, Shield, ChevronDown, User, Menu, X } from 'lucide-vue-next'
 
 const route = useRoute()
-const router = useRouter()
 
 // Per-route title/description, baked into the prerendered HTML for each
 // route (replaces the old document.title mutation in a router guard, which
@@ -80,17 +65,6 @@ onMounted(() => {
   query.addEventListener('change', (e) => { railsFit.value = e.matches })
 })
 
-const showUserMenu = ref(false)
-const showMobileMenu = ref(false)
-
-watch(() => route.fullPath, () => { showMobileMenu.value = false })
-
-const menuToggle = ref<HTMLButtonElement | null>(null)
-function escapeMobileMenu() {
-  showMobileMenu.value = false
-  menuToggle.value?.focus()
-}
-
 function openCookieSettings(event: MouseEvent) {
   const opener = event.currentTarget as HTMLElement
   bannerOpen.value = true
@@ -131,97 +105,7 @@ async function submitNameChange() {
     <!-- Skip to Content (Accessibility) -->
     <a href="#main-content" class="sr-only skip-link">Skip to main content</a>
 
-    <!-- Header -->
-    <header class="app-header">
-      <div class="header-content">
-        <RouterLink to="/" class="logo">
-          <img src="/logo_fav.svg" alt="" width="28" height="28" class="logo-image" />
-          <span class="logo-text">Tennis Elbow Hub</span>
-        </RouterLink>
-
-        <nav class="nav-links" aria-label="Main navigation">
-          <RouterLink to="/live" class="nav-link" active-class="active">Live scores</RouterLink>
-          <RouterLink to="/analysis" class="nav-link" active-class="active">Match analysis</RouterLink>
-          <RouterLink to="/online-tours" class="nav-link" active-class="active">Online tours</RouterLink>
-          <RouterLink to="/outfit-gallery" class="nav-link" active-class="active">Outfits</RouterLink>
-          <RouterLink to="/guides" class="nav-link" active-class="active">Guides</RouterLink>
-          <RouterLink v-if="authStore.isAdmin" to="/admin/players" class="nav-link" active-class="active">Players DB</RouterLink>
-        </nav>
-
-        <div class="header-actions">
-          <div v-if="!authStore.loading" class="auth-buttons">
-            <template v-if="authStore.user">
-              <div class="user-menu-wrapper" v-click-outside="() => { showUserMenu = false }">
-                <button
-                  type="button"
-                  class="user-greeting"
-                  :aria-expanded="showUserMenu"
-                  @click="showUserMenu = !showUserMenu"
-                >
-                  {{ authStore.user?.user_metadata?.display_name || authStore.user?.email.split('@')[0] || 'Admin' }}
-                  <ChevronDown :size="14" class="menu-chevron" :class="{ rotated: showUserMenu }" />
-                </button>
-                <div v-if="showUserMenu" class="user-dropdown" @click="showUserMenu = false">
-                  <RouterLink to="/profile" class="dropdown-item">
-                    <User :size="15" /> My profile
-                  </RouterLink>
-                  <template v-if="authStore.isAdmin">
-                    <div class="dropdown-divider"></div>
-                    <RouterLink to="/admin/players" class="dropdown-item">
-                      <Database :size="15" /> Players DB
-                    </RouterLink>
-                    <RouterLink to="/admin/panel" class="dropdown-item">
-                      <Shield :size="15" /> Admin panel
-                    </RouterLink>
-                    <RouterLink to="/admin/users" class="dropdown-item">
-                      <User :size="15" /> Registered users
-                    </RouterLink>
-                  </template>
-                </div>
-              </div>
-              <button class="btn-logout" @click="authStore.logout()" title="Log out" aria-label="Log out">
-                <LogOut class="logout-icon" :size="18" />
-              </button>
-            </template>
-            <template v-else>
-              <button class="btn-login" @click="router.push('/login')">Log in</button>
-            </template>
-          </div>
-
-          <div class="mobile-menu" v-click-outside="() => { showMobileMenu = false }" @keydown.esc="escapeMobileMenu">
-            <button
-              ref="menuToggle"
-              type="button"
-              class="mobile-menu-toggle"
-              :aria-expanded="showMobileMenu"
-              aria-controls="mobile-menu-panel"
-              :aria-label="showMobileMenu ? 'Close menu' : 'Open menu'"
-              @click="showMobileMenu = !showMobileMenu"
-            >
-              <X v-if="showMobileMenu" :size="20" />
-              <Menu v-else :size="20" />
-            </button>
-            <nav v-if="showMobileMenu" id="mobile-menu-panel" class="mobile-menu-panel" aria-label="Menu">
-              <RouterLink to="/live" class="mobile-link" active-class="active">Live scores</RouterLink>
-              <RouterLink to="/analysis" class="mobile-link" active-class="active">Match analysis</RouterLink>
-              <RouterLink to="/online-tours" class="mobile-link" active-class="active">Online tours</RouterLink>
-              <RouterLink to="/outfit-gallery" class="mobile-link" active-class="active">Outfits</RouterLink>
-              <RouterLink to="/guides" class="mobile-link" active-class="active">Guides</RouterLink>
-              <template v-if="authStore.user">
-                <RouterLink to="/profile" class="mobile-link" active-class="active">My profile</RouterLink>
-                <template v-if="authStore.isAdmin">
-                  <RouterLink to="/admin/players" class="mobile-link" active-class="active">Players DB</RouterLink>
-                  <RouterLink to="/admin/panel" class="mobile-link" active-class="active">Admin panel</RouterLink>
-                  <RouterLink to="/admin/users" class="mobile-link" active-class="active">Registered users</RouterLink>
-                </template>
-                <button type="button" class="mobile-link" @click="authStore.logout()">Log out</button>
-              </template>
-              <RouterLink v-else to="/login" class="mobile-link">Log in</RouterLink>
-            </nav>
-          </div>
-        </div>
-      </div>
-    </header>
+    <SiteHeader />
 
     <!-- Content Wrapper with Ads -->
     <div class="content-wrapper">
@@ -294,234 +178,6 @@ async function submitNameChange() {
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
-}
-
-.app-header {
-  position: sticky;
-  top: 0;
-  z-index: var(--z-sticky);
-  background: var(--color-surface);
-}
-
-.header-content {
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-  max-width: 1248px;
-  height: 60px;
-  margin: 0 auto;
-  padding: 0 var(--space-6);
-}
-
-.logo {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.logo-image {
-  height: 28px;
-  width: auto;
-}
-
-.logo-text {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-tight);
-  color: var(--color-text-primary);
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex: 1;
-}
-
-.nav-link {
-  display: flex;
-  align-items: center;
-  padding: 0 var(--space-4);
-  min-height: 40px;
-  border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-medium);
-  font-size: var(--font-size-sm);
-  white-space: nowrap;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.nav-link:hover {
-  color: var(--color-text-primary);
-  background: var(--color-bg-hover);
-}
-
-.nav-link.active {
-  color: var(--color-text-primary);
-  background: var(--color-bg-secondary);
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-shrink: 0;
-  margin-left: auto;
-}
-
-.auth-buttons {
-  display: flex;
-  align-items: center;
-}
-
-.user-greeting {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: 40px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.user-greeting:hover {
-  color: var(--color-text-primary);
-  background: var(--color-bg-hover);
-}
-
-.user-menu-wrapper {
-  position: relative;
-}
-
-.menu-chevron {
-  transition: transform var(--transition-fast);
-}
-
-.menu-chevron.rotated {
-  transform: rotate(180deg);
-}
-
-.user-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  background: var(--color-bg-secondary);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  min-width: 180px;
-  padding: var(--space-1);
-  z-index: var(--z-dropdown);
-}
-
-.dropdown-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-3);
-  border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  white-space: nowrap;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.dropdown-item:hover {
-  background: var(--color-bg-hover);
-  color: var(--color-text-primary);
-}
-
-.dropdown-divider {
-  height: var(--space-1);
-}
-
-.btn-login {
-  display: flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-medium);
-  font-size: var(--font-size-sm);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.btn-login:hover {
-  color: var(--color-text-primary);
-  background: var(--color-bg-hover);
-}
-
-.btn-logout {
-  background: transparent;
-  color: var(--color-text-secondary);
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.btn-logout:hover {
-  background: var(--color-error-light);
-  color: var(--color-error);
-}
-
-.mobile-menu {
-  display: none;
-  position: relative;
-}
-
-.mobile-menu-toggle {
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-md);
-  background: var(--color-bg-secondary);
-  color: var(--color-text-primary);
-}
-
-.mobile-menu-panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
-  width: 240px;
-  display: grid;
-  padding: var(--space-1);
-  background: var(--color-bg-secondary);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xl);
-  z-index: var(--z-dropdown);
-}
-
-.mobile-link {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-medium);
-  text-align: left;
-  cursor: pointer;
-}
-
-.mobile-link:hover,
-.mobile-link.active {
-  color: var(--color-text-primary);
-  background: var(--color-bg-tertiary);
 }
 
 /* Layout Grid */
@@ -614,24 +270,7 @@ async function submitNameChange() {
 }
 
 /* Responsive */
-@media (max-width: 900px) {
-  .nav-links,
-  .auth-buttons {
-    display: none;
-  }
-
-  .mobile-menu {
-    display: block;
-  }
-}
-
 @media (max-width: 768px) {
-  .header-content {
-    height: 56px;
-    padding: 0 var(--space-4);
-    gap: var(--space-3);
-  }
-
   .app-main {
     padding: var(--space-4);
   }

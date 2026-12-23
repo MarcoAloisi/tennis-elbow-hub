@@ -21,7 +21,7 @@ const TILE = 2
 const THICKNESS = 0.4
 
 const LIME = new Color('#D4FF5F')
-const AMBER = new Color('#FFC766')
+const AMBER = new Color('#FFB02E')
 const WHITE = new Color('#FFFFFF')
 const GREY_TINT = 'vec3(0.92, 1.0, 0.98)'
 
@@ -369,8 +369,8 @@ export async function createScene(canvas: HTMLCanvasElement, options: SceneOptio
     if (pressure) {
       const { high, low, color } = {
         BP: { high: 1.22, low: 0.5, color: '#FFE3B8' },
-        SP: { high: 1.35, low: 0.34, color: '#F2FFC9' },
-        MP: { high: 1.35, low: 0.16, color: '#EAFFB0' },
+        SP: { high: 1.35, low: 0.34, color: '#FFE3B8' },
+        MP: { high: 1.35, low: 0.16, color: '#FFD79A' },
       }[pressure.type]
       ;[left, right] = pressure.side === 1 ? [high, low] : [low, high]
       tint = new Color(color)
@@ -413,7 +413,7 @@ export async function createScene(canvas: HTMLCanvasElement, options: SceneOptio
         u.uWipe.value = 0
         animate(`points${i}`, ms, (t) => { u.uWipe.value = t })
       }
-      const color = next?.pressure?.side === i + 1 ? (next.pressure.type === 'BP' ? AMBER : LIME) : WHITE
+      const color = next?.pressure?.side === i + 1 ? AMBER : WHITE
       const from = u.uColor.value.clone()
       if (!from.equals(color)) animate(`color${i}`, 300, (t) => u.uColor.value.lerpColors(from, color, t))
     })

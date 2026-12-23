@@ -56,7 +56,9 @@ function openMatchDetail(detail: MatchRef) {
   grid-template-columns: 380px minmax(0, 1fr);
   min-height: 324px;
   overflow: hidden;
-  background: var(--color-surface);
+  /* A faint light behind the court: it is the lit thing in the room */
+  background: radial-gradient(60% 75% at 68% 50%, color-mix(in srgb, var(--color-brand-live) 8%, transparent), transparent) no-repeat, var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-border);
   border-radius: var(--radius-lg);
   scroll-margin-top: 76px; /* the sticky header */
 }
@@ -78,6 +80,13 @@ function openMatchDetail(detail: MatchRef) {
 
 .court-stage .scorecard :deep(.match-card) {
   background: transparent;
+  box-shadow: none;
+}
+
+@media (min-width: 961px) {
+  .scorecard {
+    border-right: 1px solid var(--color-border);
+  }
 }
 
 .stage-note {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/assets/styles/gallery.css'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { OUTFITS_PAGE_SIZE, useOutfitsStore } from '@/stores/outfits'
 import { useAuthStore } from '@/stores/auth'
@@ -6,7 +7,7 @@ import OutfitCard from '@/components/outfits/OutfitCard.vue'
 import { useDebouncedSearch } from '@/composables/useDebouncedSearch'
 import { usePagination } from '@/composables/usePagination'
 import { useModalAccessibility } from '@/composables/useModalAccessibility'
-import { Plus, Search, Shirt } from 'lucide-vue-next'
+import { Plus, Search, X } from 'lucide-vue-next'
 
 const outfitsStore = useOutfitsStore()
 const authStore = useAuthStore()
@@ -234,7 +235,7 @@ const closeUploadModal = () => {
       
       <!-- Upload Button (Only for logged-in users) -->
       <button v-if="authStore.isAdmin" class="btn btn-primary" @click="openUploadModal">
-        <Plus :size="15" stroke-width="2.5" /> Upload Outfit
+        <Plus :size="16" aria-hidden="true" /> Upload Outfit
       </button>
     </header>
 
@@ -256,7 +257,7 @@ const closeUploadModal = () => {
     <!-- Search & Author Filter Bar -->
     <div class="search-filter-bar">
       <div class="search-bar-wrapper">
-        <span class="search-bar-icon"><Search :size="18" /></span>
+        <span class="search-bar-icon"><Search :size="16" aria-hidden="true" /></span>
         <input
           type="text"
           v-model="searchQuery"
@@ -264,7 +265,7 @@ const closeUploadModal = () => {
           aria-label="Search outfits by name"
           class="search-bar-input"
         />
-        <button v-if="searchQuery" class="search-bar-clear" @click="searchQuery = ''" title="Clear search" aria-label="Clear search">✕</button>
+        <button v-if="searchQuery" class="search-bar-clear" @click="searchQuery = ''" title="Clear search" aria-label="Clear search"><X :size="16" aria-hidden="true" /></button>
       </div>
       <div class="uploader-filter-wrapper">
         <select v-model="selectedUploader" @change="onUploaderChange" aria-label="Filter: All Authors" class="uploader-select">
@@ -290,10 +291,11 @@ const closeUploadModal = () => {
     <!-- Empty State / Loading -->
     <div v-else class="empty-state-dashed">
       <div v-if="outfitsStore.loading || !outfitsStore.loaded" class="loading-spinner-lg"></div>
+      <div v-else-if="outfitsStore.error" class="load-error">
+        <p class="alert-error" role="alert">The outfits could not be loaded.</p>
+        <button type="button" class="btn btn-secondary" @click="fetchFiltered()">Try again</button>
+      </div>
       <div v-else class="no-results">
-        <div class="empty-icon-wrapper">
-          <Shirt class="empty-icon" :size="64" :stroke-width="1.5" />
-        </div>
         <h3>No outfits found</h3>
         <p v-if="searchQuery || selectedUploader">Try adjusting your search or filters.</p>
         <p v-else>There are currently no outfits uploaded for this category.</p>
@@ -320,7 +322,7 @@ const closeUploadModal = () => {
           <button 
             v-else 
             class="page-btn"
-            :class="{ active: p === outfitsStore.pagination.page }"
+            :aria-current="p === outfitsStore.pagination.page ? 'page' : undefined"
             @click="goToPage(p)"
           >
             {{ p }}
@@ -343,7 +345,7 @@ const closeUploadModal = () => {
       <div class="modal-content">
         <div class="modal-header">
           <h2>{{ editingOutfitId ? 'Edit Outfit' : 'Upload New Outfit' }}</h2>
-          <button class="btn-close" @click="closeUploadModal" aria-label="Close modal">✕</button>
+          <button class="btn-close" @click="closeUploadModal" aria-label="Close modal"><X :size="20" aria-hidden="true" /></button>
         </div>
         
         <form @submit.prevent="submitForm" class="upload-form">
@@ -401,7 +403,7 @@ const closeUploadModal = () => {
               <div class="drop-zone-content">
                 <div v-if="formModel.image" class="file-name-container">
                   <span class="file-name">{{ formModel.image.name }}</span>
-                  <button type="button" class="remove-image-btn" @click="removeImage" title="Remove image">✕</button>
+                  <button type="button" class="remove-image-btn" @click="removeImage" title="Remove image" aria-label="Remove image"><X :size="16" aria-hidden="true" /></button>
                 </div>
                 <span v-else>
                   <template v-if="editingOutfitId">
@@ -417,10 +419,10 @@ const closeUploadModal = () => {
           </div>
           
           <!-- Alerts -->
-          <div v-if="uploadError" class="alert error-alert">
+          <div v-if="uploadError" class="alert-error" role="alert">
             {{ uploadError }}
           </div>
-          <div v-if="uploadSuccess" class="alert success-alert">
+          <div v-if="uploadSuccess" class="alert-success" role="status">
             {{ editingOutfitId ? 'Outfit updated successfully!' : 'Outfit uploaded successfully!' }}
           </div>
 
@@ -511,36 +513,11 @@ const closeUploadModal = () => {
   padding-right: var(--space-8);
 }
 
-.uploader-select:focus {
-  outline: none;
-  border-color: var(--color-brand-primary);
-  box-shadow: var(--color-accent-focus);
-}
-
 /* Grid */
 .gallery-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--space-6);
-}
-
-.empty-icon-wrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  background: rgba(236, 72, 153, 0.1); /* Pink matching the nav icon */
-  color: #ec4899;
-  margin: 0 auto var(--space-6);
-  box-shadow: 0 0 20px rgba(236, 72, 153, 0.2);
-}
-
-.empty-icon-wrapper {
-  color: #f472b6;
-  background: rgba(244, 114, 182, 0.1);
-  box-shadow: 0 0 20px rgba(244, 114, 182, 0.15);
 }
 
 /* Modal — uses global .modal-overlay from components.css */
@@ -631,11 +608,6 @@ input, select, textarea {
   transition: border-color 0.2s;
 }
 
-input:focus, select:focus, textarea:focus {
-  outline: none;
-  border-color: var(--color-brand-primary);
-}
-
 .file-input-hidden {
   display: none;
 }
@@ -655,8 +627,12 @@ input:focus, select:focus, textarea:focus {
   justify-content: center;
 }
 
-.drop-zone:hover, .drop-zone.is-dragover {
-  border-color: var(--color-brand-primary);
+.drop-zone:hover {
+  border-color: var(--color-border-hover);
+}
+
+.drop-zone.is-dragover {
+  border-color: var(--color-accent);
   background: var(--color-accent-light);
 }
 
@@ -696,7 +672,6 @@ input:focus, select:focus, textarea:focus {
 
 .remove-image-btn:hover {
   background: var(--color-error-hover);
-  transform: scale(1.1);
 }
 
 textarea {
@@ -706,26 +681,6 @@ textarea {
 .hint {
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-}
-
-/* Alerts */
-.alert {
-  padding: var(--space-3);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-}
-
-.error-alert {
-  background: var(--color-error-light);
-  color: var(--color-error);
-  border: 1px solid var(--color-error-border);
-}
-
-.success-alert {
-  background: var(--color-success-light);
-  color: var(--color-success);
-  border: 1px solid var(--color-success-border);
 }
 
 .form-actions {

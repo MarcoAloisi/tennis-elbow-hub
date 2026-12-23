@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
+import { useHead } from '@unhead/vue'
 import ResultsTab from '@/components/scores/ResultsTab.vue'
 import { useScoresStore, type MatchRef } from '@/stores/scores'
 import { useAuthStore } from '@/stores/auth'
@@ -10,11 +11,19 @@ import { wsUrl } from '@/config/api'
 import MatchCard from '@/components/scores/MatchCard.vue'
 import FilterBar from '@/components/scores/FilterBar.vue'
 import CourtStage from '@/components/court/CourtStage.vue'
+import { mostTense, pressureOf, PRESSURE_LABEL } from '@/components/court/state'
 import ErrorAlert from '@/components/common/ErrorAlert.vue'
 import MonthlyOverview from '@/components/scores/MonthlyOverview.vue'
-import PlayerDetailsModal from '@/components/players/PlayerDetailsModal.vue'
-import MatchDetailModal from '@/components/scores/MatchDetailModal.vue'
-import { Activity } from 'lucide-vue-next'
+
+// Loaded when opened, or after the court has had time to arrive. Not only when opened: this page stays open
+// for hours, and a deploy in between removes the files it would ask for.
+const PlayerDetailsModal = defineAsyncComponent(() => import('@/components/players/PlayerDetailsModal.vue'))
+const MatchDetailModal = defineAsyncComponent(() => import('@/components/scores/MatchDetailModal.vue'))
+const isSettled = ref(false)
+onMounted(() => {
+  const timer = setTimeout(() => { isSettled.value = true }, 5000)
+  onUnmounted(() => clearTimeout(timer))
+})
 
 const store = useScoresStore()
 const authStore = useAuthStore()
@@ -26,6 +35,18 @@ const detail = ref<MatchRef | null>(null)
 const MOD_LABELS: Record<string, string> = { xkt: 'XKT', wtsl: 'WTSL' }
 
 const liveCount = computed(() => store.servers.filter((s) => s.is_started).length)
+// In a background tab the title says what is on, so people can come back for the point that matters.
+// Only there: the title that search engines and shared links use stays the same.
+const inBackground = ref(false)
+const onVisibility = () => { inBackground.value = document.hidden }
+onMounted(() => document.addEventListener('visibilitychange', onVisibility))
+onUnmounted(() => document.removeEventListener('visibilitychange', onVisibility))
+useHead(() => {
+  if (!inBackground.value || !liveCount.value) return {}
+  const match = mostTense(store.servers.filter((s) => s.is_started))
+  const type = match && pressureOf(match)?.type
+  return { title: type === 'SP' || type === 'MP' ? `${PRESSURE_LABEL[type]}: ${match!.match_name}` : `(${liveCount.value}) Live scores | Tennis Elbow Hub` }
+})
 const waitingCount = computed(() => store.servers.length - liveCount.value)
 const modTotals = computed(() =>
   Object.entries(store.stats)
@@ -136,9 +157,9 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
       <div class="header-content">
         <h1>Live scores</h1>
         <p class="finding">
-          <span><i class="dot" :class="{ on: isLive }"></i><b>{{ liveCount }}</b> {{ liveCount === 1 ? 'match' : 'matches' }} live now</span>
+          <span><i class="dot" :class="{ on: isLive }"></i><b>{{ store.fetchedAt ? liveCount : '–' }}</b> {{ liveCount === 1 ? 'match' : 'matches' }} live now</span>
           <span v-if="waitingCount > 0"><b>{{ waitingCount }}</b> waiting for an opponent</span>
-          <span><b>{{ store.dailyStatsTotal }}</b> finished today</span>
+          <span><b>{{ store.fetchedAt ? store.dailyStatsTotal : '–' }}</b> finished today</span>
           <span v-for="mod in modTotals" :key="mod.name" class="mod-total" :title="mod.title">
             {{ mod.name }} <b>{{ mod.total }}</b>
           </span>
@@ -169,7 +190,6 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
       <ErrorAlert
         v-if="store.error"
         :message="store.error"
-        type="error"
         @dismiss="store.clearError()"
       />
 
@@ -185,9 +205,6 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
       <div v-if="store.isLoading && !store.fetchedAt" class="matches-placeholder"></div>
 
       <div v-if="isFiltered && !store.filteredServers.length" class="empty-state">
-        <div class="empty-icon-wrapper">
-          <Activity class="empty-icon" :size="40" :stroke-width="1.5" />
-        </div>
         <h3>No matches found</h3>
         <p>Try adjusting your filters</p>
       </div>
@@ -204,6 +221,11 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
           @open-match-detail="detail = $event"
         />
       </div>
+
+      <p class="after-match">
+        Just finished a match? Your log shows where you won and lost it.
+        <RouterLink to="/analysis" class="btn btn-secondary btn-sm">Analyze a match log</RouterLink>
+      </p>
 
       <div v-if="store.lastUpdated" class="last-updated">
         Last updated {{ formatTime(store.lastUpdated) }}
@@ -226,6 +248,7 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
     <ResultsTab v-else @open-match-detail="detail = $event" />
 
     <PlayerDetailsModal
+      v-if="isSettled || showDetails"
       :open="showDetails"
       :name="detailsName"
       :elo="detailsElo"
@@ -233,6 +256,7 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
     />
 
     <MatchDetailModal
+      v-if="isSettled || detail"
       :open="detail !== null"
       :match="detail"
       :live-server="store.servers.find((s) => s.match_id === detail?.matchId)"
@@ -305,12 +329,6 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
 
 .dot.on {
   background: var(--color-brand-live);
-  animation: live-pulse 2s ease-out infinite;
-}
-
-@keyframes live-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
-  70%, 100% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
 }
 
 .mod-total,
@@ -363,15 +381,19 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
   max-width: 300px;
 }
 
-.empty-icon-wrapper {
-  color: var(--color-text-muted);
-  margin-bottom: var(--space-4);
-}
-
 .matches-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: var(--space-4);
+}
+
+.after-match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-6);
+  color: var(--color-text-secondary);
 }
 
 .last-updated {

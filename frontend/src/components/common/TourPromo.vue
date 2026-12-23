@@ -43,7 +43,7 @@ defineProps<{
   height: 600px;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background: #0B1210;
+  background: var(--color-surface);
 }
 
 .tour-promo-media {

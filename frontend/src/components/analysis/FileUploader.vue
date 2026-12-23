@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { BarChart2, FileText, X } from 'lucide-vue-next'
+import { FileText, Plus, X } from 'lucide-vue-next'
 
 const props = defineProps({
   isLoading: {
@@ -145,8 +145,8 @@ const totalSize = () => {
         <FileText class="drop-icon" :size="40" aria-hidden="true" />
         <h4 class="drop-title">Drop your match logs here</h4>
         <!-- Its click bubbles to the drop zone, which opens the picker -->
-        <p class="drop-subtitle">or <button type="button" class="browse-btn">choose files</button></p>
-        <p class="drop-hint">Supports multiple HTML files from Tennis Elbow 4</p>
+        <button type="button" class="btn btn-primary btn-lg">Choose files</button>
+        <p class="drop-hint">Up to 20 HTML files from Tennis Elbow 4</p>
       </template>
       
       <template v-else>
@@ -157,7 +157,7 @@ const totalSize = () => {
           </div>
           <div class="files-list">
             <div v-for="(file, index) in selectedFiles" :key="file.name + file.size" class="file-item">
-              <FileText class="file-icon" :size="20" aria-hidden="true" />
+              <FileText class="file-icon" :size="16" aria-hidden="true" />
               <div class="file-info">
                 <span class="file-name">{{ file.name }}</span>
                 <span class="file-size">{{ formatSize(file.size) }}</span>
@@ -166,20 +166,21 @@ const totalSize = () => {
                 class="file-remove" 
                 @click.stop="removeFile(index)"
                 title="Remove file"
+                :aria-label="`Remove ${file.name}`"
               >
-                <X :size="14" />
+                <X :size="16" aria-hidden="true" />
               </button>
             </div>
           </div>
-          <button class="add-more-btn" @click.stop="triggerFileSelect">
-            + Add more files
+          <button type="button" class="btn btn-secondary" @click.stop="triggerFileSelect">
+            <Plus :size="16" aria-hidden="true" /> Add more files
           </button>
         </div>
       </template>
     </div>
 
     <!-- Error Message -->
-    <p v-if="errorMessage" class="upload-error">
+    <p v-if="errorMessage" class="alert-error" role="alert">
       {{ errorMessage }}
     </p>
 
@@ -198,7 +199,6 @@ const totalSize = () => {
         @click="uploadFiles"
       >
         <span v-if="isLoading" class="spinner"></span>
-        <BarChart2 v-else :size="16" aria-hidden="true" />
         {{ isLoading ? 'Analyzing...' : `Analyze ${selectedFiles.length} File${selectedFiles.length > 1 ? 's' : ''}` }}
       </button>
     </div>
@@ -207,6 +207,7 @@ const totalSize = () => {
 
 <style scoped>
 .file-uploader {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -215,17 +216,19 @@ const totalSize = () => {
 
 .drop-zone {
   width: 100%;
-  max-width: 500px;
-  padding: var(--space-12);
+  padding: var(--space-8) var(--space-4);
   border: 2px dashed var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-bg-secondary);
   text-align: center;
   cursor: pointer;
-  transition: all var(--transition-base);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
-.drop-zone:hover,
+.drop-zone:hover {
+  border-color: var(--color-border-hover);
+}
+
 .drop-zone.is-dragging {
   border-color: var(--color-accent);
   background: var(--color-accent-light);
@@ -233,37 +236,24 @@ const totalSize = () => {
 
 .drop-zone.has-file {
   border-style: solid;
-  border-color: var(--color-success);
-  background: var(--color-success-light);
   padding: var(--space-4);
   cursor: default;
 }
 
 .drop-icon {
-  font-size: var(--font-size-2xl);
-  margin-bottom: var(--space-4);
-  opacity: 0.7;
+  margin: 0 auto var(--space-2);
+  color: var(--color-text-secondary);
 }
 
 .drop-title {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
-  margin-bottom: var(--space-2);
-}
-
-.drop-subtitle {
-  color: var(--color-text-secondary);
-  margin-bottom: var(--space-2);
-}
-
-.browse-btn {
-    min-height: 24px;
-  color: inherit;
-  text-decoration: underline;
+  margin-bottom: var(--space-4);
 }
 
 .drop-hint {
+  margin-top: var(--space-3);
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
@@ -327,15 +317,6 @@ const totalSize = () => {
   transition: background-color var(--transition-fast);
 }
 
-.file-item:hover {
-  background: var(--color-bg-secondary);
-}
-
-.file-icon {
-  font-size: var(--font-size-lg);
-  flex-shrink: 0;
-}
-
 .file-info {
   flex: 1;
   text-align: left;
@@ -376,28 +357,6 @@ const totalSize = () => {
 .file-remove:hover {
   background: var(--color-error-light);
   color: var(--color-error);
-}
-
-.add-more-btn {
-  padding: var(--space-2);
-  border: 1px dashed var(--color-border);
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.add-more-btn:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
-  background: var(--color-accent-light);
-}
-
-.upload-error {
-  color: var(--color-error);
-  font-size: var(--font-size-sm);
 }
 
 .upload-actions {

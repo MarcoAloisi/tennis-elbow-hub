@@ -38,7 +38,7 @@ async function checkStatus() {
   <div class="pending-page">
     <div class="pending-card">
       <div class="icon-wrap">
-        <Clock :size="40" />
+        <Clock :size="40" aria-hidden="true" />
       </div>
       <h1>Account pending approval</h1>
       <p class="sub">
@@ -48,11 +48,11 @@ async function checkStatus() {
       <p v-if="message" class="status-msg">{{ message }}</p>
       <div class="actions">
         <button class="btn btn-primary" @click="checkStatus" :disabled="checking">
-          <RefreshCw :size="15" :class="{ spinning: checking }" />
+          <RefreshCw :size="16" aria-hidden="true" :class="{ spinning: checking }" />
           Check status
         </button>
         <button class="btn btn-secondary" @click="authStore.logout().then(() => router.push('/login'))">
-          <LogOut :size="15" /> Log out
+          <LogOut :size="16" aria-hidden="true" /> Log out
         </button>
       </div>
     </div>

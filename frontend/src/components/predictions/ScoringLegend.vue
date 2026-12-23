@@ -1,6 +1,6 @@
 <!-- frontend/src/components/predictions/ScoringLegend.vue -->
 <script setup lang="ts">
-import { Star } from 'lucide-vue-next'
+import { ChevronDown } from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import type { DrawData } from '@/stores/predictions'
 
@@ -37,12 +37,11 @@ const rounds = computed(() => {
 
 <template>
     <div class="scoring-legend">
-        <button class="legend-header" @click="expanded = !expanded">
+        <button class="legend-header" :aria-expanded="expanded" @click="expanded = !expanded">
             <span class="legend-title">
-                <Star class="legend-icon" :size="16" aria-hidden="true" />
                 How scoring works
             </span>
-            <span class="legend-toggle">{{ expanded ? '▾' : '▸' }}</span>
+            <ChevronDown class="legend-toggle" :class="{ open: expanded }" :size="16" aria-hidden="true" />
         </button>
 
         <div v-if="expanded" class="legend-body">
@@ -93,8 +92,8 @@ const rounds = computed(() => {
     font-weight: var(--font-weight-semibold);
 }
 .legend-header:hover { background: var(--color-bg-hover); }
-.legend-icon { margin-right: var(--space-2); }
-.legend-toggle { color: var(--color-text-muted); font-size: var(--font-size-xs); }
+.legend-toggle { color: var(--color-text-muted); transition: transform var(--transition-fast); }
+.legend-toggle.open { transform: rotate(180deg); }
 .legend-body {
     padding: var(--space-3) var(--space-4) var(--space-4);
     border-top: 1px solid var(--color-border);

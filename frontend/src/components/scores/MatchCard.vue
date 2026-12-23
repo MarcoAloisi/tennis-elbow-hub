@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { Maximize2 } from 'lucide-vue-next'
+import { Maximize2, X } from 'lucide-vue-next'
 import { apiUrl } from '@/config/api'
 import { surfaceOf } from '@/utils/surface'
+import { PRESSURE_LABEL, pressureOf } from '@/components/court/state'
+import { lastPoint } from './lastPoint'
+import type { GameServer } from '@/stores/scores'
 
 const props = defineProps({
   server: {
@@ -125,6 +128,30 @@ const scoreDisplay = computed(() => {
   }
 })
 
+// The number that just went up stands out for a moment: a change nobody points at is a change nobody sees.
+const JUST_SCORED_MS = 2500
+const justScored = ref(null)
+let scoredTimer = null
+watch(scoreDisplay, (now, before) => {
+  const last = lastPoint(before, now)
+  if (!last) {
+    // The number changed for another reason, such as back to zero after a game: it is no longer the one that went up
+    if (JSON.stringify(now) !== JSON.stringify(before)) justScored.value = null
+    return
+  }
+  clearTimeout(scoredTimer)
+  justScored.value = last
+  scoredTimer = setTimeout(() => { justScored.value = null }, JUST_SCORED_MS)
+})
+onUnmounted(() => clearTimeout(scoredTimer))
+const scored = (side, at) => justScored.value?.side === side && justScored.value.at === at
+
+// In the list only set and match points are called out. Break points come too often to mean anything there.
+const bigPoint = computed(() => {
+  const type = props.courtButton && pressureOf(props.server as GameServer)?.type
+  return type === 'SP' || type === 'MP' ? PRESSURE_LABEL[type] : ''
+})
+
 // Live win probability {p1, p2} — null for doubles, bot opponents, or
 // matches with 0 ELO on either side.
 const winProbability = computed(() => props.server.win_probability)
@@ -197,15 +224,6 @@ onUnmounted(() => {
   document.body.style.overflow = ''
 })
 
-// Surface badge class
-const surfaceClass = computed(() => {
-  const surface = (props.server.surface_display || props.server.surface_name || '').toLowerCase()
-  if (surface.includes('clay')) return 'badge-surface-clay'
-  if (surface.includes('grass')) return 'badge-surface-grass'
-  if (surface.includes('indoor')) return 'badge-surface-indoor'
-  return 'badge-surface-hard'
-})
-
 // Format surface name
 const surfaceDisplay = computed(() => {
   if (props.server.surface_display) return props.server.surface_display
@@ -254,6 +272,7 @@ const isOnlineMode = computed(() => {
     <!-- Header -->
     <div class="match-header">
       <span v-if="status" class="state state-wait">{{ status }}</span>
+      <span v-else-if="bigPoint" class="state state-big">{{ bigPoint }}</span>
       <span v-else-if="server.is_started" class="state state-live"><i class="live-dot"></i>LIVE</span>
       <span v-else class="state state-wait">Waiting</span>
 
@@ -294,10 +313,10 @@ const isOnlineMode = computed(() => {
         </div>
 
         <div class="sets-column">
-          <span v-for="(set, idx) in scoreDisplay.sets" :key="idx" class="set-score">{{ set.p1 }}</span>
+          <span v-for="(set, idx) in scoreDisplay.sets" :key="idx" class="set-score" :class="{ 'just-scored': idx === scoreDisplay.sets.length - 1 && scored(1, 'games') }">{{ set.p1 }}</span>
         </div>
 
-        <div class="points-column" :class="{ 'has-points': server.is_started }">
+        <div class="points-column" :class="{ 'has-points': server.is_started, 'just-scored': scored(1, 'points') }">
           <span class="point-score">{{ scoreDisplay.points.p1 }}</span>
         </div>
       </div>
@@ -329,10 +348,10 @@ const isOnlineMode = computed(() => {
         </div>
 
         <div class="sets-column">
-          <span v-for="(set, idx) in scoreDisplay.sets" :key="idx" class="set-score">{{ set.p2 }}</span>
+          <span v-for="(set, idx) in scoreDisplay.sets" :key="idx" class="set-score" :class="{ 'just-scored': idx === scoreDisplay.sets.length - 1 && scored(2, 'games') }">{{ set.p2 }}</span>
         </div>
 
-        <div class="points-column" :class="{ 'has-points': server.is_started }">
+        <div class="points-column" :class="{ 'has-points': server.is_started, 'just-scored': scored(2, 'points') }">
           <span class="point-score">{{ scoreDisplay.points.p2 }}</span>
         </div>
       </div>
@@ -344,7 +363,6 @@ const isOnlineMode = computed(() => {
         <button
           type="button"
           class="win-probability-trigger"
-          :aria-label="`${Math.round(winProbability.p1 * 100)}% vs ${Math.round(winProbability.p2 * 100)}% win probability, open head-to-head`"
           :aria-expanded="h2hOpen"
           @click.stop="toggleH2h"
         >
@@ -353,8 +371,8 @@ const isOnlineMode = computed(() => {
             <div class="win-probability-segment win-probability-segment-p2" :style="{ width: `${winProbability.p2 * 100}%` }"></div>
           </div>
           <div class="win-probability-labels">
-            <span class="win-probability-label">{{ Math.round(winProbability.p1 * 100) }}%</span>
-            <span class="win-probability-label">{{ Math.round(winProbability.p2 * 100) }}%</span>
+            <span class="win-probability-label">{{ Math.round(winProbability.p1 * 100) }}%<span class="sr-only"> {{ players.player1[0] }},</span></span>
+            <span class="win-probability-label">{{ Math.round(winProbability.p2 * 100) }}%<span class="sr-only"> {{ players.player2?.[0] }}. Win probability, open head-to-head</span></span>
           </div>
         </button>
       </div>
@@ -371,7 +389,7 @@ const isOnlineMode = computed(() => {
         >
           <div class="h2h-modal-header">
             <span class="h2h-modal-title">{{ players.player1[0] }} <span class="h2h-modal-vs">vs</span> {{ players.player2?.[0] }}</span>
-            <button type="button" class="h2h-modal-close" aria-label="Close" @click="h2hOpen = false">×</button>
+            <button type="button" class="h2h-modal-close" aria-label="Close" @click="h2hOpen = false"><X :size="20" aria-hidden="true" /></button>
           </div>
           <div v-if="h2hLoading" class="h2h-modal-status">Loading…</div>
           <div v-else-if="h2hError" class="h2h-modal-status">{{ h2hError }}</div>
@@ -416,7 +434,7 @@ const isOnlineMode = computed(() => {
         :aria-label="`Show on court: ${server.match_name}`"
         @click="emit('show-on-court', server.match_id)"
       >
-        <Maximize2 :size="14" aria-hidden="true" />Show on court
+        <Maximize2 :size="16" aria-hidden="true" />Show on court
       </button>
       <button
         v-if="isSinglesMatch && server.is_started"
@@ -431,26 +449,27 @@ const isOnlineMode = computed(() => {
 </template>
 
 <style scoped>
+/* One calm ground for every match. The court is a 3px edge and a small label: the numbers never take its colour. */
 .match-card {
+  --tone: var(--color-text-secondary);
+  /* Quieter than in the charts, so the bar does not outshine the score */
+  --color-player-1: color-mix(in srgb, var(--color-text-secondary) 70%, var(--color-text-primary));
+  --color-player-2: color-mix(in srgb, var(--color-text-secondary) 55%, var(--color-surface));
   min-width: 0; /* a long surface name must not widen the grid column */
-  background: var(--color-bg-card);
+  background: linear-gradient(var(--tone), var(--tone)) top / 100% 3px no-repeat, var(--color-surface);
   border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 1px var(--color-border);
   padding: var(--space-4);
-  transition: background-color var(--transition-base);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   font-variant-numeric: tabular-nums;
 }
 
-.match-card:hover,
-.match-card.is-live {
-  background: var(--color-bg-secondary);
-}
-
-.match-card.is-live:hover {
-  background: var(--color-bg-tertiary);
-}
+.match-card:has(.surface-hard) { --tone: var(--color-surface-hard); }
+.match-card:has(.surface-clay) { --tone: var(--color-surface-clay); }
+.match-card:has(.surface-grass) { --tone: var(--color-surface-grass); }
+.match-card:has(.surface-indoor) { --tone: var(--color-surface-indoor); }
 
 /* Header */
 .match-header {
@@ -476,6 +495,10 @@ const isOnlineMode = computed(() => {
   color: var(--color-brand-live);
 }
 
+.state-big {
+  color: var(--color-break-point);
+}
+
 .state-wait {
   color: var(--color-text-muted);
   font-weight: var(--font-weight-semibold);
@@ -489,9 +512,14 @@ const isOnlineMode = computed(() => {
   animation: live-pulse 2s ease-out infinite;
 }
 
+/* Only the match on court pulses. Six at once pull the eye everywhere. */
+.selectable .live-dot {
+  animation: none;
+}
+
 @keyframes live-pulse {
-  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
-  70%, 100% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+  0% { box-shadow: 0 0 0 0 var(--color-success-border); }
+  70%, 100% { box-shadow: 0 0 0 8px transparent; }
 }
 
 .tournament {
@@ -508,19 +536,20 @@ const isOnlineMode = computed(() => {
   align-items: center;
   gap: var(--space-1);
   flex: none;
+  padding: 2px var(--space-2);
+  color: color-mix(in srgb, var(--tone) 80%, var(--color-text-primary));
+  background: color-mix(in srgb, var(--tone) 15%, transparent);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
 }
 
 .surface-chip {
   width: 10px;
   height: 10px;
   border-radius: 2px;
-  background: var(--color-surface-hard);
+  background: var(--tone);
 }
-
-.surface-clay .surface-chip { background: var(--color-surface-clay); }
-.surface-grass .surface-chip { background: var(--color-surface-grass); }
-.surface-indoor .surface-chip { background: var(--color-surface-indoor); }
-.surface-unknown .surface-chip { background: var(--color-text-muted); }
 
 /* Match Grid */
 .match-grid {
@@ -595,9 +624,9 @@ button.player-name.clickable:focus-visible {
 
 .host-badge {
   font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  background: var(--color-bg-tertiary);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  background: var(--color-bg-secondary);
   padding: 1px var(--space-2);
   border-radius: var(--radius-sm);
   flex-shrink: 0;
@@ -616,7 +645,7 @@ button.player-name.clickable:focus-visible {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: var(--color-brand-primary);
+  background-color: var(--color-ball);
 }
 
 .sets-column {
@@ -630,6 +659,12 @@ button.player-name.clickable:focus-visible {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-muted);
+  border-radius: var(--radius-sm);
+}
+
+/* The set being played reads with the points; the finished ones step back */
+.set-score:last-child {
+  color: var(--color-score);
 }
 
 .points-column {
@@ -642,8 +677,20 @@ button.player-name.clickable:focus-visible {
 }
 
 .points-column.has-points {
-  background-color: var(--color-bg-tertiary);
-  color: var(--color-text-primary);
+  background-color: var(--color-bg-secondary);
+  color: var(--color-score);
+}
+
+/* Comes at once, leaves slowly */
+.set-score,
+.points-column {
+  transition: color 600ms ease-out, background-color 600ms ease-out;
+}
+
+.set-score.just-scored,
+.points-column.just-scored {
+  color: var(--color-ball);
+  transition: none;
 }
 
 
@@ -661,11 +708,11 @@ button.player-name.clickable:focus-visible {
 }
 
 .winprob-marker-p1 {
-  background-color: #60A5FA;
+  background-color: var(--color-player-1);
 }
 
 .winprob-marker-p2 {
-  background-color: #2DD4BF;
+  background-color: var(--color-player-2);
 }
 
 .win-probability-container {
@@ -710,11 +757,11 @@ button.player-name.clickable:focus-visible {
 }
 
 .win-probability-segment-p1 {
-  background-color: #60A5FA;
+  background-color: var(--color-player-1);
 }
 
 .win-probability-segment-p2 {
-  background-color: #2DD4BF;
+  background-color: var(--color-player-2);
 }
 
 /* H2H dialog, Teleported to <body> so it can't overlap neighbouring cards */
@@ -761,6 +808,8 @@ button.player-name.clickable:focus-visible {
 }
 
 .h2h-modal-close {
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
   width: 32px;
   height: 32px;
@@ -769,8 +818,6 @@ button.player-name.clickable:focus-visible {
   background: none;
   color: var(--color-text-secondary);
   cursor: pointer;
-  font-size: var(--font-size-lg);
-  line-height: 1;
 }
 
 .h2h-modal-close:hover {
@@ -836,9 +883,8 @@ button.player-name.clickable:focus-visible {
   transition: color var(--transition-fast), background-color var(--transition-fast);
 }
 
-.game-log-btn:hover,
-.game-log-btn:focus-visible {
-  color: var(--color-brand-primary);
+.game-log-btn:hover {
+  color: var(--color-text-primary);
   background: var(--color-bg-hover);
 }
 
@@ -852,10 +898,6 @@ button.player-name.clickable:focus-visible {
 .selectable .game-log-btn:not(.court-btn) {
   position: relative;
   z-index: 1;
-}
-
-.selectable:hover .points-column.has-points {
-  background: var(--color-bg-hover);
 }
 
 .selectable .court-btn {
@@ -878,7 +920,7 @@ button.player-name.clickable:focus-visible {
 }
 
 .court-btn:hover::after {
-  border-color: var(--color-brand-primary);
+  border-color: var(--color-border-hover);
 }
 
 .court-btn:focus-visible::after {

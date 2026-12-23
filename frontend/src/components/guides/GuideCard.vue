@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { Video, BookOpen, Pencil, Trash2 } from 'lucide-vue-next'
+import { Video, BookOpen, Pencil, Play, Trash2 } from 'lucide-vue-next'
 
 const props = defineProps({
   guide: {
@@ -44,23 +44,21 @@ function extractYoutubeId(url) {
     <div class="guide-thumbnail">
       <img v-if="thumbnailUrl" :src="thumbnailUrl" :alt="guide.title" class="thumbnail-img" loading="lazy" />
       <div v-else class="thumbnail-placeholder">
-        <Video v-if="isVideo" :size="48" class="placeholder-icon" />
-        <BookOpen v-else :size="48" class="placeholder-icon" />
+        <Video v-if="isVideo" :size="40" class="placeholder-icon" aria-hidden="true" />
+        <BookOpen v-else :size="40" class="placeholder-icon" aria-hidden="true" />
       </div>
 
       <!-- Type Badge -->
       <span class="type-badge" :class="guide.guide_type">
-        <Video v-if="isVideo" :size="14" class="inline-icon" />
-        <BookOpen v-else :size="14" class="inline-icon" />
+        <Video v-if="isVideo" :size="16" aria-hidden="true" />
+        <BookOpen v-else :size="16" aria-hidden="true" />
         {{ isVideo ? 'Video' : 'Article' }}
       </span>
 
       <!-- Play icon overlay for video guides -->
       <div v-if="isVideo" class="play-overlay">
         <div class="play-button">
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <path d="M8 5v14l11-7z"/>
-          </svg>
+          <Play :size="20" fill="currentColor" aria-hidden="true" />
         </div>
       </div>
     </div>
@@ -100,13 +98,13 @@ function extractYoutubeId(url) {
   border-radius: var(--radius-lg);
   overflow: hidden;
   border: 1px solid var(--color-border);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
   position: relative;
 }
 
 .guide-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
+  background: var(--color-bg-secondary);
+  border-color: var(--color-border-hover);
 }
 
 /* Thumbnail */
@@ -120,11 +118,6 @@ function extractYoutubeId(url) {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform var(--transition-base);
-}
-
-.guide-card:hover .thumbnail-img {
-  transform: scale(1.05);
 }
 
 .thumbnail-placeholder {
@@ -158,13 +151,13 @@ function extractYoutubeId(url) {
 }
 
 .type-badge.video {
-  background: var(--color-tag-video);
-  color: var(--color-text-inverse);
+  background: var(--color-badge-bg);
+  color: var(--color-text-primary);
 }
 
 .type-badge.written {
-  background: var(--color-tag-written);
-  color: var(--color-text-inverse);
+  background: var(--color-badge-bg);
+  color: var(--color-text-primary);
 }
 
 /* Play overlay for video cards */
@@ -175,11 +168,6 @@ function extractYoutubeId(url) {
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0.25);
-  transition: background var(--transition-fast);
-}
-
-.guide-card:hover .play-overlay {
-  background: rgba(0, 0, 0, 0.45);
 }
 
 .play-button {
@@ -190,18 +178,11 @@ function extractYoutubeId(url) {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform var(--transition-fast);
 }
 
 .play-button svg {
-  width: 26px;
-  height: 26px;
-  color: var(--color-accent);
-  margin-left: var(--space-1);
-}
-
-.guide-card:hover .play-button {
-  transform: scale(1.1);
+  color: var(--color-text-inverse);
+  margin-left: 2px; /* a triangle looks off centre without it */
 }
 
 /* Info */
@@ -232,19 +213,19 @@ function extractYoutubeId(url) {
 }
 
 .tag-pill.wtsl {
-  background: rgba(34, 197, 94, 0.15);
+  background: var(--color-tag-wtsl-bg);
   color: var(--color-tag-wtsl);
 }
 
 .tag-pill.gameplay {
-  background: rgba(249, 115, 22, 0.15);
+  background: var(--color-tag-gameplay-bg);
   color: var(--color-tag-gameplay);
 }
 
 /* Default tag style for custom tags */
 .tag-pill:not(.xkt):not(.wtsl):not(.gameplay) {
-  background: var(--color-accent-light);
-  color: var(--color-brand-primary);
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
 }
 
 .guide-title {
@@ -327,7 +308,6 @@ function extractYoutubeId(url) {
 
 .edit-btn:hover {
   background: rgba(59, 130, 246, 1);
-  transform: scale(1.1);
 }
 
 .delete-btn {
@@ -337,6 +317,5 @@ function extractYoutubeId(url) {
 
 .delete-btn:hover {
   background: rgba(239, 68, 68, 1);
-  transform: scale(1.1);
 }
 </style>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '@/assets/styles/filters.css'
 /**
  * WTSL Tour Logs View
  * Main view for tour logs with subtabs, filters, and data display
@@ -9,7 +10,7 @@ import { useTourLogsStore } from '@/stores/tourLogs'
 import TourLogsTable from '@/components/tourlogs/TourLogsTable.vue'
 import StatsLeaders from '@/components/tourlogs/StatsLeaders.vue'
 import PlayerStatsGrid from '@/components/tourlogs/PlayerStatsGrid.vue'
-import { Table, Medal, ChartColumn, TriangleAlert } from 'lucide-vue-next'
+import { ArrowLeft } from 'lucide-vue-next'
 
 const store = useTourLogsStore()
 const showPlayerDropdown = ref(false)
@@ -25,9 +26,9 @@ onMounted(() => {
 
 // Subtab configuration
 const tabs = [
-    { id: 'data', label: 'Match Data', icon: Table },
-    { id: 'leaders', label: 'Stats Leaders', icon: Medal },
-    { id: 'playerstats', label: 'Player Stats', icon: ChartColumn },
+    { id: 'data', label: 'Match Data' },
+    { id: 'leaders', label: 'Stats Leaders' },
+    { id: 'playerstats', label: 'Player Stats' },
 ]
 
 // Debounced player filter update
@@ -73,7 +74,7 @@ function onPlayerInputBlur() {
     <div class="tour-logs-view">
         <!-- Breadcrumb -->
         <RouterLink to="/online-tours/wtsl" class="btn btn-secondary back-link">
-            ← Back to WTSL Tour
+            <ArrowLeft :size="16" aria-hidden="true" /> Back to WTSL Tour
         </RouterLink>
 
         <!-- Header -->
@@ -91,10 +92,9 @@ function onPlayerInputBlur() {
         </div>
 
         <!-- Error State -->
-        <div v-else-if="store.error" class="error-container">
-            <span class="error-icon"><TriangleAlert :size="32" class="error-icon-color" /></span>
-            <p>{{ store.error }}</p>
-            <button @click="store.fetchData()" class="btn btn-primary">Retry</button>
+        <div v-else-if="store.error" class="error-container load-error">
+            <p class="alert-error" role="alert">{{ store.error }}</p>
+            <button @click="store.fetchData()" class="btn btn-secondary">Try again</button>
         </div>
 
         <!-- Content -->
@@ -174,7 +174,6 @@ function onPlayerInputBlur() {
                     :aria-pressed="store.activeTab === tab.id"
                     @click="store.activeTab = tab.id"
                 >
-                    <component :is="tab.icon" :size="16" aria-hidden="true" />
                     {{ tab.label }}
                 </button>
             </div>
@@ -241,14 +240,6 @@ function onPlayerInputBlur() {
 
 @keyframes spin {
     to { transform: rotate(360deg); }
-}
-
-.error-icon {
-    margin-bottom: var(--space-4);
-}
-
-.error-icon-color {
-    color: var(--color-error);
 }
 
 /* Filters */

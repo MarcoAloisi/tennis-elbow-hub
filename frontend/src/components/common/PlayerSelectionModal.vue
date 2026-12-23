@@ -154,7 +154,7 @@ h2 {
     align-items: center;
     padding: var(--space-4);
     background: var(--color-bg-secondary);
-    border: 2px solid transparent;
+    border: 1px solid transparent;
     border-radius: var(--radius-lg);
     color: inherit;
     cursor: pointer;
@@ -164,12 +164,12 @@ h2 {
 }
 
 .player-item:hover {
-    background: var(--color-bg-hover);
+    border-color: var(--color-border-hover);
 }
 
 .player-item.selected {
-    border-color: var(--color-accent);
-    background: var(--color-accent-light);
+    border-color: var(--color-border-hover);
+    background: var(--color-bg-tertiary);
 }
 
 .player-info {
