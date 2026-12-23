@@ -40,3 +40,13 @@ test('hydrates the prerendered HTML only when it belongs to the page being opene
   expect(await htmlLeftToHydrate('/', '/')).toBe('/')
   expect(await htmlLeftToHydrate('/', '/login')).toBe('')
 })
+
+test('hands the prerendered state to ViteSSG from its JSON block, not from a guide that reuses the id', async () => {
+  const state = JSON.stringify({ page: 'Guides', text: '</script>' })
+  document.body.innerHTML = `<div id="app"><p id="initial-state">{}</p></div><script type="application/json" id="initial-state"></script>`
+  document.querySelector('script')!.textContent = JSON.stringify(state)
+  vi.stubEnv('SSR', false)
+  vi.resetModules()
+  await import('./main')
+  expect((window as any).__INITIAL_STATE__).toBe(state)
+})

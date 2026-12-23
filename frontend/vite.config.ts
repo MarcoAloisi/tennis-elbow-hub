@@ -57,7 +57,14 @@ export default defineConfig(({ mode }) => {
       onPageRendered(route, html) {
         const content = route === '/guides' ? 'guide-card' : route.startsWith('/guides/') ? 'article-title' : ''
         if (!html.includes(content)) throw new Error(`${route} was prerendered without its content`)
-        return html
+        // The CSP in public/_headers forbids inline scripts, so the store state travels
+        // as a JSON block that main.ts reads.
+        const page = html.replace(
+          '<script>window.__INITIAL_STATE__=',
+          '<script type="application/json" id="initial-state">',
+        )
+        if (page.includes('<script>')) throw new Error(`${route} has an inline script, which the CSP blocks`)
+        return page
       },
       onFinished() {
         const dist = resolve(__dirname, 'dist')

@@ -8,6 +8,13 @@ import './assets/styles/variables.css'
 import './assets/styles/base.css'
 import './assets/styles/components.css'
 
+// The build ships the prerendered store state as a JSON block (see vite.config.ts).
+// ViteSSG expects it here.
+if (!import.meta.env.SSR) {
+  const block = document.querySelector('script[id="initial-state"]')
+  if (block) (window as any).__INITIAL_STATE__ = JSON.parse(block.textContent!)
+}
+
 export const createApp = ViteSSG(
   App,
   {
