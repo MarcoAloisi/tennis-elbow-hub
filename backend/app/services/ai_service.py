@@ -15,6 +15,18 @@ logger = get_logger("services.ai")
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 
+# Hard ceiling on the prompt actually sent to the model. A real analysed match
+# produces a ~5 KB prompt. The match_data body is attacker-controlled on the
+# public /ai-insights route, and it is embedded verbatim, so without this a
+# caller can run up an arbitrarily large (and costly) LLM request — and a byte
+# cap on the raw body is not enough, because deep nesting expands dramatically
+# once serialised. Enforced on the built prompt itself.
+MAX_PROMPT_CHARS = 100_000
+
+
+class PromptTooLargeError(ValueError):
+    """The assembled prompt exceeds MAX_PROMPT_CHARS (oversized match_data)."""
+
 
 def _build_prompt(match_data: dict) -> str:
     """Build a detailed tennis coaching prompt from match data.
@@ -88,7 +100,7 @@ The user's player name is "{user_name}". Analyze this match strictly from their 
 </instructions>
 
 <match_data>
-{json.dumps(clean_data, indent=2)}
+{json.dumps(clean_data)}
 </match_data>
 
 <output_format>
@@ -139,10 +151,14 @@ async def analyze_match(match_data: dict) -> str:
     """
     settings = get_settings()
 
+    # Bound the prompt first — this is input validation and must hold whether or
+    # not a key is configured.
+    prompt = _build_prompt(match_data)
+    if len(prompt) > MAX_PROMPT_CHARS:
+        raise PromptTooLargeError("Match data too large to analyse.")
+
     if not settings.openrouter_api_key:
         raise ValueError("OpenRouter API key not configured. Add OPENROUTER_API_KEY to .env")
-
-    prompt = _build_prompt(match_data)
 
     logger.info(f"Calling OpenRouter with model: {settings.openrouter_model}")
 

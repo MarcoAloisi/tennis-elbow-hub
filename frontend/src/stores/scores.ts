@@ -49,7 +49,6 @@ export interface MatchRef {
 // Shape of a single server entry in the WS/REST scores payload
 // (matches backend `GameServer` in app/models/game_server.py).
 export interface GameServer {
-    ip: string
     port: number
     match_name: string
     game_info: GameInfo

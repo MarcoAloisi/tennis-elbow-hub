@@ -797,6 +797,7 @@ export const useAnalysisStore = defineStore('analysis', () => {
             if (data.success) {
                 matches.value = data.matches || []
                 currentMatchIndex.value = 0
+                error.value = data.error ?? null // some files may have been left out
 
                 // Add to history
                 analysisHistory.value.unshift({

@@ -102,7 +102,9 @@ class GameServer(BaseModel):
     GiveUpRate Reputation "SurfaceName" CreationTimeInMs
     """
 
-    ip: str = Field(description="Server IP address (0 if match started)")
+    # Only the parser needs it (is_started). Never sent to clients. The default keeps
+    # model_validate(model_dump()) working.
+    ip: str = Field(default="0.0.0.0", exclude=True, description="Server IP address (0 if match started)")
     port: int = Field(ge=0, description="Server port")
     match_name: str = Field(description="Match name (e.g., 'Player1 vs Player2')")
     game_info: GameInfo = Field(description="Parsed game configuration")

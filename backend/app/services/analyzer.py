@@ -4,10 +4,13 @@ This module handles parsing of Tennis Elbow 4 match log HTML files
 and extracts detailed statistics for both players.
 """
 
+import asyncio
 import re
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, NavigableString, PageElement, Tag
 
 from app.core.logging import get_logger
 from app.models.match_stats import (
@@ -22,6 +25,86 @@ from app.models.match_stats import (
 )
 
 logger = get_logger("analyzer")
+
+# Match logs are an anonymous public upload and this is a single-process server,
+# so the work one file can cause is bounded here instead of parser by parser.
+# Sizes measured on sample_data (245 matches): match block <= 3,807 chars with
+# 1 table of 12 rows x 7 cells, <p> <= 208 chars, <td> <= 26 chars. A full 3 MB
+# of real matches is ~1,200 of them.
+MAX_BLOCK_CHARS = 16_000  # one match, checked before BeautifulSoup sees it
+MAX_MATCHES = 2_000  # per file
+MAX_PARAGRAPH_CHARS = 2_048
+MAX_CELL_CHARS = 100
+MAX_TEXT_NODES = 50  # visited to read one <p> or <td>; nested tags make it matter
+MAX_PARAGRAPHS, MAX_TABLES, MAX_ROWS = 50, 10, 50  # per block
+PARSE_BUDGET_S = 10.0  # per file, checked between blocks
+PARSE_WAIT_S = 50.0  # queue + parse; nginx drops the client at 60 s
+
+# One parse at a time: several at once only split the same GIL, while each adds
+# latency to every other request and holds its own soup in memory.
+_parse_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix="match-log")
+
+
+class MatchLogTooComplexError(ValueError):
+    """The file is beyond what a real match log can contain."""
+
+
+def _soup_text(node: Tag, limit: int) -> str:
+    """Text of a soup node. Every string the field parsers see comes from here.
+
+    Same result as ``get_text().strip()``, but it stops after MAX_TEXT_NODES:
+    get_text() walks the whole subtree, so nested cells would be walked again
+    for every level.
+    """
+    parts: list[str] = []
+    pending: list[PageElement] = [node]
+    for _ in range(MAX_TEXT_NODES):
+        if not pending:
+            break
+        current = pending.pop()
+        if isinstance(current, Tag):
+            pending.extend(reversed(current.contents))
+        elif type(current) is NavigableString:  # not comments
+            parts.append(current)
+    return "".join(parts).strip()[:limit]
+
+
+# Winner/loser separators, in the order the old header regex alternation tried
+# them (EN / FR / ES / PL).
+HEADER_SEPARATORS = [" def. ", " bat. ", " vs ", " Przegrana "]
+
+
+def _first_separator(text: str, start: int = 0) -> tuple[int, int]:
+    """Position and length of the earliest separator, or (-1, 0)."""
+    found = [(i, len(sep)) for sep in HEADER_SEPARATORS if (i := text.find(sep, start)) != -1]
+    return min(found, key=lambda f: f[0], default=(-1, 0))
+
+
+def _parse_player_field(raw: str) -> tuple[int | None, int | None, str]:
+    """Split a player field into (elo, elo_diff, name) with linear operations.
+
+    A field looks like ``Name (ELO: 1234 +5 ; Crc = ...)`` (ELO optional). The
+    name is everything before ``(ELO:``; anything else in parentheses (e.g. a
+    Crc block, or nothing at all for CPU/doubles logs) is left on the name,
+    matching the previous behaviour. Uses ``str.find`` plus one anchored regex
+    with bounded groups, so cost is linear in the field length — no
+    backtracking regardless of content.
+    """
+    idx = raw.find("(ELO:")
+    if idx == -1:
+        return None, None, raw.strip()
+    name = raw[:idx].strip()
+    elo_val: int | None = None
+    diff_val: int | None = None
+    m = re.match(r"\(ELO:\s*(\d+)(?:\s*([+-]\d+))?", raw[idx:])
+    if m:
+        try:
+            elo_val = int(m.group(1))
+            if m.group(2):
+                diff_val = int(m.group(2))
+        except ValueError:
+            pass
+    return elo_val, diff_val, name
 
 
 def parse_ratio(text: str) -> tuple[int, int, float]:
@@ -124,175 +207,62 @@ def extract_header_info(soup: BeautifulSoup) -> MatchInfo | None:
     """
     try:
         # Find paragraphs that contain match info
-        for p in soup.find_all("p"):
-            text = p.get_text().strip()
+        for p in soup.find_all("p", limit=MAX_PARAGRAPHS):
+            text = _soup_text(p, MAX_PARAGRAPH_CHARS)
 
-            # Trigger: Look for <p> tags that contain match separators
-            # EN: "def.", FR: "bat.", ES: "vs", PL: "Przegrana"
-            separators = [" def. ", " bat. ", " vs ", " Przegrana "]
-            if not any(sep in text for sep in separators):
+            # Trigger: locate the first winner/loser separator (EN "def.",
+            # FR "bat.", ES "vs", PL "Przegrana"). Earliest position wins; ties
+            # resolve in list order, matching the old regex alternation.
+            sep_idx, sep_len = _first_separator(text)
+            if sep_idx == -1:
                 continue
+
+            # If a separator appears *before* player 1's "(ELO: ..)" block, it is
+            # almost certainly part of the name (e.g. a player called "A vs B").
+            # The old strict pattern anchored the separator right after player 1's
+            # ELO, so re-find it there; if there is none, keep the first one (old
+            # fallback behaviour). Linear either way.
+            elo1 = text.find(" (ELO:")
+            if elo1 != -1 and sep_idx < elo1:
+                close1 = text.find(")", elo1)
+                if close1 != -1:
+                    j, j_len = _first_separator(text, close1 + 1)
+                    if j != -1:
+                        sep_idx, sep_len = j, j_len
 
             logger.debug(f"Found header candidate: {text[:100]}")
 
-            # Define Regex Patterns
-            
-            # Separator regex: handles EN/FR/ES/PL separators
-            sep_pattern = r"(?: def\. | bat\. | vs | Przegrana )"
-            
-            # Strict Pattern (User Hint): (.*?) \(ELO: (.*?)\) [sep] (.*?) \(ELO: (.*?)\) : (.*?) - (.*?) - (.*?) - (.*)
-            strict_pattern = re.compile(
-                r"(.*?) \(ELO: (.*?)\)" + sep_pattern + r"(.*?) \(ELO: (.*?)\)\s*:\s*(.*?) - (.*?) - (.*?) - (.*)"
-            )
-            
-            # Fallback Pattern
-            fallback_pattern = re.compile(
-                r"(.*?)" + sep_pattern + r"(.*?)\s*:\s*(.*?) - (.*?) - (.*?) - (.*)"
-            )
-
-            # Try Strict Match First
-            match = strict_pattern.match(text)
-            if match:
-                groups = match.groups()
-                # Groups: 
-                # 1: P1 Name, 2: P1 ELO, 3: P2 Name, 4: P2 ELO
-                # 5: Score, 6: Tournament, 7: Duration, 8: Date + [Online]
-                
-                player1_name = groups[0].strip()
-                # player1_elo = groups[1].strip()
-                player2_name = groups[2].strip()
-                # player2_elo = groups[3].strip()
-                score = groups[4].strip()
-                tournament = groups[5].strip()
-                duration_part = groups[6].strip()
-                date_str = groups[7].strip()
-
-                logger.info(f"Header Matched! Groups: {groups}")
-
-                # Parse ELOs if available
-                p1_elo_val = None
-                p2_elo_val = None
-                p1_diff_val = None
-                p2_diff_val = None
-                
-                # Check for ELO in group 2 and 4 from strict match
-                if groups[1] and groups[1].strip():
-                    m = re.match(r"(\d+)(?:\s*([+-]\d+))?", groups[1].strip())
-                    if m:
-                        try:
-                            p1_elo_val = int(m.group(1))
-                            if m.group(2):
-                                p1_diff_val = int(m.group(2))
-                            logger.info(f"P1 ELO: {p1_elo_val}, Diff: {p1_diff_val}")
-                        except ValueError:
-                            pass
-                
-                if groups[3] and groups[3].strip():
-                    m = re.match(r"(\d+)(?:\s*([+-]\d+))?", groups[3].strip())
-                    if m:
-                        try:
-                            p2_elo_val = int(m.group(1))
-                            if m.group(2):
-                                p2_diff_val = int(m.group(2))
-                            logger.info(f"P2 ELO: {p2_elo_val}, Diff: {p2_diff_val}")
-                        except ValueError:
-                            pass
-                        
+            # Linear parse (no backtracking). A header is:
+            #   P1 [(ELO: ..)] <sep> P2 [(ELO: ..)] : score - tournament - duration - date
+            # The score's colon is the first one after player 2's ELO block.
+            # Without an ELO, prefer " :" so a name like "A:B" is not cut.
+            left = text[:sep_idx]
+            rest = text[sep_idx + sep_len:]
+            elo2 = rest.find(" (ELO:")
+            if elo2 != -1:
+                colon = rest.find(":", rest.find(")", elo2) + 1 or len(rest))
             else:
-                # Try Fallback
-                match = fallback_pattern.match(text)
-                p1_elo_val = None
-                p2_elo_val = None
-                p1_diff_val = None
-                p2_diff_val = None
+                colon = rest.find(" :")
+                if colon == -1:
+                    colon = rest.find(":")
+            if colon == -1:
+                continue
 
-                if match:
-                    groups = match.groups()
-                    # Groups: 1: P1, 2: P2, 3: Score, 4: Tourn, 5: Duration, 6: Date+Online
-                    raw_p1 = groups[0].strip()
-                    raw_p2 = groups[1].strip()
-                    
-                    # Extract ELO from names if present: "Name (ELO: 1234 ...)"
-                    p1_elo_match = re.search(r"\(ELO:\s*(\d+)", raw_p1)
-                    if p1_elo_match:
-                         try:
-                             p1_elo_val = int(p1_elo_match.group(1))
-                         except ValueError:
-                             pass
-                    
-                    p2_elo_match = re.search(r"\(ELO:\s*(\d+)", raw_p2)
-                    if p2_elo_match:
-                         try:
-                             p2_elo_val = int(p2_elo_match.group(1))
-                         except ValueError:
-                             pass
+            p1_elo_val, p1_diff_val, player1_name = _parse_player_field(left.strip())
+            p2_elo_val, p2_diff_val, player2_name = _parse_player_field(
+                rest[:colon].strip()
+            )
 
-                    # Clean names: remove (ELO: ...) block entirely
-                    player1_name = re.sub(r"\s*\(ELO:.*?\)", "", raw_p1).strip()
-                    player2_name = re.sub(r"\s*\(ELO:.*?\)", "", raw_p2).strip()
-                    
-                    score = groups[2].strip()
-                    tournament = groups[3].strip()
-                    duration_part = groups[4].strip()
-                    date_str = groups[5].strip()
-                else:
-                    # Legacy Split Logic (Safety Net)
-                    # Handle all language separators
-                    if " bat. " in text:
-                        parts = text.split(" bat. ", 1)
-                    elif " vs " in text:
-                        parts = text.split(" vs ", 1)
-                    elif " Przegrana " in text:
-                        parts = text.split(" Przegrana ", 1)
-                    else:
-                        parts = text.split(" def. ", 1)
-                        
-                    raw_p1 = parts[0].strip()
-                    
-                    # Handle checkbox garbage matching
-                    raw_p1 = re.sub(r"^.*?([A-Za-z])", r"\1", raw_p1) 
-                    
-                    p1_elo_match = re.search(r"\(ELO:\s*(\d+)", raw_p1)
-                    if p1_elo_match:
-                         try:
-                             p1_elo_val = int(p1_elo_match.group(1))
-                         except ValueError:
-                             pass
-                             
-                    player1_name = re.sub(r"\s*\(ELO:.*?\)", "", raw_p1).strip()
-
-                    rest = parts[1].strip()
-                    
-                    # Determine split point for score (colon)
-                    split_match = re.search(r"\s*:\s*", rest)
-                    
-                    if split_match:
-                        start, end = split_match.span()
-                        raw_p2 = rest[:start].strip()
-                        details = rest[end:].strip()
-                        
-                        p2_elo_match = re.search(r"\(ELO:\s*(\d+)", raw_p2)
-                        if p2_elo_match:
-                             try:
-                                 p2_elo_val = int(p2_elo_match.group(1))
-                             except ValueError:
-                                 pass
-                                 
-                        player2_name = re.sub(r"\s*\(ELO:.*?\)", "", raw_p2).strip()
-                        
-                        detail_parts = [x.strip() for x in details.split(" - ")]
-                        score = detail_parts[0] if len(detail_parts) > 0 else ""
-                        tournament = detail_parts[1] if len(detail_parts) > 1 else ""
-                        duration_part = detail_parts[2] if len(detail_parts) > 2 else ""
-                        date_str = detail_parts[3] if len(detail_parts) > 3 else ""
-                        # Strip [Online] from date if present in split
-                        date_str = date_str.replace("[Online]", "").strip()
-                    else:
-                        continue
-
-            # Clean Player Checkboxes if regex captured them
-            player1_name = player1_name.strip()
-            player2_name = player2_name.strip()
+            # Detail block: score - tournament - duration - date. The date may
+            # itself contain " - ", so only the first three " - " are field
+            # separators (maxsplit=3), matching the old greedy final group.
+            # Not stripped: an empty score leaves " - tournament - ...".
+            details = rest[colon:].partition(":")[2]
+            detail_parts = details.split(" - ", 3)
+            score = detail_parts[0].strip() if len(detail_parts) > 0 else ""
+            tournament = detail_parts[1].strip() if len(detail_parts) > 1 else ""
+            duration_part = detail_parts[2].strip() if len(detail_parts) > 2 else ""
+            date_str = detail_parts[3].strip() if len(detail_parts) > 3 else ""
 
             # Parse Duration
             duration = ""
@@ -363,21 +333,21 @@ def extract_stats_from_table(soup: BeautifulSoup) -> list[StatsRow]:
     # The file might have multiple tables if checkboxes are present, 
     # but usually the stats are in the table following the header.
     # We iterate all tables and look for the one with stats structure.
-    tables = soup.find_all("table")
+    tables = soup.find_all("table", limit=MAX_TABLES)
 
     for table in tables:
-        rows = table.find_all("tr")
+        rows = table.find_all("tr", limit=MAX_ROWS)
         current_table_rows: list[StatsRow] = []
         is_valid_stats_table = False
 
         for row in rows:
-            cells = row.find_all("td")
+            cells = row.find_all("td", recursive=False)
             if len(cells) >= 3:
                 # Basic row structure
                 row_item: StatsRow = {
-                    "left_p1": cells[0].get_text().strip(),
-                    "left_p2": cells[2].get_text().strip(),
-                    "left_label": cells[1].get_text().strip(),
+                    "left_p1": _soup_text(cells[0], MAX_CELL_CHARS),
+                    "left_p2": _soup_text(cells[2], MAX_CELL_CHARS),
+                    "left_label": _soup_text(cells[1], MAX_CELL_CHARS),
                     "right_p1": None,
                     "right_p2": None,
                     "right_label": None,
@@ -386,9 +356,9 @@ def extract_stats_from_table(soup: BeautifulSoup) -> list[StatsRow]:
                 # Check for second group (columns 4, 5, 6)
                 # cell 3 is spacer
                 if len(cells) >= 7:
-                     row_item["right_p1"] = cells[4].get_text().strip()
-                     row_item["right_label"] = cells[5].get_text().strip()
-                     row_item["right_p2"] = cells[6].get_text().strip()
+                     row_item["right_p1"] = _soup_text(cells[4], MAX_CELL_CHARS)
+                     row_item["right_label"] = _soup_text(cells[5], MAX_CELL_CHARS)
+                     row_item["right_p2"] = _soup_text(cells[6], MAX_CELL_CHARS)
                 
                 current_table_rows.append(row_item)
                 
@@ -632,7 +602,7 @@ def analyze_match_log(html_content: str) -> MatchStats | None:
         # Extract header info
         info = extract_header_info(soup)
         if not info:
-            logger.warning("Failed to extract match info from header, using defaults")
+            logger.debug("Failed to extract match info from header, using defaults")
             info = MatchInfo(
                 player1_name="Player 1",
                 player2_name="Player 2",
@@ -648,7 +618,7 @@ def analyze_match_log(html_content: str) -> MatchStats | None:
 
         # Extract stats from table
         stats = extract_stats_from_table(soup)
-        logger.info(f"Extracted {len(stats)} stat rows")
+        logger.debug(f"Extracted {len(stats)} stat rows")
 
         # Build player stats
         player1 = build_player_stats(
@@ -686,7 +656,12 @@ def parse_match_log_file(html_content: str) -> list[MatchStats]:
 
     Returns:
         List of MatchStats models.
+
+    Raises:
+        MatchLogTooComplexError: Too many matches, or over the time budget.
     """
+    deadline = time.monotonic() + PARSE_BUDGET_S
+    analyzed = 0
     matches: list[MatchStats] = []
     
     # Split by horizontal rules <hr> which separate matches
@@ -706,6 +681,16 @@ def parse_match_log_file(html_content: str) -> list[MatchStats]:
         if not any(sep in chunk for sep in chunk_separators):
             logger.debug(f"Skipping chunk {i} - no match indicators found")
             continue
+
+        if len(chunk) > MAX_BLOCK_CHARS:
+            logger.debug(f"Skipping chunk {i} - {len(chunk)} chars is not one match")
+            continue
+
+        analyzed += 1
+        if analyzed > MAX_MATCHES or time.monotonic() > deadline:
+            raise MatchLogTooComplexError(
+                "This file is too large to analyze. Split it into smaller files."
+            )
             
         try:
             stats = analyze_match_log(chunk)
@@ -754,8 +739,21 @@ async def process_uploaded_file(
                 filename=filename,
             )
 
-        # Analyze the match log
-        matches = parse_match_log_file(html_content)
+        # CPU-bound: off the event loop, or one upload freezes the live scores
+        # for everyone. The caller stops waiting after PARSE_WAIT_S; a parse
+        # already running still ends by itself within PARSE_BUDGET_S.
+        loop = asyncio.get_running_loop()
+        try:
+            matches = await asyncio.wait_for(
+                loop.run_in_executor(_parse_pool, parse_match_log_file, html_content),
+                timeout=PARSE_WAIT_S,
+            )
+        except TimeoutError:
+            return MatchAnalysisResponse(
+                success=False,
+                error="The analyzer is busy. Try again in a minute.",
+                filename=filename,
+            )
 
         if matches:
             return MatchAnalysisResponse(

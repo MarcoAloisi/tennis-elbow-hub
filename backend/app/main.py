@@ -13,6 +13,7 @@ from typing import AsyncGenerator
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
@@ -125,6 +126,23 @@ else:
         "CORS_ORIGINS is not set in production. All cross-origin requests will be blocked. "
         "Set CORS_ORIGINS env var to allow your frontend domain."
     )
+
+
+# JSON is parsed on the event loop before any route or rate limit runs, so its size
+# is checked first. Files and guide text are sent as multipart, which nginx caps.
+MAX_NON_MULTIPART_BYTES = 1024 * 1024
+
+
+@app.middleware("http")
+async def limit_body_size(request: Request, call_next) -> Response:
+    """Refuse large bodies that are not file uploads."""
+    if not request.headers.get("content-type", "").lower().startswith("multipart/form-data"):
+        length = request.headers.get("content-length", "0")
+        if "transfer-encoding" in request.headers:
+            return JSONResponse({"detail": "Content-Length required."}, status_code=411)
+        if not length.isdecimal() or int(length[:20]) > MAX_NON_MULTIPART_BYTES:
+            return JSONResponse({"detail": "Request body too large."}, status_code=413)
+    return await call_next(request)
 
 
 @app.middleware("http")
