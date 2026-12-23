@@ -51,7 +51,8 @@ const formattedDate = computed(() => {
   return new Date(guide.value.created_at).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
-    day: 'numeric'
+    day: 'numeric',
+    timeZone: 'UTC' // same text in the prerendered HTML and in every browser
   })
 })
 

@@ -16,13 +16,26 @@ export const createApp = ViteSSG(
       return { top: 0 }
     },
   },
-  ({ app, router, initialState }) => {
+  ({ app, router, initialState, routePath }) => {
     const pinia = createPinia()
     app.use(pinia)
     // Ship the store state fetched during prerender to the browser, so
     // hydration starts from the same data the static HTML was rendered with.
-    if (import.meta.env.SSR) initialState.pinia = pinia.state.value
-    else pinia.state.value = initialState.pinia || {}
+    if (import.meta.env.SSR) {
+      initialState.pinia = pinia.state.value
+      initialState.page = router.resolve(routePath ?? '/').name
+    } else {
+      pinia.state.value = initialState.pinia || {}
+      // Routes that are not prerendered (/login, /admin/...) are served the home
+      // page, and a guide newer than the build gets 404.html. Hydrating another
+      // page's HTML would keep its classes, so empty it and render from scratch.
+      router.isReady().then(() => {
+        if (router.currentRoute.value.name !== initialState.page) {
+          document.getElementById('app').replaceChildren()
+        }
+      })
+    }
     setupGuards(router)
   },
+  { hydration: true },
 )
