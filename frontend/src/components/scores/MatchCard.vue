@@ -104,11 +104,14 @@ const surfaceInfo = computed(() => {
     }
   }
   
-  return { surface: 'hard' } // Default
+  // The backend files unlisted tournaments under hard court. It passes through
+  // any other name it cannot identify.
+  return { surface: props.server.surface_display === 'Hard Court' ? 'hard' : 'unknown' }
 })
 
 const surfaceLabel = computed(() => {
   const label = surfaceInfo.value.surface
+  if (label === 'unknown' && props.server.surface_display) return props.server.surface_display
   return label.charAt(0).toUpperCase() + label.slice(1)
 })
 
@@ -449,6 +452,7 @@ const isOnlineMode = computed(() => {
 
 <style scoped>
 .match-card {
+  min-width: 0; /* a long surface name must not widen the grid column */
   background: var(--color-bg-card);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
@@ -536,6 +540,7 @@ const isOnlineMode = computed(() => {
 .surface-clay .surface-chip { background: var(--color-surface-clay); }
 .surface-grass .surface-chip { background: var(--color-surface-grass); }
 .surface-indoor .surface-chip { background: var(--color-surface-indoor); }
+.surface-unknown .surface-chip { background: var(--color-text-muted); }
 
 /* Match Grid */
 .match-grid {
