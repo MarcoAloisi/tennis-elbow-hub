@@ -6,7 +6,7 @@
   <div class="privacy-view">
     <div class="privacy-content">
       <h1>Privacy Policy</h1>
-      <p class="last-updated">Last updated: October 12, 2026</p>
+      <p class="last-updated">Last updated: December 23, 2026</p>
 
       <section>
         <h2>Introduction</h2>
@@ -38,7 +38,13 @@
         </p>
         <h3>Automatically Collected Data</h3>
         <p>
-          We use Google Analytics (GA4) to collect anonymous usage data, including:
+          We count visits with Cloudflare Web Analytics. It runs on every page,
+          whatever you choose in the cookie banner, and does not use cookies or local
+          storage. It reports the page visited, the referring website, the country,
+          the device type, the browser and operating system, and page load times.
+        </p>
+        <p>
+          If you accept cookies, we also use Google Analytics (GA4), which collects:
         </p>
         <ul>
           <li>Pages visited and time spent on each page</li>
@@ -48,33 +54,53 @@
           <li>Device type (desktop, mobile, tablet)</li>
         </ul>
         <p>
-          This data is aggregated and anonymized. It helps us understand how the site
-          is used and improve the experience.
+          We use both to understand how the site is used and to improve it.
         </p>
       </section>
 
       <section>
         <h2>Cookies</h2>
         <p>
-          Tennis Elbow Hub and our third-party partners use cookies and similar
-          technologies for the following purposes:
+          Google's analytics and advertising scripts load only after you choose
+          "Accept all" in the cookie banner. If you choose "Essential only", they do
+          not load and do not set cookies.
         </p>
-        <h3>Essential Cookies</h3>
+        <h3>Changing Your Choice</h3>
         <p>
-          We use local storage to remember your theme preference (dark/light mode).
-          No personal data is stored.
+          Select "Cookie settings" at the bottom of any page to see the banner again. If
+          you had accepted and now choose "Essential only", the scripts stop loading and
+          the cookies they set on this site are deleted.
         </p>
+        <h3>Essential Storage</h3>
+        <p>
+          The site keeps these items in your browser's storage, whatever you choose:
+        </p>
+        <ul>
+          <li>Your cookie choice (<code>cookie_consent</code>)</li>
+          <li>Your login session, if you log in (a key ending in <code>-auth-token</code>)</li>
+          <li>
+            Your nickname and which tournaments you predicted, if you submit a
+            prediction (<code>prediction_nickname</code> and
+            <code>prediction_submitted_</code> followed by a number)
+          </li>
+          <li>
+            That you closed the Instagram message, until you close the tab
+            (<code>ig_cta_dismissed</code>)
+          </li>
+        </ul>
         <h3>Analytics Cookies</h3>
         <p>
-          Google Analytics uses cookies to distinguish unique users and throttle request
-          rates. These cookies do not contain personal information. You can opt out of
-          Google Analytics by installing the
+          If you accept, Google Analytics sets cookies whose names start with
+          <code>_ga</code>. They tell visitors apart and last up to two years. You can also
+          opt out of Google Analytics on every website by installing the
           <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">
             Google Analytics Opt-out Browser Add-on</a>.
         </p>
         <h3>Advertising Cookies</h3>
         <p>
-          We use Google AdSense to display advertisements. Google may use cookies to
+          If you accept, we load the Google Ads tag, which reports page views to Google
+          Ads and sets the <code>_gcl_au</code> cookie, and Google AdSense, which displays
+          advertisements. Google may use cookies to
           serve ads based on your prior visits to this website or other websites. You
           can opt out of personalized advertising by visiting
           <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">
@@ -87,14 +113,36 @@
         <p>We use the following third-party services:</p>
         <ul>
           <li>
-            <strong>Google Analytics (GA4)</strong> — for anonymous usage analytics.
+            <strong>Cloudflare</strong> — for hosting the website and for visit
+            statistics without cookies.
+            <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">
+              Cloudflare Privacy Policy</a>
+          </li>
+          <li>
+            <strong>Google Analytics (GA4)</strong> — for usage analytics, after you accept.
             <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
               Google Privacy Policy</a>
           </li>
           <li>
-            <strong>Google AdSense</strong> — for displaying advertisements.
+            <strong>Google Ads and AdSense</strong> — for advertising, after you accept.
             <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">
               Google Ads Policy</a>
+          </li>
+          <li>
+            <strong>Google Fonts</strong> — the site's fonts load from Google's servers
+            on every page.
+            <a href="https://developers.google.com/fonts/faq/privacy" target="_blank" rel="noopener noreferrer">
+              Google Fonts privacy information</a>
+          </li>
+          <li>
+            <strong>YouTube</strong> — pictures of video guides load from YouTube with
+            the page. The player loads when you press play.
+            <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+              Google Privacy Policy</a>
+          </li>
+          <li>
+            <strong>UI Avatars</strong> — draws the picture for a profile that has none.
+            The display name is sent to ui-avatars.com.
           </li>
           <li>
             <strong>Supabase</strong> — for account sign-up and login.
@@ -183,15 +231,8 @@
 .privacy-content {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-8) var(--space-10);
-}
-
-.privacy-content h1 {
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  margin-bottom: var(--space-2);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8) var(--space-12);
 }
 
 .last-updated {
@@ -211,18 +252,12 @@
 }
 
 .privacy-content h2 {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
   margin-bottom: var(--space-4);
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--color-border);
 }
 
 .privacy-content h3 {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
   margin-top: var(--space-4);
   margin-bottom: var(--space-2);
 }
@@ -230,7 +265,7 @@
 .privacy-content p {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
-  line-height: 1.8;
+  line-height: var(--line-height-relaxed);
   margin-bottom: var(--space-3);
 }
 
@@ -242,7 +277,7 @@
 .privacy-content li {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
-  line-height: 1.8;
+  line-height: var(--line-height-relaxed);
   margin-bottom: var(--space-1);
 }
 
@@ -259,10 +294,6 @@
 @media (max-width: 768px) {
   .privacy-content {
     padding: var(--space-6);
-  }
-
-  .privacy-content h1 {
-    font-size: var(--font-size-2xl);
   }
 }
 </style>

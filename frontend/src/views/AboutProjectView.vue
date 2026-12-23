@@ -91,21 +91,14 @@ import { RouterLink } from 'vue-router'
 .about-content {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-8) var(--space-10);
-}
-
-.about-content h1 {
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  margin-bottom: var(--space-4);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8) var(--space-12);
 }
 
 .lead {
   font-size: var(--font-size-base);
   color: var(--color-text-secondary);
-  line-height: 1.8;
+  line-height: var(--line-height-relaxed);
   margin-bottom: var(--space-8);
   padding-bottom: var(--space-6);
   border-bottom: 1px solid var(--color-border);
@@ -120,9 +113,6 @@ import { RouterLink } from 'vue-router'
 }
 
 .about-content h2 {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
   margin-bottom: var(--space-4);
 }
 
@@ -130,7 +120,7 @@ import { RouterLink } from 'vue-router'
 .about-content li {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
-  line-height: 1.8;
+  line-height: var(--line-height-relaxed);
   margin-bottom: var(--space-3);
 }
 
@@ -151,10 +141,6 @@ import { RouterLink } from 'vue-router'
 @media (max-width: 768px) {
   .about-content {
     padding: var(--space-6);
-  }
-
-  .about-content h1 {
-    font-size: var(--font-size-2xl);
   }
 }
 </style>

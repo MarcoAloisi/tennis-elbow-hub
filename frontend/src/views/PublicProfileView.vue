@@ -92,22 +92,22 @@ onMounted(() => fetchPublicProfile(route.params.userId as string))
 <style scoped>
 .profile-page {
   max-width: 700px;
-  margin: 2rem auto;
-  padding: 0 1rem;
+  margin: var(--space-8) auto;
+  padding: 0 var(--space-4);
 }
 .loading {
   text-align: center;
-  padding: 4rem;
+  padding: var(--space-16);
   color: var(--color-text-secondary);
 }
 .error-msg {
   color: var(--color-error);
   text-align: center;
-  padding: 2rem;
+  padding: var(--space-8);
 }
 .avatar-section {
   text-align: center;
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-6);
 }
 .avatar {
   width: 120px;
@@ -118,81 +118,74 @@ onMounted(() => fetchPublicProfile(route.params.userId as string))
 }
 .profile-header {
   text-align: center;
-  margin-bottom: 2rem;
-}
-.profile-header h1 {
-  font-size: 1.8rem;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-8);
 }
 .member-since {
   color: var(--color-text-secondary);
-  font-size: 14px;
+  font-size: var(--font-size-sm);
 }
 .bio {
   color: var(--color-text-secondary);
-  line-height: 1.7;
-  margin-bottom: 1.5rem;
+  line-height: var(--line-height-relaxed);
+  margin-bottom: var(--space-6);
 }
 .fields {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-bottom: 2rem;
+  gap: var(--space-3);
+  margin-bottom: var(--space-8);
 }
 .field-row {
   display: flex;
-  gap: 12px;
+  gap: var(--space-3);
   align-items: baseline;
 }
 .label {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   min-width: 170px;
   color: var(--color-text-secondary);
-  font-size: 14px;
+  font-size: var(--font-size-sm);
 }
 .badge {
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: 99px;
-  margin-left: 8px;
-  font-weight: 600;
+  font-size: var(--font-size-xs);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  margin-left: var(--space-2);
+  font-weight: var(--font-weight-semibold);
 }
 .badge.verified {
   background: var(--color-success);
   color: #000;
 }
 .stats-section {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
   border-top: 1px solid var(--color-border);
 }
 .stats-section h2 {
   color: var(--color-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  font-size: 12px;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-4);
 }
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  gap: var(--space-3);
 }
 .stat {
   background: var(--color-bg-secondary);
-  border-radius: 8px;
-  padding: 1rem;
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
   text-align: center;
   border: 1px solid var(--color-border);
 }
 .stat-val {
   display: block;
-  font-size: 1.8rem;
-  font-weight: 700;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
   color: var(--color-brand-primary);
 }
 .stat-label {
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
 }
 </style>

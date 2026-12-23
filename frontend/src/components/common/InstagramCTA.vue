@@ -73,7 +73,7 @@ function dismiss() {
   height: 32px;
   background: none;
   color: var(--color-text-muted);
-  font-size: 1.2rem;
+  font-size: var(--font-size-lg);
   line-height: 1;
   cursor: pointer;
   border-radius: var(--radius-md);

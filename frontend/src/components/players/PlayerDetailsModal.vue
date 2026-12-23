@@ -184,7 +184,7 @@ function formatDate(isoString: string | null): string {
 .player-modal {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   width: 100%;
   max-width: 580px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
@@ -207,15 +207,11 @@ function formatDate(isoString: string | null): string {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-5) var(--space-6);
+  padding: var(--space-4) var(--space-6);
   border-bottom: 1px solid var(--color-border);
 }
 
 .player-modal-header h2 {
-  font-size: 1.3rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--color-text-primary);
   margin: 0;
 }
 
@@ -254,7 +250,7 @@ function formatDate(isoString: string | null): string {
 }
 
 .player-modal-body {
-  padding: var(--space-5) var(--space-6);
+  padding: var(--space-4) var(--space-6);
   max-height: 70vh;
   overflow-y: auto;
 }
@@ -264,7 +260,7 @@ function formatDate(isoString: string | null): string {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--space-3);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
 }
 
 .detail-stat {
@@ -281,10 +277,10 @@ function formatDate(isoString: string | null): string {
   flex-shrink: 0;
 }
 
-.detail-stat-icon.win { color: #22c55e; }
-.detail-stat-icon.loss { color: #ef4444; }
-.detail-stat-icon.rate { color: #3b82f6; }
-.detail-stat-icon.total { color: #f59e0b; }
+.detail-stat-icon.win { color: var(--color-success); }
+.detail-stat-icon.loss { color: var(--color-error); }
+.detail-stat-icon.rate { color: var(--color-info); }
+.detail-stat-icon.total { color: var(--color-warning); }
 
 .detail-stat-content {
   display: flex;
@@ -292,33 +288,29 @@ function formatDate(isoString: string | null): string {
 }
 
 .detail-stat-value {
-  font-size: 1.2rem;
-  font-weight: 800;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
-  line-height: 1.1;
+  line-height: var(--line-height-tight);
 }
 
 .detail-stat-label {
-  font-size: 0.68rem;
+  font-size: var(--font-size-xs);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  font-weight: 600;
+  letter-spacing: var(--letter-spacing-wide);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-text-muted);
 }
 
 /* Sections */
 .detail-section {
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
 }
 
 .detail-section h3 {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-weight: 700;
   color: var(--color-text-secondary);
   margin-bottom: var(--space-3);
 }
@@ -335,13 +327,13 @@ function formatDate(isoString: string | null): string {
   background: var(--color-bg-secondary);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
-  font-size: 0.82rem;
+  font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
 }
 
 .activity-pill strong {
   color: var(--color-text-primary);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 
 /* Highlight Match Cards */
@@ -371,19 +363,19 @@ function formatDate(isoString: string | null): string {
   width: 28px;
   height: 28px;
   border-radius: var(--radius-md);
-  font-size: 0.75rem;
-  font-weight: 800;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
   flex-shrink: 0;
 }
 
 .match-result-badge.W {
   background: rgba(34, 197, 94, 0.15);
-  color: #22c55e;
+  color: var(--color-success);
 }
 
 .match-result-badge.L {
   background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  color: var(--color-error);
 }
 
 .match-result-badge.\? {
@@ -399,26 +391,26 @@ function formatDate(isoString: string | null): string {
 }
 
 .match-opponent {
-  font-weight: 700;
-  font-size: 0.9rem;
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-sm);
   color: var(--color-text-primary);
 }
 
 .match-score {
-  font-size: 0.8rem;
+  font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
-  font-family: var(--font-mono, monospace);
+  font-family: var(--font-mono);
 }
 
 .match-elo {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--color-brand-live, #22c55e);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-brand-live, var(--color-success));
   white-space: nowrap;
 }
 
 .match-date {
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   white-space: nowrap;
 }
@@ -452,8 +444,8 @@ function formatDate(isoString: string | null): string {
 
 .recent-opponent {
   flex: 1;
-  font-weight: 600;
-  font-size: 0.85rem;
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-sm);
   color: var(--color-text-primary);
   min-width: 0;
   overflow: hidden;
@@ -462,23 +454,23 @@ function formatDate(isoString: string | null): string {
 }
 
 .recent-score {
-  font-size: 0.8rem;
-  font-family: var(--font-mono, monospace);
+  font-size: var(--font-size-xs);
+  font-family: var(--font-mono);
   color: var(--color-text-secondary);
   min-width: 60px;
   text-align: center;
 }
 
 .recent-elo {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--color-brand-live, #22c55e);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-brand-live, var(--color-success));
   min-width: 40px;
   text-align: right;
 }
 
 .recent-date {
-  font-size: 0.72rem;
+  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   min-width: 80px;
   text-align: right;

@@ -3,7 +3,9 @@
  * Tour Logs Data Table Component
  * Displays filterable match statistics table with sortable columns
  */
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
+import { usePagination } from '@/composables/usePagination'
+import { parseDate } from '@/stores/tourLogs'
 
 const props = defineProps<{
     data: any[]
@@ -63,21 +65,15 @@ const sortedData = computed(() => {
         let aVal = a[sortKey.value]
         let bVal = b[sortKey.value]
         
-        // Handle null/undefined
-        if (aVal == null && bVal == null) return 0
-        if (aVal == null) return sortOrder.value === 'asc' ? 1 : -1
-        if (bVal == null) return sortOrder.value === 'asc' ? -1 : 1
-        
-        // Handle dates (DD/MM/YYYY format)
         if (sortKey.value === 'date') {
-            const parseDate = (str) => {
-                if (!str) return new Date(0)
-                const [d, m, y] = str.split('/')
-                return new Date(y, m - 1, d)
-            }
             aVal = parseDate(aVal)
             bVal = parseDate(bVal)
         }
+        
+        // Missing values go last in both directions, or they would fill the first pages
+        const aMissing = aVal == null || aVal === ''
+        const bMissing = bVal == null || bVal === ''
+        if (aMissing || bMissing) return Number(aMissing) - Number(bMissing)
         
         // Handle strings
         if (typeof aVal === 'string' && typeof bVal === 'string') {
@@ -93,6 +89,24 @@ const sortedData = computed(() => {
         }
     })
 })
+
+// Only one page of rows is rendered. Sorting and filtering cover the whole dataset.
+const PAGE_SIZE = 50
+const page = ref(1)
+const scroller = ref<HTMLElement | null>(null)
+const totalPages = computed(() => Math.ceil(sortedData.value.length / PAGE_SIZE))
+const pageRows = computed(() => sortedData.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE))
+const { pageNumbers, showingRange, goToPage } = usePagination({
+    currentPage: () => page.value,
+    totalPages: () => totalPages.value,
+    totalItems: () => sortedData.value.length,
+    pageSize: PAGE_SIZE,
+    onPageChange: (p) => {
+        page.value = p
+        if (scroller.value) scroller.value.scrollTop = 0
+    }
+})
+watch(sortedData, () => goToPage(1))
 
 // Toggle sort on column click
 function toggleSort(key) {
@@ -130,7 +144,7 @@ function getSortIndicator(key) {
 
 <template>
     <div class="table-container">
-        <div class="table-scroll">
+        <div ref="scroller" class="table-scroll">
             <table class="data-table">
                 <thead>
                     <tr>
@@ -139,17 +153,19 @@ function getSortIndicator(key) {
                             :key="col.key" 
                             :style="{ minWidth: col.width }"
                             :class="{ 'sortable': true, 'sorted': sortKey === col.key }"
+                            :aria-sort="sortKey !== col.key ? undefined : sortOrder === 'asc' ? 'ascending' : 'descending'"
                             @click="toggleSort(col.key)"
                         >
-                            <span class="th-content">
+                            <!-- Its click bubbles to the cell, so the padding stays clickable -->
+                            <button type="button" class="th-content">
                                 {{ col.label }}
-                                <span class="sort-indicator">{{ getSortIndicator(col.key) }}</span>
-                            </span>
+                                <span class="sort-indicator" aria-hidden="true">{{ getSortIndicator(col.key) }}</span>
+                            </button>
                         </th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(row, index) in sortedData" :key="index">
+                    <tr v-for="(row, index) in pageRows" :key="index">
                         <td v-for="col in columns" :key="col.key" 
                             :class="[
                                 { 'player-cell': col.key === 'player', 'opponent-cell': col.key === 'opponent' },
@@ -167,7 +183,22 @@ function getSortIndicator(key) {
             </table>
         </div>
         <div class="table-footer">
-            <span class="row-count">{{ sortedData.length }} records</span>
+            <span class="row-count" role="status">Showing {{ showingRange.from }}–{{ showingRange.to }} of {{ showingRange.total }} records</span>
+            <div v-if="totalPages > 1" class="pagination-controls">
+                <button type="button" class="page-btn nav-btn" :disabled="page <= 1" aria-label="Previous page" @click="goToPage(page - 1)">‹</button>
+                <template v-for="(p, idx) in pageNumbers" :key="idx">
+                    <span v-if="p === '...'" class="page-ellipsis">…</span>
+                    <button
+                        v-else
+                        type="button"
+                        class="page-btn"
+                        :class="{ active: p === page }"
+                        :aria-current="p === page ? 'page' : undefined"
+                        @click="goToPage(p)"
+                    >{{ p }}</button>
+                </template>
+                <button type="button" class="page-btn nav-btn" :disabled="page >= totalPages" aria-label="Next page" @click="goToPage(page + 1)">›</button>
+            </div>
             <span class="sort-info" v-if="sortKey">
                 Sorted by: {{ columns.find(c => c.key === sortKey)?.label }} 
                 ({{ sortOrder === 'asc' ? 'ascending' : 'descending' }})
@@ -193,16 +224,16 @@ function getSortIndicator(key) {
 .data-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.8rem;
+    font-size: var(--font-size-xs);
 }
 
 .data-table th {
     position: sticky;
     top: 0;
     background: var(--color-bg-secondary);
-    padding: var(--space-2) var(--space-1);
+    padding: 0 var(--space-1);
     text-align: left;
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
     border-bottom: 2px solid var(--color-border);
     white-space: nowrap;
@@ -227,11 +258,14 @@ function getSortIndicator(key) {
 .th-content {
     display: flex;
     align-items: center;
+    min-height: 32px;
     gap: var(--space-1);
+    font-weight: inherit;
+    color: inherit;
 }
 
 .sort-indicator {
-    font-size: 0.7rem;
+    font-size: var(--font-size-xs);
     opacity: 0.8;
     min-width: 10px;
 }
@@ -241,7 +275,7 @@ function getSortIndicator(key) {
     border-bottom: 1px solid var(--color-border);
     color: var(--color-text-secondary);
     white-space: nowrap;
-    font-size: 0.75rem;
+    font-size: var(--font-size-xs);
 }
 
 .data-table tbody tr:hover {
@@ -250,7 +284,7 @@ function getSortIndicator(key) {
 
 .player-cell {
     color: var(--color-brand-primary);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
 }
 
 .opponent-cell {
@@ -259,7 +293,7 @@ function getSortIndicator(key) {
 
 .elo-higher {
     color: var(--color-success);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
 }
 
 .elo-lower {
@@ -274,6 +308,8 @@ function getSortIndicator(key) {
 
 .table-footer {
     display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
     justify-content: space-between;
     align-items: center;
     padding: var(--space-3) var(--space-4);
@@ -282,12 +318,12 @@ function getSortIndicator(key) {
 }
 
 .row-count {
-    font-size: 0.875rem;
+    font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
 }
 
 .sort-info {
-    font-size: 0.75rem;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     font-style: italic;
 }

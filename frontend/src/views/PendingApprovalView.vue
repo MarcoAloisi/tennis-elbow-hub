@@ -70,8 +70,8 @@ async function checkStatus() {
 .pending-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-10) var(--space-8);
+  border-radius: var(--radius-lg);
+  padding: var(--space-12) var(--space-8);
   max-width: 420px;
   width: 100%;
   text-align: center;
@@ -86,22 +86,15 @@ async function checkStatus() {
   height: 72px;
   border-radius: 50%;
   background: rgba(245, 158, 11, 0.12);
-  color: #f59e0b;
-  margin-bottom: var(--space-5);
-}
-
-h1 {
-  font-size: var(--font-size-xl);
-  font-weight: 700;
-  color: var(--color-text-primary);
-  margin: 0 0 var(--space-3) 0;
+  color: var(--color-warning);
+  margin-bottom: var(--space-4);
 }
 
 .sub {
   color: var(--color-text-secondary);
   font-size: var(--font-size-base);
-  line-height: 1.6;
-  margin: 0 0 var(--space-5) 0;
+  line-height: var(--line-height-normal);
+  margin: 0 0 var(--space-4) 0;
 }
 
 .status-msg {

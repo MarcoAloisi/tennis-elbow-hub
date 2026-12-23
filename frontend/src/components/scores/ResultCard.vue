@@ -64,19 +64,19 @@ function openGameLog() {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-text-secondary);
 }
 
 .result-players .winner {
   color: var(--color-text-primary);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
 }
 
 .vs {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
-  font-weight: 400;
+  font-weight: var(--font-weight-normal);
   text-transform: uppercase;
 }
 
@@ -89,7 +89,7 @@ function openGameLog() {
 
 .result-score {
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-text-secondary);
 }
 
@@ -97,9 +97,9 @@ function openGameLog() {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   background: var(--color-bg-secondary);
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-weight: 600;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-semibold);
 }
 
 .mod-tag {
@@ -109,12 +109,12 @@ function openGameLog() {
 
 .game-log-btn {
   font-size: var(--font-size-xs);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-text-secondary);
   background: transparent;
   border: 1px solid var(--color-border);
-  border-radius: 4px;
-  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  padding: 2px var(--space-2);
   cursor: pointer;
 }
 

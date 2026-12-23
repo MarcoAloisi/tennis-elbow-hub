@@ -100,20 +100,20 @@ const rounds = computed(() => {
     border-top: 1px solid var(--color-border);
     font-size: var(--font-size-sm); color: var(--color-text-secondary);
 }
-.rules { margin-bottom: var(--space-2); line-height: 1.5; }
-.rules-list { margin: 0 0 var(--space-3) var(--space-4); padding: 0; line-height: 1.6; }
+.rules { margin-bottom: var(--space-2); line-height: var(--line-height-normal); }
+.rules-list { margin: 0 0 var(--space-3) var(--space-4); padding: 0; line-height: var(--line-height-normal); }
 .rules-list li { margin-bottom: 2px; }
 .pts-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-xs); font-family: var(--font-mono); }
 .pts-table th {
     text-align: left; padding: var(--space-1) var(--space-2);
     border-bottom: 1px solid var(--color-border);
     color: var(--color-text-muted); font-weight: var(--font-weight-semibold);
-    text-transform: uppercase; letter-spacing: 0.5px;
+    text-transform: uppercase; letter-spacing: var(--letter-spacing-wide);
 }
 .pts-table td {
     padding: var(--space-1) var(--space-2);
     border-bottom: 1px solid var(--color-border);
     color: var(--color-text-primary);
 }
-.round-cell { color: var(--color-text-secondary); font-family: var(--font-sans); font-weight: var(--font-weight-medium); }
+.round-cell { color: var(--color-text-secondary); font-weight: var(--font-weight-medium); }
 </style>

@@ -265,7 +265,7 @@ function getPercentClass(player, stat) {
     text-align: right;
     width: auto;
     margin: 0;
-    font-weight: bold;
+    font-weight: var(--font-weight-bold);
     color: var(--color-accent);
 }
 
@@ -306,7 +306,7 @@ function getPercentClass(player, stat) {
 .card-label {
     font-size: var(--font-size-xs);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: var(--letter-spacing-wide);
     color: var(--color-text-muted);
     font-weight: var(--font-weight-bold);
 }
@@ -324,15 +324,14 @@ function getPercentClass(player, stat) {
     flex-direction: column;
     align-items: center;
     font-family: var(--font-mono);
-    font-weight: bold;
-    font-size: var(--font-size-md); /* Reduced from lg to prevent overflow */
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-base); /* Reduced from lg to prevent overflow */
 }
 
 .p1-value small, .p2-value small {
-    font-size: 0.7rem;
+    font-size: var(--font-size-xs);
     color: var(--color-text-muted);
-    font-weight: normal;
-    font-family: var(--font-body);
+    font-weight: var(--font-weight-normal);
     margin-bottom: 2px;
     white-space: nowrap;
     overflow: hidden;
@@ -349,7 +348,6 @@ function getPercentClass(player, stat) {
 /* Common Value Styles */
 .stats-value {
   font-weight: var(--font-weight-medium);
-  font-family: var(--font-data);
   color: var(--color-text-primary);
 }
 
@@ -394,7 +392,7 @@ function getPercentClass(player, stat) {
     color: var(--color-brand-primary) !important;
 }
 
-[data-theme="dark"] .pct-excellent {
+.pct-excellent {
     color: var(--color-pct-excellent) !important;
 }
 </style>

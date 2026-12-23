@@ -134,11 +134,6 @@ function getRangeTitle(rangeId: string) {
   gap: var(--space-3);
 }
 
-.overview-head h2 {
-  font-size: 1.25rem;
-  letter-spacing: -0.01em;
-}
-
 .overview-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -164,14 +159,8 @@ function getRangeTitle(rangeId: string) {
   margin: 0;
 }
 
-.card-header h3 {
-  font-family: var(--font-body);
-  font-size: var(--font-size-base);
-  font-weight: 600;
-}
-
 .card-note {
-  font-size: 0.8125rem;
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
 
@@ -196,7 +185,7 @@ function getRangeTitle(rangeId: string) {
 
 .simple-table th {
   height: 36px;
-  font-size: 0.8125rem;
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   color: var(--color-text-muted);
 }
@@ -216,62 +205,33 @@ function getRangeTitle(rangeId: string) {
 
 .player-col {
   color: var(--color-text-primary);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .rank-col {
   display: inline-block;
   width: 28px;
   color: var(--color-text-muted);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
 }
 
 .key-col {
   color: var(--color-text-primary);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .totals-row td {
   border-top: 1px solid var(--color-border-hover);
   border-bottom: none;
   color: var(--color-text-primary);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .empty-note {
   padding: var(--space-4) var(--space-3);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
-}
-
-.seg {
-  display: inline-flex;
-  background: var(--color-bg-card);
-  border-radius: var(--radius-md);
-  padding: 3px;
-}
-
-.seg button {
-  display: inline-flex;
-  align-items: center;
-  height: 34px;
-  padding: 0 var(--space-4);
-  border-radius: 6px;
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-medium);
-  font-size: var(--font-size-sm);
-  cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.seg button:hover {
-  color: var(--color-text-primary);
-}
-
-.seg button[aria-pressed="true"] {
-  background: var(--color-bg-tertiary);
-  color: var(--color-text-primary);
 }
 
 @media (max-width: 900px) {

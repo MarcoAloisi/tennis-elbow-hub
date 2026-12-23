@@ -304,17 +304,17 @@ const barOptions: any = {
   <div class="stats-chart">
     <div class="header-row">
       <!-- Chart type selector -->
-      <div class="chart-selector">
+      <div class="seg" role="group" aria-label="Chart type">
         <button 
-          class="chart-btn"
-          :class="{ active: selectedChart === 'radar' }"
+          type="button"
+          :aria-pressed="selectedChart === 'radar'"
           @click="selectedChart = 'radar'"
         >
           Radar
         </button>
         <button 
-          class="chart-btn"
-          :class="{ active: selectedChart === 'bar' }"
+          type="button"
+          :aria-pressed="selectedChart === 'bar'"
           @click="selectedChart = 'bar'"
         >
           Bar
@@ -413,12 +413,8 @@ const barOptions: any = {
 }
 
 .chart-legend h3 {
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  text-transform: uppercase;
   color: var(--color-text-secondary);
   margin-bottom: var(--space-3);
-  letter-spacing: 0.05em;
 }
 
 .legend-list {
@@ -436,7 +432,7 @@ const barOptions: any = {
 }
 
 .legend-list .label {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-size: var(--font-size-sm);
   color: var(--color-text-primary);
 }
@@ -456,32 +452,5 @@ const barOptions: any = {
 .chart-container.full-width {
   flex: 1;
   max-width: 100%;
-}
-
-.chart-selector {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.chart-btn {
-  padding: var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  transition: all var(--transition-fast);
-  cursor: pointer;
-}
-
-.chart-btn:hover {
-  background: var(--color-bg-hover);
-}
-
-.chart-btn.active {
-  background: var(--color-accent);
-  color: var(--color-text-inverse);
-  border-color: var(--color-accent);
 }
 </style>

@@ -86,7 +86,7 @@
         </p>
         <ul>
           <li>
-            <strong>Google Analytics</strong> — for anonymous usage analytics
+            <strong>Google Analytics</strong> — for usage analytics, only if you accept cookies
           </li>
           <li>
             <strong>Google AdSense</strong> — for contextual advertising
@@ -171,15 +171,8 @@
 .terms-content {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-8) var(--space-10);
-}
-
-.terms-content h1 {
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  margin-bottom: var(--space-2);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8) var(--space-12);
 }
 
 .last-updated {
@@ -199,9 +192,6 @@
 }
 
 .terms-content h2 {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
   margin-bottom: var(--space-4);
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--color-border);
@@ -210,7 +200,7 @@
 .terms-content p {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
-  line-height: 1.8;
+  line-height: var(--line-height-relaxed);
   margin-bottom: var(--space-3);
 }
 
@@ -222,7 +212,7 @@
 .terms-content li {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
-  line-height: 1.8;
+  line-height: var(--line-height-relaxed);
   margin-bottom: var(--space-1);
 }
 
@@ -239,10 +229,6 @@
 @media (max-width: 768px) {
   .terms-content {
     padding: var(--space-6);
-  }
-
-  .terms-content h1 {
-    font-size: var(--font-size-2xl);
   }
 }
 </style>

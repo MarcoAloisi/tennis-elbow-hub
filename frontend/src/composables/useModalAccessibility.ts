@@ -44,6 +44,13 @@ export function useModalAccessibility(isOpen: import('vue').Ref<boolean>, { onCl
         const firstElement = focusable[0]
         const lastElement = focusable[focusable.length - 1]
 
+        // A click on the backdrop or on plain text leaves focus outside
+        if (!container.contains(document.activeElement)) {
+            event.preventDefault()
+            firstElement.focus()
+            return
+        }
+
         if (event.shiftKey) {
             // Shift+Tab: if on first element, wrap to last
             if (document.activeElement === firstElement) {

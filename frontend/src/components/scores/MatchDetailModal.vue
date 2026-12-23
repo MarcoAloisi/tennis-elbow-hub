@@ -297,16 +297,13 @@ function onTabKeydown(event: KeyboardEvent) {
 
 .detail-modal-header h2 {
   min-width: 0;
-  font-size: 1.1rem;
-  font-weight: 800;
-  color: var(--color-text-primary);
   margin: 0;
   overflow-wrap: anywhere;
 }
 
 .detail-vs {
   font-size: var(--font-size-sm);
-  font-weight: 400;
+  font-weight: var(--font-weight-normal);
   color: var(--color-text-muted);
 }
 
@@ -488,7 +485,6 @@ function onTabKeydown(event: KeyboardEvent) {
 .score-cell {
   width: 2.25rem;
   text-align: center;
-  font-family: var(--font-data);
   color: var(--color-text-secondary);
 }
 
@@ -555,7 +551,6 @@ function onTabKeydown(event: KeyboardEvent) {
 }
 
 .set-tab-score {
-  font-family: var(--font-data);
   font-size: var(--font-size-sm);
 }
 
@@ -580,7 +575,6 @@ function onTabKeydown(event: KeyboardEvent) {
 .game-score {
   grid-column: 2;
   grid-row: 1;
-  font-family: var(--font-data);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
@@ -626,7 +620,6 @@ function onTabKeydown(event: KeyboardEvent) {
 .game-trail {
   margin: var(--space-2) 0 0;
   text-align: center;
-  font-family: var(--font-data);
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
   overflow-wrap: anywhere;

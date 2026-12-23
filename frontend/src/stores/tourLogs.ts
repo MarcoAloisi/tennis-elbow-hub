@@ -8,6 +8,16 @@ import { ref, computed } from 'vue'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
 
+/** Parse a DD/MM/YYYY date. Null when it cannot be read: the data holds blanks and "########". */
+export function parseDate(dateStr: string | null): Date | null {
+    const parts = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(dateStr || '')
+    if (!parts) return null
+    let [day, month, year] = parts.slice(1).map(Number)
+    // A few rows were entered month first
+    if (month > 12) [day, month] = [month, day]
+    return new Date(year, month - 1, day)
+}
+
 export const useTourLogsStore = defineStore('tourLogs', () => {
     // State
     const rawData = ref([])
@@ -110,14 +120,6 @@ export const useTourLogsStore = defineStore('tourLogs', () => {
             .slice(0, 10)
     })
 
-    // Parse date string DD/MM/YYYY to Date object
-    function parseDate(dateStr) {
-        if (!dateStr) return null
-        // Handle various date formats if needed, but assuming DD/MM/YYYY given clean_date
-        const [day, month, year] = dateStr.split('/')
-        return new Date(year, month - 1, day)
-    }
-
     // Filtered data based on current filters
     const filteredData = computed(() => {
         return data.value.filter(row => {
@@ -144,12 +146,13 @@ export const useTourLogsStore = defineStore('tourLogs', () => {
                 const rowDate = parseDate(row.date)
                 if (!rowDate) return false
 
+                // T00:00 keeps the picked day in local time, like parseDate. A bare date is UTC.
                 if (filters.value.dateStart) {
-                    const startDate = new Date(filters.value.dateStart)
+                    const startDate = new Date(`${filters.value.dateStart}T00:00`)
                     if (rowDate < startDate) return false
                 }
                 if (filters.value.dateEnd) {
-                    const endDate = new Date(filters.value.dateEnd)
+                    const endDate = new Date(`${filters.value.dateEnd}T00:00`)
                     if (rowDate > endDate) return false
                 }
             }

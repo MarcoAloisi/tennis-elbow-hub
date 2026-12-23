@@ -351,6 +351,9 @@ export const useAnalysisStore = defineStore('analysis', () => {
     // Helper to determine winner from score string
     function determineWinner(score) {
         if (!score) return null
+        // The log names the winner first, and after a retirement that player can
+        // be behind on sets.
+        if (/\bret\b/i.test(score)) return 'player1'
         const cleanScore = score.replace(/\s*\(RET\)|\s*\(W\/O\)/i, '').trim()
         const sets = cleanScore.split(' ')
 
@@ -371,6 +374,15 @@ export const useAnalysisStore = defineStore('analysis', () => {
         if (p1Sets > p2Sets) return 'player1'
         if (p2Sets > p1Sets) return 'player2'
         return null
+    }
+
+    // 'W' or 'L' for the identified player, null when the match does not say
+    function resultFor(info) {
+        const winner = determineWinner(info?.score)
+        const identity = userAliases.value.length > 0 ? userAliases.value : [mainPlayerName.value]
+        const isUserP1 = identity.includes(info?.player1_name)
+        if (!winner || (!isUserP1 && !identity.includes(info?.player2_name))) return null
+        return (winner === 'player1') === isUserP1 ? 'W' : 'L'
     }
 
     // Comprehensive Aggregates
@@ -1029,6 +1041,7 @@ export const useAnalysisStore = defineStore('analysis', () => {
         matchInfo,
         filteredMatches,
         aggregateStats,
+        resultFor,
         matchTimeSeries,
         availableOpponents,
         mainPlayerName,

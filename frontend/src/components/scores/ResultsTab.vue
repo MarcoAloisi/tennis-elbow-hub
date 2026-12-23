@@ -107,12 +107,12 @@ onMounted(load)
         <button v-if="!isToday" class="btn btn-ghost" @click="goToday">Today</button>
       </div>
 
-      <div class="mod-pills">
+      <div class="seg" role="group" aria-label="Mod">
         <button
           v-for="m in MODS"
           :key="m.label"
-          class="mod-pill"
-          :class="{ active: mod === m.value }"
+          type="button"
+          :aria-pressed="mod === m.value"
           @click="setMod(m.value)"
         >
           {{ m.label }}
@@ -218,33 +218,6 @@ onMounted(load)
   min-width: 150px;
 }
 
-.mod-pills {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.mod-pill {
-  padding: var(--space-1) var(--space-4);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--color-text-muted);
-  background: transparent;
-  border: 1px solid var(--color-border);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.mod-pill:hover {
-  color: var(--color-text-primary);
-}
-
-.mod-pill.active {
-  color: var(--color-brand-primary);
-  border-color: var(--color-brand-primary);
-  background: var(--color-bg-secondary);
-}
-
 .player-search {
   flex: 1;
   min-width: 180px;
@@ -276,12 +249,12 @@ onMounted(load)
   width: 96px;
   height: 96px;
   border-radius: 50%;
-  background: rgba(34, 197, 94, 0.1);
-  color: #22c55e;
+  background: var(--color-success-light);
+  color: var(--color-success);
   box-shadow: 0 0 20px rgba(34, 197, 94, 0.2);
 }
 
-[data-theme='dark'] .empty-icon-wrapper {
+.empty-icon-wrapper {
   color: var(--color-brand-primary);
   background: rgba(212, 255, 95, 0.1);
   box-shadow: 0 0 20px rgba(212, 255, 95, 0.15);

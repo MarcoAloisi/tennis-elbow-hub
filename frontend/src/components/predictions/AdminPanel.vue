@@ -198,7 +198,7 @@ async function saveQualifierMap() {
     padding: var(--space-4);
     margin-bottom: var(--space-4);
 }
-.admin-header { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: var(--space-3); }
+.admin-header { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: var(--letter-spacing-wide); margin-bottom: var(--space-3); }
 .admin-error { background: var(--color-error-light); border: 1px solid var(--color-error-border); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); color: var(--color-error); font-size: var(--font-size-sm); margin-bottom: var(--space-3); }
 .admin-section { margin-bottom: var(--space-4); }
 .admin-section:last-child { margin-bottom: 0; }
@@ -246,7 +246,7 @@ async function saveQualifierMap() {
 .qual-input {
     background: var(--color-surface); border: 1px solid var(--color-border);
     border-radius: var(--radius-sm); color: var(--color-text-primary);
-    padding: 4px 8px; font-size: var(--font-size-xs); outline: none;
+    padding: var(--space-1) var(--space-2); font-size: var(--font-size-xs); outline: none;
 }
 .qual-input:focus { border-color: var(--color-accent); }
 .qual-eff { color: var(--color-accent); font-family: var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

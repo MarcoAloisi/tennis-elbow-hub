@@ -474,18 +474,18 @@ const isOnlineMode = computed(() => {
   align-items: center;
   gap: var(--space-3);
   min-width: 0;
-  font-size: 0.8125rem;
+  font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
 }
 
 .state {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   flex: none;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   font-size: var(--font-size-xs);
-  letter-spacing: 0.02em;
+  letter-spacing: var(--letter-spacing-wide);
 }
 
 .state-live {
@@ -494,7 +494,7 @@ const isOnlineMode = computed(() => {
 
 .state-wait {
   color: var(--color-text-muted);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .live-dot {
@@ -515,14 +515,14 @@ const isOnlineMode = computed(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .surface {
   margin-left: auto;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
   flex: none;
 }
 
@@ -563,7 +563,7 @@ const isOnlineMode = computed(() => {
 .name-container {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
 }
 
 .names-wrapper {
@@ -574,14 +574,13 @@ const isOnlineMode = computed(() => {
 }
 
 .player-name {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 1.0625rem;
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-base);
   color: var(--color-text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 1.2;
+  line-height: var(--line-height-tight);
 }
 
 button.player-name {
@@ -590,7 +589,7 @@ button.player-name {
   padding: 0;
   margin: 0;
   font: inherit;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -605,16 +604,16 @@ button.player-name.clickable:focus-visible {
 }
 
 .player-elo {
-  font-size: 0.8125rem;
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
 
 .host-badge {
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
   background: var(--color-bg-tertiary);
-  padding: 1px 7px;
+  padding: 1px var(--space-2);
   border-radius: var(--radius-sm);
   flex-shrink: 0;
 }
@@ -637,15 +636,14 @@ button.player-name.clickable:focus-visible {
 
 .sets-column {
   display: flex;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .set-score {
   min-width: 28px;
   text-align: center;
-  font-family: var(--font-data);
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-text-muted);
 }
 
@@ -655,7 +653,7 @@ button.player-name.clickable:focus-visible {
   display: flex;
   justify-content: center;
   align-items: center;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
 }
 
 .points-column.has-points {
@@ -665,9 +663,8 @@ button.player-name.clickable:focus-visible {
 
 
 .point-score {
-  font-family: var(--font-data);
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
 }
 
 /* Win % marker: one colour per player, shared with the bar segments */
@@ -706,8 +703,8 @@ button.player-name.clickable:focus-visible {
 .win-probability-labels {
   display: flex;
   justify-content: space-between;
-  margin-top: 4px;
-  font-size: 0.8125rem;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
 
@@ -767,14 +764,13 @@ button.player-name.clickable:focus-visible {
 }
 
 .h2h-modal-title {
-  font-family: var(--font-heading);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   font-size: var(--font-size-base);
   color: var(--color-text-primary);
 }
 
 .h2h-modal-vs {
-  font-weight: 400;
+  font-weight: var(--font-weight-normal);
   color: var(--color-text-secondary);
   margin: 0 2px;
 }
@@ -788,7 +784,7 @@ button.player-name.clickable:focus-visible {
   background: none;
   color: var(--color-text-secondary);
   cursor: pointer;
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-lg);
   line-height: 1;
 }
 
@@ -812,7 +808,7 @@ button.player-name.clickable:focus-visible {
 }
 
 .h2h-modal-section-title {
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
 }
 
@@ -823,7 +819,7 @@ button.player-name.clickable:focus-visible {
 .h2h-modal-form-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
 }
 
 /* Footer */
@@ -832,14 +828,14 @@ button.player-name.clickable:focus-visible {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 2px var(--space-3);
-  font-size: 0.8125rem;
+  gap: 2px var(--space-2);
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
 
 .footer-tag + .footer-tag::before {
   content: '·';
-  margin-right: var(--space-3);
+  margin-right: var(--space-2);
 }
 
 .game-log-btn {
@@ -847,8 +843,8 @@ button.player-name.clickable:focus-visible {
   min-height: 32px;
   padding: 0 var(--space-2);
   border-radius: var(--radius-md);
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-text-secondary);
   background: transparent;
   cursor: pointer;

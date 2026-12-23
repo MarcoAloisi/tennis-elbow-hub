@@ -252,12 +252,12 @@ const summaryStats = computed(() => {
         <h3>Performance Trends</h3>
       </div>
       <div class="perf-controls">
-        <div class="time-tabs">
+        <div class="seg" role="group" aria-label="Period">
           <button 
             v-for="tr in timeRanges" 
             :key="tr.value"
-            class="time-tab"
-            :class="{ active: selectedTimeRange === tr.value }"
+            type="button"
+            :aria-pressed="selectedTimeRange === tr.value"
             @click="selectedTimeRange = tr.value"
           >
             {{ tr.label }}
@@ -335,7 +335,6 @@ const summaryStats = computed(() => {
 
 .perf-title-row h3 {
   margin: 0;
-  font-size: var(--font-size-lg);
 }
 
 .sr-only {
@@ -354,36 +353,6 @@ const summaryStats = computed(() => {
   align-items: center;
   gap: var(--space-4);
   flex-wrap: wrap;
-}
-
-.time-tabs {
-  display: flex;
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 2px;
-}
-
-.time-tab {
-  background: transparent;
-  border: none;
-  padding: var(--space-1) var(--space-3);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-muted);
-  border-radius: calc(var(--radius-md) - 2px);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.time-tab:hover {
-  color: var(--color-text-primary);
-}
-
-.time-tab.active {
-  background: var(--color-bg-secondary);
-  color: var(--color-accent);
-  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
 }
 
 .stat-select {
@@ -420,7 +389,7 @@ const summaryStats = computed(() => {
 }
 
 .summary-value {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
   color: var(--color-accent);
   font-family: var(--font-mono);
@@ -430,7 +399,7 @@ const summaryStats = computed(() => {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--letter-spacing-wide);
 }
 
 .trend-up {
@@ -438,7 +407,7 @@ const summaryStats = computed(() => {
 }
 
 .trend-down {
-  color: var(--color-danger) !important;
+  color: var(--color-error) !important;
 }
 
 .chart-wrapper {

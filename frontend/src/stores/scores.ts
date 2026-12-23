@@ -84,6 +84,8 @@ export const useScoresStore = defineStore('scores', () => {
     const isLoading = ref<boolean>(true)
     const error = ref<string | null>(null)
     const lastUpdated = ref<string | null>(null)
+    // `lastUpdated` on this device's clock, in ms, so the page can tell its age.
+    const fetchedAt = ref<number | null>(null)
     const filters = ref<ScoreFilters>({
         surface: null,
         startedOnly: false,
@@ -160,6 +162,19 @@ export const useScoresStore = defineStore('scores', () => {
         return s.xkt.total + s.wtsl.total + s.vanilla.total
     })
 
+    // A tick newer than the one we hold left the server moments ago, so the gap
+    // between its timestamp and our clock is clock error, not age. The smallest
+    // gap seen is the closest estimate.
+    let clockError = Infinity
+    function setTimestamp(timestamp: string) {
+        const serverMs = Date.parse(timestamp)
+        if (lastUpdated.value && serverMs > Date.parse(lastUpdated.value)) {
+            clockError = Math.min(clockError, Date.now() - serverMs)
+        }
+        lastUpdated.value = timestamp
+        fetchedAt.value = serverMs + (Number.isFinite(clockError) ? clockError : 0)
+    }
+
     // Actions
     async function fetchScores() {
         isLoading.value = true
@@ -182,7 +197,7 @@ export const useScoresStore = defineStore('scores', () => {
 
             const data = await response.json()
             servers.value = data.servers || []
-            lastUpdated.value = new Date().toISOString()
+            setTimestamp(data.timestamp)
         } catch (e: any) {
             error.value = e.message
             console.error('Failed to fetch scores:', e)
@@ -242,7 +257,7 @@ export const useScoresStore = defineStore('scores', () => {
     function updateFromWebSocket(data: any) {
         if (data && data.servers) {
             servers.value = data.servers
-            lastUpdated.value = data.timestamp || new Date().toISOString()
+            setTimestamp(data.timestamp)
             error.value = null
         }
     }
@@ -274,6 +289,7 @@ export const useScoresStore = defineStore('scores', () => {
         isLoading,
         error,
         lastUpdated,
+        fetchedAt,
         filters,
         dailyStats,
         monthlyStats,

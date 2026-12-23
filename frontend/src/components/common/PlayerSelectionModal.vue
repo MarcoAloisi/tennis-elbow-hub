@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Check } from 'lucide-vue-next'
-import { ref, computed, watch } from 'vue'
+import { ref, computed, toRef, watch } from 'vue'
+import { useModalAccessibility } from '@/composables/useModalAccessibility'
 
 interface Player {
   name: string;
@@ -18,6 +19,11 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits(['confirm', 'cancel'])
 
 const selectedPlayers = ref<string[]>([])
+
+useModalAccessibility(toRef(props, 'isOpen'), {
+  onClose: () => emit('cancel'),
+  containerSelector: '#player-selection-modal'
+})
 
 // Initialize selection when modal opens
 watch(() => props.isOpen, (newVal) => {
@@ -50,27 +56,29 @@ const subtitle = computed(() => props.initialSelected.length > 0 ? 'Update the p
 
 <template>
   <div v-if="isOpen" class="modal-overlay">
-    <div class="modal-content">
-      <h2>{{ title }}</h2>
+    <div id="player-selection-modal" class="modal-content" role="dialog" aria-modal="true" aria-labelledby="player-selection-title">
+      <h2 id="player-selection-title">{{ title }}</h2>
       <p class="subtitle">{{ subtitle }}</p>
       
       <div class="players-list">
-        <div 
+        <button
           v-for="p in sortedPlayers" 
           :key="p.name"
+          type="button"
           class="player-item"
           :class="{ selected: selectedPlayers.includes(p.name) }"
+          :aria-pressed="selectedPlayers.includes(p.name)"
           @click="togglePlayer(p.name)"
         >
-          <div class="player-info">
+          <span class="player-info">
              <span class="name">{{ p.name }}</span>
              <span class="count">{{ p.count }} matches</span>
-          </div>
-          <div class="checkbox">
+          </span>
+          <span class="checkbox">
             <Check v-if="selectedPlayers.includes(p.name)" :size="16" aria-hidden="true" />
             <span v-else class="empty-box"></span>
-          </div>
-        </div>
+          </span>
+        </button>
       </div>
 
       <div class="actions">
@@ -106,10 +114,11 @@ const subtitle = computed(() => props.initialSelected.length > 0 ? 'Update the p
 .modal-content {
   background: var(--color-bg-card);
   padding: var(--space-8);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   width: 100%;
   max-width: 500px;
-  max-height: 80vh;
+  max-height: 100%;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-xl);
@@ -129,6 +138,8 @@ h2 {
 
 .players-list {
     flex: 1;
+    /* On a short screen the dialog scrolls instead of squeezing the list away */
+    min-height: 10rem;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -145,7 +156,10 @@ h2 {
     background: var(--color-bg-secondary);
     border: 2px solid transparent;
     border-radius: var(--radius-lg);
+    color: inherit;
     cursor: pointer;
+    text-align: left;
+    flex-shrink: 0;
     transition: all var(--transition-fast);
 }
 
@@ -155,7 +169,7 @@ h2 {
 
 .player-item.selected {
     border-color: var(--color-accent);
-    background: rgba(var(--color-accent-rgb), 0.1);
+    background: var(--color-accent-light);
 }
 
 .player-info {
@@ -164,8 +178,8 @@ h2 {
 }
 
 .name {
-    font-weight: bold;
-    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-bold);
+    font-size: var(--font-size-base);
 }
 
 .count {
@@ -185,7 +199,7 @@ h2 {
     width: 20px;
     height: 20px;
     border: 2px solid var(--color-text-muted);
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
 }
 
 .actions {
@@ -197,6 +211,6 @@ h2 {
 .btn {
     width: 100%;
     padding: var(--space-3);
-    font-size: var(--font-size-md);
+    font-size: var(--font-size-base);
 }
 </style>

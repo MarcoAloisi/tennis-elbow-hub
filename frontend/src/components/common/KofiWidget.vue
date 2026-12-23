@@ -38,8 +38,7 @@ defineProps({
   background-color: var(--color-bg-tertiary);
   color: var(--color-text-primary);
   border-radius: var(--radius-full);
-  font-family: var(--font-heading);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-size: var(--font-size-sm);
   transition: filter var(--transition-fast), transform 100ms;
 }

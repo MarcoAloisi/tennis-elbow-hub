@@ -121,7 +121,7 @@ const formattedDate = computed(() => {
           :title="copied ? 'Copied!' : 'Copy to clipboard'"
         >
           <span v-if="copied">✓ Copied</span>
-          <span v-else><Copy :size="14" aria-hidden="true" /> Copy code</span>
+          <span v-else class="icon-text"><Copy :size="14" aria-hidden="true" /> Copy code</span>
         </button>
       </div>
     </div>
@@ -175,12 +175,12 @@ const formattedDate = computed(() => {
   background-color: rgba(15, 23, 42, 0.9);
   backdrop-filter: blur(4px);
   color: #ffffff;
-  padding: 4px 10px;
-  border-radius: 20px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
   font-size: var(--font-size-xs);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--letter-spacing-wide);
   border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow: 0 2px 4px rgba(0,0,0,0.3);
 }
@@ -193,12 +193,11 @@ const formattedDate = computed(() => {
 }
 
 .outfit-title {
-  font-family: var(--font-heading);
   font-size: var(--font-size-lg);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
   margin: 0 0 var(--space-2) 0;
-  line-height: 1.3;
+  line-height: var(--line-height-tight);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -218,7 +217,7 @@ const formattedDate = computed(() => {
 .uploader {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .code-section {
@@ -233,7 +232,6 @@ const formattedDate = computed(() => {
 }
 
 .code-preview {
-  font-family: var(--font-data);
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   background: var(--color-bg-tertiary);
@@ -249,14 +247,13 @@ const formattedDate = computed(() => {
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding: 8px 16px;
+  padding: var(--space-2) var(--space-4);
   background-color: var(--color-bg-tertiary);
   color: var(--color-text-primary);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  font-family: var(--font-heading);
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -284,16 +281,15 @@ const formattedDate = computed(() => {
   background: transparent;
   color: var(--color-brand-primary);
   border: 1px solid var(--color-accent-light);
-  padding: 4px 12px;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
-  font-family: var(--font-heading);
   font-size: var(--font-size-xs);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   transition: all 0.2s;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .btn-edit:hover {
@@ -305,16 +301,15 @@ const formattedDate = computed(() => {
   background: transparent;
   color: var(--color-error);
   border: 1px solid var(--color-error-border);
-  padding: 4px 12px;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
-  font-family: var(--font-heading);
   font-size: var(--font-size-xs);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   transition: all 0.2s;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .btn-delete:hover:not(:disabled) {

@@ -106,7 +106,6 @@ onMounted(fetchUsers)
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--font-size-xl);
 }
 
 .btn-refresh {
@@ -150,7 +149,7 @@ onMounted(fetchUsers)
 }
 
 .status-dot.online {
-  background: #22c55e;
+  background: var(--color-success);
 }
 
 .status-dot.offline {

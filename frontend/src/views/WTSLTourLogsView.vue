@@ -50,6 +50,12 @@ function handleSelectPlayer(player) {
     showPlayerDropdown.value = false
 }
 
+function resetFilters() {
+    clearTimeout(debounceTimer)
+    playerInput.value = ''
+    store.resetFilters()
+}
+
 // Handle input focus/blur
 function onPlayerInputFocus() {
     showPlayerDropdown.value = true
@@ -66,7 +72,7 @@ function onPlayerInputBlur() {
 <template>
     <div class="tour-logs-view">
         <!-- Breadcrumb -->
-        <RouterLink to="/online-tours/wtsl" class="breadcrumb">
+        <RouterLink to="/online-tours/wtsl" class="btn btn-secondary back-link">
             ← Back to WTSL Tour
         </RouterLink>
 
@@ -74,7 +80,7 @@ function onPlayerInputBlur() {
         <div class="page-header">
             <div class="header-content">
                 <h1>WTSL Tour Logs</h1>
-                <p>Explore match statistics and leaderboards</p>
+                <p class="page-lead">Explore match statistics and leaderboards</p>
             </div>
         </div>
 
@@ -97,9 +103,10 @@ function onPlayerInputBlur() {
             <div class="filters-bar">
                 <!-- Player search with autocomplete -->
                 <div class="filter-group player-filter">
-                    <label class="filter-label">Search Player</label>
+                    <label for="tour-logs-player" class="filter-label">Search Player</label>
                     <div class="autocomplete-container">
                         <input 
+                            id="tour-logs-player"
                             type="text" 
                             :value="playerInput" 
                             placeholder="Type player name..."
@@ -123,8 +130,8 @@ function onPlayerInputBlur() {
 
                 <!-- Tour filter -->
                 <div class="filter-group">
-                    <label class="filter-label">Tour</label>
-                    <select v-model="store.filters.tour" class="filter-select">
+                    <label for="tour-logs-tour" class="filter-label">Tour</label>
+                    <select id="tour-logs-tour" v-model="store.filters.tour" class="filter-select">
                         <option value="all">All Tours</option>
                         <option value="atp">ATP</option>
                         <option value="wta">WTA</option>
@@ -134,8 +141,8 @@ function onPlayerInputBlur() {
 
                 <!-- Tournament filter with normalized names -->
                 <div class="filter-group">
-                    <label class="filter-label">Tournament</label>
-                    <select v-model="store.filters.tournament" class="filter-select">
+                    <label for="tour-logs-tournament" class="filter-label">Tournament</label>
+                    <select id="tour-logs-tournament" v-model="store.filters.tournament" class="filter-select">
                         <option value="">All Tournaments</option>
                         <option v-for="t in store.uniqueTournaments" :key="(t as string)" :value="t">
                             {{ t }}
@@ -145,29 +152,30 @@ function onPlayerInputBlur() {
 
                 <!-- Date range -->
                 <div class="filter-group">
-                    <label class="filter-label">Date Range</label>
-                    <div class="date-range">
-                        <input type="date" v-model="store.filters.dateStart" class="filter-input date-input" />
+                    <label for="tour-logs-from" class="filter-label">Date Range</label>
+                    <div class="filter-pair">
+                        <input id="tour-logs-from" aria-label="Date range start" type="date" v-model="store.filters.dateStart" class="filter-input" />
                         <span class="date-separator">to</span>
-                        <input type="date" v-model="store.filters.dateEnd" class="filter-input date-input" />
+                        <input aria-label="Date range end" type="date" v-model="store.filters.dateEnd" class="filter-input" />
                     </div>
                 </div>
 
-                <button @click="store.resetFilters()" class="btn btn-ghost">
+                <button @click="resetFilters" class="btn btn-ghost">
                     Reset Filters
                 </button>
             </div>
 
             <!-- Subtab Navigation -->
-            <div class="subtab-nav">
+            <div class="seg subtab-nav" role="group" aria-label="Tour log view">
                 <button 
                     v-for="tab in tabs" 
                     :key="tab.id"
-                    :class="['subtab-btn', 'tab-' + tab.id, { active: store.activeTab === tab.id }]"
+                    type="button"
+                    :aria-pressed="store.activeTab === tab.id"
                     @click="store.activeTab = tab.id"
                 >
-                    <span class="tab-icon-wrapper"><component :is="tab.icon" :size="16" stroke-width="2.5" /></span>
-                    <span class="tab-label">{{ tab.label }}</span>
+                    <component :is="tab.icon" :size="16" aria-hidden="true" />
+                    {{ tab.label }}
                 </button>
             </div>
 
@@ -205,36 +213,8 @@ function onPlayerInputBlur() {
     min-height: calc(100vh - 200px);
 }
 
-.breadcrumb {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    margin-bottom: var(--space-4);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
-    background: var(--color-bg-secondary);
-    border-radius: var(--radius-md);
-    transition: all var(--transition-fast);
-}
-
-.breadcrumb:hover {
-    color: var(--color-text-primary);
-    background: var(--color-bg-hover);
-}
-
 .page-header {
     margin-bottom: var(--space-6);
-}
-
-.page-header h1 {
-    margin: 0 0 var(--space-2);
-    color: var(--color-text-primary);
-}
-
-.page-header p {
-    margin: 0;
-    color: var(--color-text-secondary);
 }
 
 /* Loading & Error */
@@ -272,63 +252,6 @@ function onPlayerInputBlur() {
 }
 
 /* Filters */
-.filters-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-    align-items: flex-end;
-    padding: var(--space-4);
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--color-border);
-    margin-bottom: var(--space-6);
-}
-
-.filter-group {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-}
-
-.filter-label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--color-text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.filter-input,
-.filter-select {
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-bg-primary);
-    color: var(--color-text-primary);
-    font-size: 0.875rem;
-    min-width: 150px;
-}
-
-.filter-input:focus,
-.filter-select:focus {
-    outline: none;
-    border-color: var(--color-brand-primary);
-}
-
-.date-range {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-}
-
-.date-separator {
-    color: var(--color-text-secondary);
-    font-size: 0.875rem;
-}
-
-.date-input {
-    min-width: 130px;
-}
 
 /* Player Autocomplete */
 .player-filter {
@@ -358,7 +281,7 @@ function onPlayerInputBlur() {
     padding: var(--space-2) var(--space-3);
     cursor: pointer;
     color: var(--color-text-primary);
-    font-size: 0.875rem;
+    font-size: var(--font-size-sm);
 }
 
 .autocomplete-item:hover {
@@ -366,89 +289,8 @@ function onPlayerInputBlur() {
 }
 
 /* Subtabs */
-.subtab-nav {
-    display: flex;
-    gap: var(--space-2);
-    margin-bottom: var(--space-6);
-    border-bottom: 2px solid var(--color-border);
-    padding-bottom: var(--space-2);
-}
-
-.subtab-btn {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-3) var(--space-4);
-    border: none;
-    background: transparent;
-    color: var(--color-text-secondary);
-    font-size: 0.9rem;
-    font-weight: 500;
-    cursor: pointer;
-    border-radius: var(--radius-md) var(--radius-md) 0 0;
-    transition: all var(--transition-fast);
-}
-
-.subtab-btn:hover {
-    color: var(--color-text-primary);
-    background: var(--color-bg-hover);
-}
-
-.subtab-btn.active {
-    color: var(--color-brand-primary);
-    background: var(--color-accent-light);
-    border-bottom: 2px solid var(--color-brand-primary);
-    margin-bottom: -2px;
-}
-
-.tab-icon-wrapper {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 6px;
-    transition: all var(--transition-fast);
-}
-
-.tab-data .tab-icon-wrapper { color: #60a5fa; }
-.tab-leaders .tab-icon-wrapper { color: #f59e0b; }
-.tab-playerstats .tab-icon-wrapper { color: #3b82f6; }
-
-.subtab-btn.active .tab-icon-wrapper {
-    color: currentColor; 
-}
 
 /* Buttons */
-.btn {
-    padding: var(--space-2) var(--space-4);
-    border-radius: var(--radius-md);
-    font-size: 0.875rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all var(--transition-fast);
-    border: none;
-}
-
-.btn-primary {
-    background: var(--color-brand-primary);
-    color: var(--color-text-inverse);
-}
-
-.btn-primary:hover {
-    opacity: 0.9;
-}
-
-.btn-ghost {
-    background: transparent;
-    color: var(--color-text-secondary);
-    border: 1px solid var(--color-border);
-}
-
-.btn-ghost:hover {
-    background: var(--color-bg-hover);
-    color: var(--color-text-primary);
-}
 
 /* Footer */
 .tour-logs-footer {
@@ -465,23 +307,16 @@ function onPlayerInputBlur() {
 }
 
 /* Responsive */
-@media (max-width: 768px) {
-    .filters-bar {
-        flex-direction: column;
-        align-items: stretch;
-    }
 
-    .filter-input,
-    .filter-select {
-        width: 100%;
-    }
+.subtab-nav {
+    margin-bottom: var(--space-4);
+}
 
-    .subtab-nav {
-        overflow-x: auto;
-    }
+.back-link {
+    margin-bottom: var(--space-4);
+}
 
-    .subtab-btn {
-        white-space: nowrap;
-    }
+.filters-bar {
+    margin-bottom: var(--space-6);
 }
 </style>

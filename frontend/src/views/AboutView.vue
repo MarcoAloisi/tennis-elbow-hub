@@ -31,8 +31,8 @@ function openLive() {
           full breakdown, and find the tour that fits your game.
         </p>
         <div class="hero-actions">
-          <RouterLink to="/live" class="btn btn-primary">Open live scores</RouterLink>
-          <RouterLink to="/analysis" class="btn btn-quiet">Analyze a match log</RouterLink>
+          <RouterLink to="/live" class="btn btn-primary btn-lg">Open live scores</RouterLink>
+          <RouterLink to="/analysis" class="btn btn-secondary btn-lg">Analyze a match log</RouterLink>
         </div>
       </div>
 
@@ -189,8 +189,8 @@ function openLive() {
             one. You only need an account for community features such as uploading
             outfits and managing a profile, and signing up stores your display name and
             email address. Uploaded match logs are read by our server to produce your
-            statistics and are not saved to our database. We use Google Analytics for
-            anonymous usage statistics and Google AdSense for advertising. See our
+            statistics and are not saved to our database. If you accept cookies, we use
+            Google Analytics for usage statistics and Google AdSense for advertising. See our
             <RouterLink to="/privacy-policy">Privacy Policy</RouterLink> for details.
           </p>
         </details>
@@ -218,19 +218,19 @@ function openLive() {
 }
 
 .hero h1 {
-  font-size: clamp(2rem, 4.4vw, 3.75rem);
-  font-weight: 800;
+  font-size: var(--font-size-display);
+  font-weight: var(--font-weight-bold);
   line-height: 1;
-  letter-spacing: -0.035em;
+  letter-spacing: var(--letter-spacing-tight);
   text-wrap: balance;
 }
 
 .hero-subtitle {
-  font-size: 1.1875rem;
+  font-size: var(--font-size-lg);
   color: var(--color-text-secondary);
   max-width: 44ch;
-  margin-top: var(--space-5);
-  line-height: 1.55;
+  margin-top: var(--space-4);
+  line-height: var(--line-height-normal);
 }
 
 .hero-actions {
@@ -254,60 +254,9 @@ function openLive() {
   margin-left: var(--space-16);
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 var(--space-6);
-  border-radius: var(--radius-md);
-  font-weight: var(--font-weight-semibold);
-  font-size: var(--font-size-base);
-  transition: background-color var(--transition-fast), color var(--transition-fast), filter var(--transition-fast), transform 100ms;
-}
-
-.btn:active {
-  transform: translateY(1px);
-}
-
-.btn-primary {
-  background: var(--color-brand-primary);
-  color: var(--color-text-inverse);
-}
-
-.btn-primary:hover {
-  color: var(--color-text-inverse);
-  filter: brightness(1.08);
-}
-
-.btn-quiet {
-  color: var(--color-text-secondary);
-}
-
-.btn-quiet:hover {
-  color: var(--color-text-primary);
-  background: var(--color-bg-hover);
-}
-
-.btn-secondary {
-  background: var(--color-bg-secondary);
-  color: var(--color-text-primary);
-}
-
-.btn-secondary:hover {
-  background: var(--color-bg-tertiary);
-}
-
 /* Destinations */
 .destinations {
   margin-top: var(--space-16);
-}
-
-.destinations h2,
-.about-te4 h2,
-.faq h2 {
-  font-size: 1.5rem;
-  letter-spacing: -0.01em;
 }
 
 .destinations ul {
@@ -321,7 +270,7 @@ function openLive() {
   grid-template-columns: 220px minmax(0, 1fr) auto;
   gap: var(--space-6);
   align-items: start;
-  padding: var(--space-5) var(--space-4);
+  padding: var(--space-4) var(--space-4);
   border-radius: var(--radius-lg);
   color: inherit;
   transition: background-color var(--transition-fast);
@@ -333,10 +282,9 @@ function openLive() {
 }
 
 .destination-title {
-  font-family: var(--font-heading);
-  font-size: 1.375rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
   color: var(--color-text-primary);
 }
 
@@ -350,7 +298,7 @@ function openLive() {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding-top: 4px;
+  padding-top: var(--space-1);
   white-space: nowrap;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
@@ -380,7 +328,7 @@ function openLive() {
 .te4-content p {
   font-size: var(--font-size-base);
   color: var(--color-text-secondary);
-  line-height: 1.75;
+  line-height: var(--line-height-relaxed);
   margin-bottom: var(--space-4);
 }
 
@@ -390,7 +338,7 @@ function openLive() {
 
 .te4-content strong {
   color: var(--color-text-primary);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 /* FAQ */
@@ -412,7 +360,7 @@ function openLive() {
 }
 
 .faq-item summary {
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-4);
   min-height: 56px;
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
@@ -431,8 +379,8 @@ function openLive() {
 
 .faq-item summary::after {
   content: '+';
-  font-size: 1.25rem;
-  font-weight: 300;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-normal);
   color: var(--color-text-muted);
 }
 
@@ -445,11 +393,11 @@ function openLive() {
 }
 
 .faq-item p {
-  padding: 0 var(--space-5) var(--space-5);
+  padding: 0 var(--space-4) var(--space-4);
   max-width: 70ch;
   font-size: var(--font-size-base);
   color: var(--color-text-secondary);
-  line-height: 1.7;
+  line-height: var(--line-height-relaxed);
 }
 
 .faq-item a {
@@ -475,7 +423,7 @@ function openLive() {
   .destination {
     grid-template-columns: 1fr auto;
     gap: var(--space-2) var(--space-4);
-    padding: var(--space-4) var(--space-2);
+    padding: var(--space-4) 0;
   }
 
   .destination-text {
@@ -483,7 +431,7 @@ function openLive() {
     grid-row: 2;
   }
 
-  .hero-actions .btn-primary {
+  .hero-actions .btn {
     flex: 1 1 100%;
   }
 }

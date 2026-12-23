@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { Video, BookOpen, Pencil, Trash2 } from 'lucide-vue-next'
 
@@ -13,7 +13,6 @@ const props = defineProps({
 
 const emit = defineEmits(['edit', 'delete'])
 
-const router = useRouter()
 const authStore = useAuthStore()
 
 const isVideo = computed(() => props.guide.guide_type === 'video')
@@ -37,17 +36,13 @@ function extractYoutubeId(url) {
   const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/)
   return match ? match[1] : null
 }
-
-function openGuide() {
-  router.push({ name: 'GuideDetail', params: { slug: props.guide.slug } })
-}
 </script>
 
 <template>
-  <div class="guide-card" @click="openGuide">
+  <div class="guide-card">
     <!-- Thumbnail -->
     <div class="guide-thumbnail">
-      <img v-if="thumbnailUrl" :src="thumbnailUrl" :alt="guide.title" class="thumbnail-img" />
+      <img v-if="thumbnailUrl" :src="thumbnailUrl" :alt="guide.title" class="thumbnail-img" loading="lazy" />
       <div v-else class="thumbnail-placeholder">
         <Video v-if="isVideo" :size="48" class="placeholder-icon" />
         <BookOpen v-else :size="48" class="placeholder-icon" />
@@ -77,7 +72,9 @@ function openGuide() {
           {{ tag }}
         </span>
       </div>
-      <h3 class="guide-title">{{ guide.title }}</h3>
+      <h3 class="guide-title">
+        <RouterLink :to="{ name: 'GuideDetail', params: { slug: guide.slug } }">{{ guide.title }}</RouterLink>
+      </h3>
       <p v-if="guide.description" class="guide-description">{{ guide.description }}</p>
 
       <div class="guide-meta">
@@ -86,7 +83,7 @@ function openGuide() {
     </div>
 
     <!-- Admin Actions -->
-    <div v-if="authStore.isAdmin" class="admin-actions" @click.stop>
+    <div v-if="authStore.isAdmin" class="admin-actions">
       <button class="action-btn edit-btn" @click="emit('edit', guide)" title="Edit guide" aria-label="Edit guide">
         <Pencil :size="16" />
       </button>
@@ -104,7 +101,6 @@ function openGuide() {
   overflow: hidden;
   border: 1px solid var(--color-border);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-  cursor: pointer;
   position: relative;
 }
 
@@ -152,8 +148,8 @@ function openGuide() {
   right: 10px;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
@@ -162,12 +158,12 @@ function openGuide() {
 }
 
 .type-badge.video {
-  background: rgba(59, 130, 246, 0.85);
+  background: var(--color-tag-video);
   color: var(--color-text-inverse);
 }
 
 .type-badge.written {
-  background: rgba(16, 185, 129, 0.85);
+  background: var(--color-tag-written);
   color: var(--color-text-inverse);
 }
 
@@ -201,7 +197,7 @@ function openGuide() {
   width: 26px;
   height: 26px;
   color: var(--color-accent);
-  margin-left: 3px;
+  margin-left: var(--space-1);
 }
 
 .guide-card:hover .play-button {
@@ -224,14 +220,14 @@ function openGuide() {
   display: inline-block;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
-  padding: 2px 8px;
+  padding: 2px var(--space-2);
   border-radius: var(--radius-sm);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: var(--letter-spacing-wide);
 }
 
 .tag-pill.xkt {
-  background: rgba(59, 130, 246, 0.15);
+  background: var(--color-tag-xkt-bg);
   color: var(--color-tag-xkt);
 }
 
@@ -247,7 +243,7 @@ function openGuide() {
 
 /* Default tag style for custom tags */
 .tag-pill:not(.xkt):not(.wtsl):not(.gameplay) {
-  background: rgba(163, 230, 53, 0.15);
+  background: var(--color-accent-light);
   color: var(--color-brand-primary);
 }
 
@@ -256,13 +252,25 @@ function openGuide() {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
-  line-height: 1.3;
+  line-height: var(--line-height-tight);
+}
+
+/* The title link covers the whole card */
+.guide-title a {
+  color: inherit;
+}
+
+.guide-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
 }
 
 .guide-description {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
-  line-height: 1.5;
+  line-height: var(--line-height-normal);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -287,13 +295,14 @@ function openGuide() {
   top: 10px;
   left: 10px;
   display: flex;
-  gap: 4px;
+  gap: var(--space-1);
   opacity: 0;
   transition: opacity var(--transition-fast);
   z-index: 3;
 }
 
-.guide-card:hover .admin-actions {
+.guide-card:hover .admin-actions,
+.guide-card:focus-within .admin-actions {
   opacity: 1;
 }
 
@@ -306,7 +315,7 @@ function openGuide() {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
   transition: all 0.15s ease;
   backdrop-filter: blur(8px);
 }

@@ -38,7 +38,7 @@ watch(currentTourKey, (newKey) => {
     <!-- Header -->
     <div class="page-header">
       <h1>Online Tours</h1>
-      <p class="intro-text">
+      <p class="page-lead">
         Tennis Elbow 4 has two main competitive online tours: <strong>XKT</strong> and <strong>WTSL</strong>. 
         Each tour follows specific rules and settings for fair competitive play. 
         Select a tour below to learn more and find registration links.
@@ -46,24 +46,22 @@ watch(currentTourKey, (newKey) => {
     </div>
 
     <!-- Sub-tabs -->
-    <div class="tour-tabs">
+    <nav class="seg tour-tabs" aria-label="Tours">
       <RouterLink 
         to="/online-tours/xkt" 
-        class="tour-tab"
-        :class="{ active: currentTourKey === 'xkt' }"
+        :aria-current="currentTourKey === 'xkt' ? 'page' : undefined"
       >
         <img :src="xktTour.logo" :alt="xktTour.name" width="28" height="28" loading="lazy" class="tab-logo" />
         XKT Tour
       </RouterLink>
       <RouterLink
         to="/online-tours/wtsl"
-        class="tour-tab"
-        :class="{ active: currentTourKey === 'wtsl' }"
+        :aria-current="currentTourKey === 'wtsl' ? 'page' : undefined"
       >
         <img :src="wtslTour.logo" :alt="wtslTour.name" width="28" height="28" loading="lazy" class="tab-logo" />
         WTSL Tour
       </RouterLink>
-    </div>
+    </nav>
 
     <!-- Tour Content -->
     <div class="tour-content">
@@ -244,60 +242,7 @@ watch(currentTourKey, (newKey) => {
   margin-bottom: var(--space-6);
 }
 
-.page-header h1 {
-  font-size: 2rem;
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  margin-bottom: var(--space-3);
-}
-
-.intro-text {
-  font-size: var(--font-size-base);
-  color: var(--color-text-secondary);
-  line-height: 1.7;
-  max-width: 700px;
-}
-
-.intro-text strong {
-  color: var(--color-accent);
-  font-weight: var(--font-weight-semibold);
-}
-
 /* Tour Tabs */
-.tour-tabs {
-  display: flex;
-  gap: var(--space-2);
-  margin-bottom: var(--space-6);
-  border-bottom: 2px solid var(--color-border);
-  padding-bottom: var(--space-2);
-}
-
-.tour-tab {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
-  background: transparent;
-  border: 2px solid transparent;
-  border-bottom: none;
-  transition: all var(--transition-fast);
-  margin-bottom: -2px;
-}
-
-.tour-tab:hover {
-  color: var(--color-text-primary);
-  background: var(--color-bg-hover);
-}
-
-.tour-tab.active {
-  color: var(--color-accent);
-  background: var(--color-surface);
-  border-color: var(--color-border);
-  border-bottom-color: var(--color-surface);
-}
 
 .tab-logo {
   width: 28px;
@@ -337,16 +282,10 @@ watch(currentTourKey, (newKey) => {
   border-radius: var(--radius-md);
 }
 
-.tour-header h2 {
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-}
-
 .tour-description {
   font-size: var(--font-size-base);
   color: var(--color-text-secondary);
-  line-height: 1.7;
+  line-height: var(--line-height-relaxed);
   margin-bottom: var(--space-6);
   padding-bottom: var(--space-6);
   border-bottom: 1px solid var(--color-border);
@@ -355,9 +294,6 @@ watch(currentTourKey, (newKey) => {
 /* Settings */
 .tour-settings h3,
 .tour-links h3 {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
   margin-bottom: var(--space-4);
 }
 
@@ -396,12 +332,7 @@ watch(currentTourKey, (newKey) => {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
   margin-bottom: var(--space-4);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 .discord-header-logo {
@@ -415,16 +346,16 @@ watch(currentTourKey, (newKey) => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--space-4);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
 }
 
 .discord-card {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-5);
-  padding: var(--space-7, 2rem) var(--space-6);
-  padding-top: var(--space-8, 2.5rem);
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-6);
+  padding-top: var(--space-8);
   background: rgba(88, 101, 242, 0.15);
   border: 2px solid rgba(88, 101, 242, 0.4);
   border-radius: var(--radius-lg);
@@ -460,13 +391,13 @@ watch(currentTourKey, (newKey) => {
   position: absolute;
   top: 0;
   right: 0;
-  background: #5865F2;
-  color: var(--color-text-inverse);
+  background: var(--color-discord);
+  color: #fff;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   padding: var(--space-1) var(--space-3);
   border-radius: 0 var(--radius-lg) 0 var(--radius-md);
-  letter-spacing: 0.5px;
+  letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
 }
 
@@ -490,7 +421,7 @@ watch(currentTourKey, (newKey) => {
 }
 
 .discord-label {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
 }
@@ -542,14 +473,14 @@ watch(currentTourKey, (newKey) => {
   justify-content: center;
   width: 40px;
   height: 40px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   transition: all var(--transition-fast);
 }
 
-.mod-🎮 { color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
-.mod-🌐 { color: #3b82f6; background: rgba(59, 130, 246, 0.1); }
-.mod-📺 { color: #ef4444; background: rgba(239, 68, 68, 0.1); }
-.mod-stats { color: #22c55e; background: rgba(34, 197, 94, 0.1); }
+.mod-🎮 { color: var(--color-warning); background: var(--color-warning-light); }
+.mod-🌐 { color: var(--color-info); background: var(--color-info-light); }
+.mod-📺 { color: var(--color-error); background: var(--color-error-light); }
+.mod-stats { color: var(--color-success); background: var(--color-success-light); }
 
 .link-icon-img {
   width: 24px;
@@ -566,7 +497,7 @@ watch(currentTourKey, (newKey) => {
 
 .link-arrow {
   color: var(--color-accent);
-  font-size: 1.25rem;
+  font-size: var(--font-size-lg);
   transition: transform var(--transition-fast);
 }
 
@@ -582,16 +513,13 @@ watch(currentTourKey, (newKey) => {
 }
 
 .tour-stats-section h3 {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
   margin-bottom: var(--space-4);
 }
 
 .tour-logs-highlight {
   background: rgba(59, 177, 67, 0.1);
   border: 1px solid rgba(59, 177, 67, 0.3);
-  padding: var(--space-5);
+  padding: var(--space-4);
 }
 
 .tour-logs-highlight:hover {
@@ -609,18 +537,7 @@ watch(currentTourKey, (newKey) => {
 .link-sublabel {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
-  font-weight: normal;
-}
-
-.tour-stats-footer {
-  margin-top: var(--space-3);
-  text-align: right;
-}
-
-.last-updated {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-  font-style: italic;
+  font-weight: var(--font-weight-normal);
 }
 
 /* Guide Link Section */
@@ -631,9 +548,6 @@ watch(currentTourKey, (newKey) => {
 }
 
 .tour-guide h3 {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
   margin-bottom: var(--space-4);
 }
 
@@ -642,7 +556,7 @@ watch(currentTourKey, (newKey) => {
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-4);
-  background: rgba(59, 130, 246, 0.1);
+  background: var(--color-info-light);
   border: 1px solid rgba(59, 130, 246, 0.3);
   border-radius: var(--radius-lg);
   transition: all var(--transition-fast);
@@ -661,7 +575,7 @@ watch(currentTourKey, (newKey) => {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  color: #3b82f6;
+  color: var(--color-info);
   background: rgba(59, 130, 246, 0.15);
   box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
 }
@@ -685,7 +599,7 @@ watch(currentTourKey, (newKey) => {
 
 .guide-arrow {
   color: var(--color-accent);
-  font-size: 1.5rem;
+  font-size: var(--font-size-xl);
   transition: transform var(--transition-fast);
 }
 
@@ -694,21 +608,20 @@ watch(currentTourKey, (newKey) => {
 }
 
 .tour-predictions-highlight {
-  background: rgba(245, 158, 11, 0.1);
+  background: var(--color-warning-light);
   border: 1px solid rgba(245, 158, 11, 0.3);
-  padding: var(--space-5);
+  padding: var(--space-4);
 }
 .tour-predictions-highlight:hover {
   background: rgba(245, 158, 11, 0.2);
   border-color: var(--color-warning);
 }
-.mod-predictions { color: var(--color-warning); background: rgba(245, 158, 11, 0.1); }
+.mod-predictions { color: var(--color-warning); background: var(--color-warning-light); }
 
 .mod-build { color: #d6b84a; background: rgba(214, 184, 74, 0.1); }
 
 .wip-card {
   cursor: default;
-  opacity: 0.75;
 }
 
 .wip-card:hover {
@@ -720,11 +633,11 @@ watch(currentTourKey, (newKey) => {
 .wip-badge {
   display: inline-block;
   margin-left: var(--space-2);
-  padding: 2px 8px;
+  padding: 2px var(--space-2);
   font-size: var(--font-size-xs);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--letter-spacing-wide);
   color: #d6b84a;
   background: rgba(214, 184, 74, 0.12);
   border: 1px solid rgba(214, 184, 74, 0.3);
@@ -734,22 +647,6 @@ watch(currentTourKey, (newKey) => {
 
 /* Responsive */
 @media (max-width: 640px) {
-  .tour-tabs {
-    flex-direction: column;
-    border-bottom: none;
-    gap: var(--space-2);
-  }
-
-  .tour-tab {
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-border);
-    margin-bottom: 0;
-  }
-
-  .tour-tab.active {
-    border-color: var(--color-accent);
-    background: var(--color-accent-light);
-  }
 
   .settings-grid {
     flex-direction: column;
@@ -767,5 +664,9 @@ watch(currentTourKey, (newKey) => {
     width: 40px;
     height: 40px;
   }
+}
+
+.tour-tabs {
+  margin-bottom: var(--space-4);
 }
 </style>

@@ -126,7 +126,7 @@ const ROUND_PTS: Record<string, string> = {
 <style scoped>
 .bracket-editor {
     display: flex;
-    gap: 24px;
+    gap: var(--space-6);
     overflow-x: auto;
     align-items: stretch;
     padding-bottom: var(--space-3);
@@ -152,7 +152,7 @@ const ROUND_PTS: Record<string, string> = {
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-bold);
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: var(--letter-spacing-wide);
     color: var(--color-text-secondary);
 }
 
@@ -177,7 +177,7 @@ const ROUND_PTS: Record<string, string> = {
     display: flex;
     align-items: center;
     flex: 1;
-    padding: 6px 0;
+    padding: var(--space-2) 0;
 }
 
 /* ── Connectors ─────────────────────────────────────────────────────── */

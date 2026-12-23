@@ -204,14 +204,14 @@ function formatPick(item: MatchBreakdownItem): string {
 .empty { color: var(--color-text-muted); font-size: var(--font-size-sm); text-align: center; padding: var(--space-8); }
 
 .entries-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
-.entries-table th { padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--color-border); }
+.entries-table th { padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: var(--letter-spacing-wide); border-bottom: 1px solid var(--color-border); }
 .entry-row { cursor: pointer; transition: background var(--transition-fast); }
 .entry-row:hover td { background: var(--color-bg-hover); }
 .entry-row td { padding: var(--space-3); border-bottom: 1px solid var(--color-border); color: var(--color-text-primary); }
 .rank-col { color: var(--color-text-muted); width: 40px; }
 .score-col { font-family: var(--font-mono); font-weight: var(--font-weight-bold); color: var(--color-accent); }
 .date-col { color: var(--color-text-muted); }
-.del-btn { background: none; border: 1px solid var(--color-border); color: var(--color-error); border-radius: var(--radius-sm); padding: 2px 7px; cursor: pointer; font-size: var(--font-size-xs); }
+.del-btn { background: none; border: 1px solid var(--color-border); color: var(--color-error); border-radius: var(--radius-sm); padding: 2px var(--space-2); cursor: pointer; font-size: var(--font-size-xs); }
 .del-btn:hover { background: var(--color-error-light); border-color: var(--color-error); }
 
 /* Detail overlay */
@@ -248,12 +248,12 @@ function formatPick(item: MatchBreakdownItem): string {
 .breakdown-rounds { display: flex; flex-direction: column; gap: var(--space-3); }
 .bd-round-header {
     font-size: var(--font-size-xs); font-weight: var(--font-weight-bold);
-    color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px;
-    margin-bottom: 4px;
+    color: var(--color-text-muted); text-transform: uppercase; letter-spacing: var(--letter-spacing-wide);
+    margin-bottom: var(--space-1);
 }
 .bd-item {
     border-left: 2px solid var(--color-border);
-    padding: 4px 0 4px 8px; margin-bottom: 4px; font-size: var(--font-size-xs);
+    padding: var(--space-1) 0 var(--space-1) var(--space-2); margin-bottom: var(--space-1); font-size: var(--font-size-xs);
 }
 .bd-item.win { border-left-color: var(--color-brand-live); }
 .bd-item.loss { border-left-color: var(--color-error); opacity: 0.75; }
@@ -262,6 +262,6 @@ function formatPick(item: MatchBreakdownItem): string {
 .bd-pick { font-weight: var(--font-weight-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bd-pts { font-family: var(--font-mono); font-weight: var(--font-weight-bold); color: var(--color-accent); min-width: 36px; text-align: right; }
 .bd-item.loss .bd-pts { color: var(--color-text-muted); }
-.bd-reason { color: var(--color-text-muted); font-size: 10px; margin-top: 2px; }
+.bd-reason { color: var(--color-text-muted); font-size: var(--font-size-xs); margin-top: 2px; }
 .bd-actual { font-family: var(--font-mono); }
 </style>

@@ -2,6 +2,8 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { apiUrl } from '@/config/api'
 
+export const OUTFITS_PAGE_SIZE = 12
+
 export const useOutfitsStore = defineStore('outfits', () => {
     const outfits = ref<any[]>([])
     const uploaders = ref<string[]>([])
@@ -12,7 +14,7 @@ export const useOutfitsStore = defineStore('outfits', () => {
     const pagination = ref({
         total: 0,
         page: 1,
-        pageSize: 9,
+        pageSize: OUTFITS_PAGE_SIZE,
         totalPages: 1
     })
 
@@ -23,10 +25,9 @@ export const useOutfitsStore = defineStore('outfits', () => {
         uploader?: string;
         category?: string;
         page?: number;
-        pageSize?: number;
     }
 
-    async function fetchOutfits({ search = '', uploader = '', category = 'All', page = 1, pageSize = 12 }: FetchOutfitsParams = {}) {
+    async function fetchOutfits({ search = '', uploader = '', category = 'All', page = 1 }: FetchOutfitsParams = {}) {
         loading.value = true
         error.value = null
         try {
@@ -35,7 +36,7 @@ export const useOutfitsStore = defineStore('outfits', () => {
             if (search) params.set('search', search)
             if (uploader) params.set('uploader', uploader)
             params.set('page', String(page))
-            params.set('page_size', String(pageSize))
+            params.set('page_size', String(OUTFITS_PAGE_SIZE))
 
             const qs = params.toString()
             const url = apiUrl(`/api/outfits?${qs}`)

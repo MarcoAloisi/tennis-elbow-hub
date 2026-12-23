@@ -64,7 +64,7 @@ const resetForm = () => {
   <div class="contact-view">
     <div class="contact-content">
       <h1>Contact Us</h1>
-      <p class="contact-subtitle">
+      <p class="page-lead contact-subtitle">
         Have a question, suggestion, or issue? Fill out the form below and we'll get back to you.
         You can also reach us on the
         <a href="https://discord.com/invite/PY7hZXZcF6" target="_blank" rel="noopener noreferrer">
@@ -78,7 +78,7 @@ const resetForm = () => {
         <CheckCircle2 class="success-icon" :size="48" aria-hidden="true" />
         <h2>Message Sent!</h2>
         <p>Thanks for reaching out. We'll get back to you as soon as possible.</p>
-        <button class="btn-primary" @click="resetForm">Send Another Message</button>
+        <button class="btn btn-primary" @click="resetForm">Send Another Message</button>
       </div>
 
       <!-- Form -->
@@ -129,7 +129,7 @@ const resetForm = () => {
 
         <button
           type="submit"
-          class="btn-submit"
+          class="btn btn-primary btn-lg"
           :class="{ loading: status === 'sending' }"
           :disabled="!isValid || status === 'sending'"
         >
@@ -152,21 +152,11 @@ const resetForm = () => {
 .contact-content {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-8) var(--space-10);
-}
-
-h1 {
-  font-size: var(--font-size-3xl);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  margin-bottom: var(--space-3);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8) var(--space-12);
 }
 
 .contact-subtitle {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  line-height: 1.7;
   margin-bottom: var(--space-8);
   padding-bottom: var(--space-6);
   border-bottom: 1px solid var(--color-border);
@@ -235,7 +225,7 @@ h1 {
 }
 
 .field-hint {
-  font-size: 0.75rem;
+  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 
@@ -244,37 +234,6 @@ h1 {
 }
 
 /* Buttons */
-.btn-submit {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-6);
-  background: var(--color-accent);
-  color: var(--color-text-inverse);
-  border: none;
-  border-radius: var(--radius-lg);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  width: 100%;
-}
-
-.btn-submit:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px var(--color-accent-light);
-}
-
-.btn-submit:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn-submit.loading {
-  opacity: 0.8;
-  pointer-events: none;
-}
 
 .spinner {
   width: 16px;
@@ -289,25 +248,6 @@ h1 {
   to { transform: rotate(360deg); }
 }
 
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-3) var(--space-6);
-  background: var(--color-accent);
-  color: var(--color-text-inverse);
-  border: none;
-  border-radius: var(--radius-lg);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px var(--color-accent-light);
-}
-
 /* Success */
 .success-card {
   text-align: center;
@@ -315,14 +255,11 @@ h1 {
 }
 
 .success-icon {
-  font-size: 3rem;
+  font-size: var(--font-size-2xl);
   margin-bottom: var(--space-4);
 }
 
 .success-card h2 {
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
   margin-bottom: var(--space-3);
 }
 
@@ -345,10 +282,6 @@ h1 {
 @media (max-width: 768px) {
   .contact-content {
     padding: var(--space-6);
-  }
-
-  h1 {
-    font-size: var(--font-size-2xl);
   }
 }
 </style>

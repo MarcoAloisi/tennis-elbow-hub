@@ -152,7 +152,7 @@ const actualResult = computed(() => parseActualSets(props.match.score))
 
 .player-row {
     display: flex; align-items: center; gap: var(--space-2);
-    padding: 6px 10px; font-size: var(--font-size-sm); color: var(--color-text-secondary);
+    padding: var(--space-2) var(--space-3); font-size: var(--font-size-sm); color: var(--color-text-secondary);
     transition: background var(--transition-fast), color var(--transition-fast);
     min-height: 32px; flex-shrink: 0;
 }
@@ -171,8 +171,8 @@ const actualResult = computed(() => parseActualSets(props.match.score))
 /* Sets picker — single row, always visible, faded until winner is picked */
 .pick-extras {
     display: flex;
-    gap: 3px;
-    padding: 5px 8px;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
     background: var(--color-bg-secondary);
     flex-shrink: 0;
     transition: opacity var(--transition-fast);
@@ -186,7 +186,7 @@ const actualResult = computed(() => parseActualSets(props.match.score))
     background: var(--color-surface); border: 1px solid var(--color-border);
     border-radius: var(--radius-sm); color: var(--color-text-secondary);
     font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold);
-    padding: 3px 2px; cursor: pointer; transition: all var(--transition-fast);
+    padding: var(--space-1) 2px; cursor: pointer; transition: all var(--transition-fast);
     white-space: nowrap;
 }
 .sets-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
@@ -195,17 +195,16 @@ const actualResult = computed(() => parseActualSets(props.match.score))
 
 /* Score bar — always rendered in readonly */
 .actual-score {
-    padding: 4px 10px; font-size: var(--font-size-xs); color: var(--color-text-muted);
+    padding: var(--space-1) var(--space-3); font-size: var(--font-size-xs); color: var(--color-text-muted);
     font-family: var(--font-mono); background: var(--color-bg-secondary);
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
     flex-shrink: 0; min-height: 25px;
 }
 .actual-score-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.actual-tag {
-    font-family: var(--font-sans); font-size: 10px; text-transform: uppercase;
-    letter-spacing: 0.5px; color: var(--color-text-secondary);
+.actual-tag { font-size: var(--font-size-xs); text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide); color: var(--color-text-secondary);
     background: var(--color-surface); border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm); padding: 1px 6px; flex-shrink: 0;
+    border-radius: var(--radius-sm); padding: 1px var(--space-2); flex-shrink: 0;
 }
 .actual-tag.ret { color: var(--color-warning); border-color: var(--color-warning); }
 </style>

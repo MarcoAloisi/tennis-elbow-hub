@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import ResultsTab from '@/components/scores/ResultsTab.vue'
 import { useScoresStore, type MatchRef } from '@/stores/scores'
@@ -45,7 +45,23 @@ useModalAccessibility(showSignupPrompt, {
 })
 
 // WebSocket for real-time updates
-const { data: wsData, isConnected, error: wsError } = useWebSocket(wsUrl('/api/scores/ws'))
+const { data: wsData, isConnected } = useWebSocket(wsUrl('/api/scores/ws'))
+
+// The server pushes about every 5 s, so older data means its source is failing.
+const STALE_MS = 20_000
+const now = ref(Date.now())
+let clock: ReturnType<typeof setInterval> | undefined
+onMounted(() => { clock = setInterval(() => { now.value = Date.now() }, 5000) })
+onUnmounted(() => clearInterval(clock))
+
+const staleFor = computed(() => {
+  const seconds = store.fetchedAt === null ? 0 : (now.value - store.fetchedAt) / 1000
+  if (seconds * 1000 < STALE_MS) return ''
+  if (seconds < 60) return `${Math.round(seconds)} seconds`
+  const minutes = Math.floor(seconds / 60)
+  return minutes === 1 ? '1 minute' : `${minutes} minutes`
+})
+const isLive = computed(() => isConnected.value && !staleFor.value)
 
 // Update store when WebSocket receives data
 watch(wsData, (newData) => {
@@ -102,13 +118,16 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
       <div class="header-content">
         <h1>Live scores</h1>
         <p class="finding">
-          <span><i class="dot" :class="{ on: isConnected }"></i><b>{{ liveCount }}</b> {{ liveCount === 1 ? 'match' : 'matches' }} live now</span>
+          <span><i class="dot" :class="{ on: isLive }"></i><b>{{ liveCount }}</b> {{ liveCount === 1 ? 'match' : 'matches' }} live now</span>
           <span v-if="waitingCount > 0"><b>{{ waitingCount }}</b> waiting for an opponent</span>
           <span><b>{{ store.dailyStatsTotal }}</b> finished today</span>
           <span v-for="mod in modTotals" :key="mod.name" class="mod-total" :title="mod.title">
             {{ mod.name }} <b>{{ mod.total }}</b>
           </span>
-          <span v-if="!isConnected" class="conn">Connecting…</span>
+          <span class="conn">
+            <span role="status">{{ isConnected ? '' : store.fetchedAt ? 'Reconnecting…' : 'Connecting…' }}</span>
+            <template v-if="staleFor"> Data is {{ staleFor }} old</template>
+          </span>
         </p>
       </div>
 
@@ -130,8 +149,8 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
       />
 
       <ErrorAlert
-        v-if="store.error || wsError"
-        :message="store.error || wsError"
+        v-if="store.error"
+        :message="store.error"
         type="error"
         @dismiss="store.clearError()"
       />
@@ -234,12 +253,6 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
   margin-bottom: var(--space-4);
 }
 
-.header-content h1 {
-  font-size: 2rem;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-}
-
 .finding {
   margin-top: var(--space-2);
   display: flex;
@@ -256,7 +269,7 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
 
 .finding b {
   color: var(--color-text-primary);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 
@@ -346,44 +359,10 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
   margin-top: var(--space-12);
 }
 
-.how-it-works h2 {
-  font-size: 1.25rem;
-  letter-spacing: -0.01em;
-}
-
 .intro-text {
   margin-top: var(--space-3);
   max-width: 65ch;
   color: var(--color-text-secondary);
-}
-
-.tools .seg {
-  display: inline-flex;
-  background: var(--color-bg-card);
-  border-radius: var(--radius-md);
-  padding: 3px;
-}
-
-.tools .seg button {
-  display: inline-flex;
-  align-items: center;
-  height: 34px;
-  padding: 0 var(--space-4);
-  border-radius: 6px;
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-medium);
-  font-size: var(--font-size-sm);
-  cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.tools .seg button:hover {
-  color: var(--color-text-primary);
-}
-
-.tools .seg button[aria-pressed="true"] {
-  background: var(--color-bg-tertiary);
-  color: var(--color-text-primary);
 }
 
 .signup-prompt-card {
@@ -402,9 +381,6 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
 }
 
 @media (max-width: 768px) {
-  .header-content h1 {
-    font-size: 1.75rem;
-  }
 
   .matches-grid {
     grid-template-columns: 1fr;

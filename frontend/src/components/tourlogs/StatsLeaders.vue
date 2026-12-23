@@ -133,7 +133,7 @@ function getMedal(index) {
     border-radius: var(--radius-md);
     margin-bottom: var(--space-6);
     color: var(--color-text-secondary);
-    font-size: 0.875rem;
+    font-size: var(--font-size-sm);
 }
 
 .categories-grid {
@@ -154,7 +154,7 @@ function getMedal(index) {
     padding: var(--space-4);
     background: var(--color-bg-secondary);
     border-bottom: 1px solid var(--color-border);
-    font-size: 1rem;
+    font-size: var(--font-size-base);
     color: var(--color-text-primary);
 }
 
@@ -162,7 +162,7 @@ function getMedal(index) {
     padding: var(--space-4);
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--space-4);
 }
 
 .stat-section {
@@ -183,17 +183,17 @@ function getMedal(index) {
 }
 
 .stat-name {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
-    font-size: 0.9rem;
+    font-size: var(--font-size-sm);
 }
 
 .stat-direction {
-    font-size: 0.7rem;
+    font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
     background: var(--color-bg-tertiary);
-    padding: 2px 6px;
-    border-radius: 4px;
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-sm);
 }
 
 .top-players {
@@ -207,7 +207,7 @@ function getMedal(index) {
     align-items: center;
     gap: var(--space-2);
     padding: var(--space-1) 0;
-    font-size: 0.85rem;
+    font-size: var(--font-size-sm);
 }
 
 .medal {
@@ -220,14 +220,13 @@ function getMedal(index) {
 }
 
 .value {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-brand-primary);
-    font-family: var(--font-data);
 }
 
 .no-data {
     color: var(--color-text-secondary);
-    font-size: 0.8rem;
+    font-size: var(--font-size-xs);
     font-style: italic;
 }
 </style>

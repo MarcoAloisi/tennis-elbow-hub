@@ -43,7 +43,7 @@ function formatDate(dateStr: string) {
         <div class="title-row">
             <h2 class="dashboard-title">Career Dashboard</h2>
             <div class="subtitle-actions">
-                <button class="btn btn-secondary identity-btn" @click="emit('openIdentityModal')">
+                <button class="btn btn-secondary" @click="emit('openIdentityModal')">
                     <span class="btn-icon-left"><User :size="16" /></span> Manage Identity
                 </button>
                 
@@ -74,19 +74,19 @@ function formatDate(dateStr: string) {
 
             <div class="filter-group">
                 <label for="filter-elo-min" class="filter-label">Opponent ELO</label>
-                <div class="elo-inputs">
-                    <input id="filter-elo-min" type="number" v-model.number="store.filters.eloMin" placeholder="Min" class="filter-input elo-input" />
+                <div class="filter-pair">
+                    <input id="filter-elo-min" type="number" v-model.number="store.filters.eloMin" placeholder="Min" class="filter-input filter-number" />
                     <span class="range-separator">-</span>
-                    <input id="filter-elo-max" type="number" v-model.number="store.filters.eloMax" placeholder="Max" class="filter-input elo-input" />
+                    <input id="filter-elo-max" type="number" v-model.number="store.filters.eloMax" placeholder="Max" class="filter-input filter-number" />
                 </div>
             </div>
 
             <div class="filter-group">
                 <label for="filter-date-start" class="filter-label">Date Range</label>
-                <div class="date-inputs">
-                    <input id="filter-date-start" type="date" v-model="store.filters.dateStart" class="filter-input date-input" />
+                <div class="filter-pair">
+                    <input id="filter-date-start" type="date" v-model="store.filters.dateStart" class="filter-input" />
                     <span class="date-separator">to</span>
-                    <input id="filter-date-end" type="date" v-model="store.filters.dateEnd" class="filter-input date-input" />
+                    <input id="filter-date-end" type="date" v-model="store.filters.dateEnd" class="filter-input" />
                 </div>
             </div>
 
@@ -115,18 +115,18 @@ function formatDate(dateStr: string) {
 
     <!-- Stats Section with Tabs -->
     <div class="stats-section" v-if="store.aggregateStats">
-        <div class="stats-tabs-nav">
+        <div class="stats-tabs-nav"><div class="seg" role="group" aria-label="Statistics view">
             <button 
                 v-for="tab in dashboardTabs" 
                 :key="tab.id"
-                class="stats-tab-btn"
-                :class="['tab-' + tab.id, { active: activeStatsTab === tab.id }]"
+                type="button"
+                :aria-pressed="activeStatsTab === tab.id"
                 @click="activeStatsTab = tab.id"
             >
-                <span class="tab-icon-wrapper"><component :is="tab.icon" :size="18" stroke-width="2.5" /></span>
+                <component :is="tab.icon" :size="16" aria-hidden="true" />
                 <span class="tab-label">{{ tab.label }}</span>
             </button>
-        </div>
+        </div></div>
 
         <div class="stats-tab-content">
             <div v-if="activeStatsTab === 'global'" class="tab-panel">
@@ -144,15 +144,15 @@ function formatDate(dateStr: string) {
                         </span>
                     </div>
                     <div class="panel-controls">
-                        <div class="mode-toggle">
+                        <div class="seg" role="group" aria-label="Average or median">
                             <button 
-                                class="mode-btn" 
-                                :class="{ active: store.statsMode === 'avg' }"
+                                type="button"
+                                :aria-pressed="store.statsMode === 'avg'"
                                 @click="store.statsMode = 'avg'"
                             >Average</button>
                             <button 
-                                class="mode-btn" 
-                                :class="{ active: store.statsMode === 'median' }"
+                                type="button"
+                                :aria-pressed="store.statsMode === 'median'"
                                 @click="store.statsMode = 'median'"
                             >Median</button>
                         </div>
@@ -238,14 +238,13 @@ function formatDate(dateStr: string) {
         <table class="match-table">
             <thead>
                 <tr>
-                    <th class="col-date sortable-header" @click="store.sortDesc = !store.sortDesc" style="cursor: pointer;">
-                        <div style="display: flex; align-items: center; gap: 4px;">
-                            Date 
-                            <span class="sort-icon" style="display: flex; align-items: center;">
-                                <ArrowDown v-if="store.sortDesc" :size="16" />
-                                <ArrowUp v-else :size="16" />
-                            </span>
-                        </div>
+                    <th class="col-result">Result</th>
+                    <th class="col-date sortable-header" :aria-sort="store.sortDesc ? 'descending' : 'ascending'">
+                        <button type="button" class="date-sort" @click="store.sortDesc = !store.sortDesc">
+                            Date
+                            <ArrowDown v-if="store.sortDesc" :size="16" aria-hidden="true" />
+                            <ArrowUp v-else :size="16" aria-hidden="true" />
+                        </button>
                     </th>
                     <th class="col-tournament">Tournament</th>
                     <th class="col-opponent">Opponent</th>
@@ -256,6 +255,12 @@ function formatDate(dateStr: string) {
             </thead>
             <tbody>
                 <tr v-for="(match, index) in store.filteredMatches" :key="index" @click="emit('openMatch', store.matches.indexOf(match))" class="clickable-row">
+                    <td>
+                        <template v-if="store.resultFor(match.info)">
+                            <span class="result" :class="store.resultFor(match.info) === 'W' ? 'won' : 'lost'" aria-hidden="true">{{ store.resultFor(match.info) }}</span>
+                            <span class="sr-only">{{ store.resultFor(match.info) === 'W' ? 'Won' : 'Lost' }}</span>
+                        </template>
+                    </td>
                     <td>
                         <div class="date-cell">
                             <span class="date-date">{{ formatDate(match.info?.date).split(',')[0] }}</span>
@@ -273,10 +278,10 @@ function formatDate(dateStr: string) {
                     </td> 
                     <td class="score-cell">{{ match.info?.score }}</td>
                     <td>{{ match.info?.duration }}</td>
-                    <td><button class="btn btn-sm btn-primary">View</button></td>
+                    <td><button class="btn btn-sm btn-primary" :aria-label="`View ${match.info?.player1_name} vs ${match.info?.player2_name}, ${formatDate(match.info?.date)}`">View</button></td>
                 </tr>
                 <tr v-if="store.filteredMatches.length === 0">
-                    <td colspan="6" class="text-center">No matches found matching filters</td>
+                    <td colspan="7" class="text-center">No matches found matching filters</td>
                 </tr>
             </tbody>
         </table>
@@ -285,294 +290,21 @@ function formatDate(dateStr: string) {
 </template>
 
 <style scoped>
-.analysis-view {
-  min-height: 100%;
-}
-
-.page-header {
-  margin-bottom: var(--space-8);
-}
-
-.page-header h1 {
-  margin-bottom: var(--space-2);
-}
-
-.page-header p {
-  color: var(--color-text-muted);
-}
-
-.upload-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.help-card {
-  margin-top: var(--space-6);
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-5);
-  max-width: 100%;
-  width: 100%;
-}
-
-.help-title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-weight: var(--font-weight-bold);
-  margin-bottom: var(--space-3);
-  color: var(--color-text-primary);
-}
-
-.help-content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.method p {
-    margin: var(--space-1) 0 0;
-}
-
-.method-label {
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
-}
-
-.method-note {
-    font-size: var(--font-size-xs);
-    font-style: italic;
-    margin-top: var(--space-1) !important;
-    opacity: 0.8;
-}
-
 code {
     background: var(--color-bg-primary);
-    padding: 2px 6px;
+    padding: 2px var(--space-2);
     border-radius: var(--radius-sm);
     font-family: var(--font-mono);
     word-break: break-all;
 }
 
-.sample-action {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  margin-top: var(--space-6);
-}
-
-.divider-text {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
 /* Analysis Results */
-.analysis-results {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-.match-info-card {
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-6);
-}
-
-.match-info-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--space-6);
-}
-
-.match-info-content {
-  text-align: center;
-}
-
-.players-display {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: var(--space-6);
-  align-items: center;
-  margin-bottom: var(--space-4);
-}
-
-.player-side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.player-side.right {
-  text-align: right;
-}
-
-.player-name {
-  font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-bold);
-}
-
-.player-label {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.vs-display {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.score-display {
-  font-size: var(--font-size-xl);
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-accent);
-}
-
-.vs-text {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.match-meta {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-6);
-  flex-wrap: wrap;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
 
 /* Tabs */
-.analysis-tabs {
-  display: flex;
-  gap: var(--space-2);
-  border-bottom: 1px solid var(--color-border);
-  padding-bottom: var(--space-2);
-}
-
-.tab-btn {
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-md);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
-  transition: all var(--transition-fast);
-}
-
-.tab-btn:hover {
-  background: var(--color-bg-hover);
-}
-
-.tab-btn.active {
-  background: var(--color-accent);
-  color: white;
-}
-
-.tab-content {
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-6);
-}
 
 /* Category Filter */
-.category-filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
-}
-
-.category-btn {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  background: var(--color-bg-secondary);
-  transition: all var(--transition-fast);
-}
-
-.category-btn:hover {
-  background: var(--color-bg-hover);
-}
-
-.category-btn.active {
-  background: var(--color-accent-light);
-  color: var(--color-accent);
-}
 
 /* ML Section */
-.ml-section {
-  margin-top: var(--space-4);
-}
-
-.ml-card {
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-8);
-  text-align: center;
-}
-
-.ml-icon {
-  font-size: 3rem;
-  margin-bottom: var(--space-4);
-}
-
-.ml-card h3 {
-  margin-bottom: var(--space-2);
-}
-
-.ml-card p {
-  color: var(--color-text-secondary);
-  max-width: 500px;
-  margin: 0 auto var(--space-4);
-}
-
-.ml-features {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-}
-
-.ml-feature {
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-bg-primary);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-sm);
-}
-
-@media (max-width: 768px) {
-  .players-display {
-    grid-template-columns: 1fr;
-    text-align: center;
-  }
-  
-  .player-side.right {
-    text-align: center;
-  }
-  
-  .vs-display {
-    order: -1;
-  }
-  
-  .match-meta {
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-}
 
 /* Dashboard Styles */
 .dashboard-container {
@@ -581,20 +313,6 @@ code {
     gap: var(--space-6);
 }
 
-.dashboard-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-}
-
-.header-left {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2);
-}
 
 .back-btn {
     padding-left: 0;
@@ -605,61 +323,13 @@ code {
     gap: var(--space-2);
 }
 
-.dashboard-title {
-    font-size: 2rem; /* Increased size */
+.dashboard-title { /* Increased size */
     margin: 0;
 }
 
-.title-action-row {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-}
-
-.identity-btn {
-    font-size: var(--font-size-xs);
-    border-radius: var(--radius-full);
-}
-
-.filters-bar {
-    display: flex;
-    gap: var(--space-6); /* Increased gap */
-    flex-wrap: wrap;
-    align-items: flex-end;
-    
-    /* Container Styling */
-    background: var(--color-surface);
-    padding: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
-}
-
-.filter-input, .filter-select {
-    padding: var(--space-2);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-bg-card);
-}
-
-.stats-overview {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: var(--space-4);
-}
-
-.stat-card {
-    background: var(--color-bg-card);
-    padding: var(--space-4);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--color-border);
-    text-align: center;
-    box-shadow: var(--shadow-sm);
-}
-
 .stat-value {
-    font-size: var(--font-size-2xl);
-    font-weight: bold;
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
     color: var(--color-accent);
 }
 
@@ -667,6 +337,28 @@ code {
     font-size: var(--font-size-sm);
     color: var(--color-text-muted);
 }
+
+.match-list-container {
+    /* Positioned so the visually hidden result text scrolls with the table */
+    position: relative;
+    overflow-x: auto;
+}
+
+.date-sort {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-weight: inherit;
+    color: inherit;
+}
+
+.result {
+    font-weight: var(--font-weight-bold);
+}
+
+.result.won { color: var(--color-win); }
+.result.lost { color: var(--color-loss); }
 
 .match-table {
     width: 100%;
@@ -699,87 +391,13 @@ code {
 
 .score-cell {
     font-family: var(--font-mono);
-    font-weight: bold;
+    font-weight: var(--font-weight-bold);
 }
 
 /* NEW STYLES */
-.filter-group {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-}
-
-.filter-label {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    font-weight: var(--font-weight-medium);
-}
-
-.date-inputs {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-}
-
-.date-input {
-    padding: var(--space-2);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-bg-card);
-    font-size: var(--font-size-sm);
-    max-width: 140px;
-}
-
-.select-group {
-    display: flex;
-    gap: var(--space-2);
-}
-
-.options-group {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    gap: var(--space-2); 
-    margin-left: auto;
-}
-
-.checkbox-label {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    user-select: none;
-    margin-bottom: var(--space-2);
-}
-
-.global-stats-section {
-    background: var(--color-bg-card);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    padding: var(--space-6);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-}
-
-.secondary {
-    grid-template-columns: repeat(3, 1fr);
-    max-width: 600px;
-    margin: 0 auto;
-}
-
-.mini {
-    padding: var(--space-2) var(--space-4);
-}
-
-.mini .stat-value {
-    font-size: var(--font-size-xl);
-}
 
 .text-success { color: var(--color-success); }
-.text-danger { color: var(--color-danger); }
+.text-danger { color: var(--color-error); }
 .text-muted { color: var(--color-text-muted); }
 .text-sm { font-size: var(--font-size-sm); }
 
@@ -787,7 +405,7 @@ code {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     padding: 0 var(--space-4) var(--space-2);
-    font-weight: bold;
+    font-weight: var(--font-weight-bold);
     color: var(--color-text-secondary);
     border-bottom: 2px solid var(--color-border);
     margin-bottom: var(--space-2);
@@ -795,50 +413,6 @@ code {
 .col-left { text-align: right; }
 .col-center { text-align: center; width: 160px;}
 .col-right { text-align: left;}
-
-.section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.section-header h3 {
-    margin: 0;
-    font-size: var(--font-size-lg);
-}
-
-.stats-controls {
-    display: flex;
-    gap: var(--space-4);
-    align-items: center;
-}
-
-.mode-toggle {
-    display: flex;
-    background: var(--color-bg-secondary);
-    padding: 2px;
-    border-radius: var(--radius-md);
-}
-
-.mode-btn {
-    padding: var(--space-1) var(--space-3);
-    border-radius: var(--radius-sm);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    transition: all var(--transition-fast);
-}
-
-.mode-btn.active {
-    background: var(--color-bg-card);
-    color: var(--color-accent);
-    font-weight: var(--font-weight-medium);
-    box-shadow: var(--shadow-sm);
-}
-
-.extended-stats-container {
-    border-top: 1px solid var(--color-border);
-    padding-top: var(--space-4);
-}
 
 /* Table Cell Styles */
 .date-cell {
@@ -866,7 +440,7 @@ code {
     font-size: var(--font-size-xs);
     color: var(--color-text-muted);
     background: var(--color-bg-secondary);
-    padding: 2px 6px;
+    padding: 2px var(--space-2);
     border-radius: var(--radius-sm);
 }
 
@@ -890,60 +464,15 @@ code {
     border-bottom: 1px solid var(--color-border);
 }
 
-.stats-tab-btn {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-4);
-    border-radius: 999px;
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-muted);
-    background: transparent;
-    transition: all 0.2s ease;
-    white-space: nowrap;
-}
-
-.stats-tab-btn:hover {
-    color: var(--color-text-primary);
-    background: rgba(0, 0, 0, 0.05);
-}
-
-[data-theme="dark"] .stats-tab-btn:hover {
-    background: rgba(255, 255, 255, 0.05);
-}
-
-.stats-tab-btn.active {
-    color: var(--color-text-inverse);
-    background: var(--color-accent);
-}
-
-.tab-icon {
-    font-size: 1rem;
-}
-
-.tab-label {
-    display: inline;
-}
-
-@media (max-width: 600px) {
-    .tab-label {
-        display: none;
-    }
-    .stats-tab-btn {
-        padding: var(--space-2) var(--space-3);
-    }
-}
-
 /* Tab Content */
 .stats-tab-content {
-    padding: var(--space-5);
+    padding: var(--space-4);
 }
 
 .tab-panel {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--space-4);
 }
 
 /* Panel Header */
@@ -1015,20 +544,15 @@ code {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-[data-theme="dark"] .stat-item:hover {
+.stat-item:hover {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .stat-item .stat-value {
-    font-size: var(--font-size-2xl);
-    font-weight: 700;
-    font-family: var(--font-data);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
     color: var(--color-text-primary);
-    line-height: 1.2;
-}
-
-.stat-item .stat-value.accent {
-    color: var(--color-accent);
+    line-height: var(--line-height-tight);
 }
 
 .stat-item .stat-label {
@@ -1036,7 +560,7 @@ code {
     color: var(--color-text-muted);
     margin-top: var(--space-1);
     text-transform: uppercase;
-    letter-spacing: 0.03em;
+    letter-spacing: var(--letter-spacing-wide);
 }
 
 /* Expanded Stats */
@@ -1052,28 +576,20 @@ code {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding: var(--space-10) var(--space-6);
+    padding: var(--space-12) var(--space-6);
     background: var(--color-bg-secondary);
     border-radius: var(--radius-lg);
 }
 
-.coming-soon-icon {
-    font-size: 3rem;
-    margin-bottom: var(--space-4);
-    opacity: 0.8;
-}
-
 .coming-soon-panel h3 {
-    font-size: var(--font-size-xl);
     margin-bottom: var(--space-2);
-    text-transform: none;
 }
 
 .coming-soon-panel p {
     max-width: 400px;
     color: var(--color-text-secondary);
     font-size: var(--font-size-sm);
-    line-height: 1.6;
+    line-height: var(--line-height-normal);
     margin-bottom: var(--space-4);
 }
 
@@ -1089,7 +605,7 @@ code {
     padding: var(--space-1) var(--space-3);
     background: var(--color-bg-card);
     border: 1px solid var(--color-border);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
 }
@@ -1098,24 +614,14 @@ code {
     padding: var(--space-1) var(--space-3);
     background: var(--color-accent);
     color: var(--color-text-inverse);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-medium);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: var(--letter-spacing-wide);
 }
 
 /* Btn Ghost Style */
-.btn-ghost {
-    background: transparent;
-    color: var(--color-text-secondary);
-    border: 1px solid var(--color-border);
-}
-
-.btn-ghost:hover {
-    background: var(--color-bg-secondary);
-    color: var(--color-text-primary);
-}
 
 .btn-sm {
     padding: var(--space-1) var(--space-3);
@@ -1127,7 +633,7 @@ code {
    ============================================ */
 
 .pct-danger {
-    color: #dc2626 !important;  /* Red for 0-30% */
+    color: var(--color-pct-danger) !important;  /* Red for 0-30% */
 }
 
 .pct-warning {
@@ -1139,14 +645,14 @@ code {
 }
 
 .pct-good {
-    color: #22c55e !important;  /* Green for 61-89% */
+    color: var(--color-success) !important;  /* Green for 61-89% */
 }
 
 .pct-excellent {
     color: var(--color-brand-primary) !important;  /* Neon yellow-green for 90%+ */
 }
 
-[data-theme="dark"] .pct-excellent {
+.pct-excellent {
     color: #D4FF5F !important;  /* Neon in dark mode */
 }
 
@@ -1166,7 +672,7 @@ code {
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-4);
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-4);
 }
 
 .subtitle-actions {
@@ -1177,7 +683,6 @@ code {
 
 .dashboard-title {
     margin: 0;
-    font-size: 1.75rem;
 }
 
 /* Sortable Table Header */
@@ -1191,57 +696,7 @@ code {
     background: var(--color-bg-secondary);
 }
 
-.sort-icon {
-    margin-left: var(--space-2);
-    color: var(--color-accent);
-    font-weight: bold;
-}
-
-@media (max-width: 768px) {
-    .header-row {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-    
-    .header-title-actions {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--space-3);
-    }
-    
-    .header-actions {
-        flex-wrap: wrap;
-    }
-}
-
 /* Sort Button */
-.sort-btn {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    background: var(--color-bg-secondary);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-    transition: all 0.2s ease;
-}
-
-.sort-btn:hover {
-    background: var(--color-bg-tertiary);
-    color: var(--color-text-primary);
-}
-
-.btn-text {
-    display: inline;
-}
-
-@media (max-width: 600px) {
-    .btn-text {
-        display: none;
-    }
-}
 
 /* Toggle Switch */
 .toggle-switch {
@@ -1260,7 +715,7 @@ code {
     width: 40px;
     height: 22px;
     background: var(--color-bg-tertiary);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     position: relative;
     transition: all 0.2s ease;
     border: 1px solid var(--color-border);
@@ -1295,113 +750,27 @@ code {
 }
 
 /* Identity Button */
-.identity-btn {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-4);
-    background: var(--color-accent);
-    color: var(--color-text-inverse);
-    border: none;
-    border-radius: var(--radius-md);
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    transition: all 0.2s ease;
-}
-
-.identity-btn:hover {
-    opacity: 0.9;
-    transform: translateY(-1px);
-}
 
 .btn-icon-left {
-    font-size: 1rem;
+    font-size: var(--font-size-base);
 }
 
 /* Date Separator */
-.date-separator {
-    color: var(--color-text-muted);
-    padding: 0 var(--space-1);
-}
 
 /* Ensure filters-bar wraps nicely */
-.filters-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    background: var(--color-surface);
-    padding: var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    /* Remove gap to use borders/padding for separation */
-    gap: 0; 
-}
-
-.filter-group {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding: 0 var(--space-4);
-    border-right: 1px solid var(--color-border);
-}
-
-.filter-group:first-child {
-    padding-left: 0;
-}
-
-.filter-group:last-child {
-    border-right: none;
-    padding-right: 0;
-}
 
 /* Dark mode text fixes */
-[data-theme="dark"] .sort-btn,
-[data-theme="dark"] .toggle-label,
-[data-theme="dark"] .filter-label {
+.toggle-label {
     color: var(--color-text-secondary);
-}
-
-[data-theme="dark"] .sort-btn:hover {
-    color: var(--color-text-primary);
-}
-
-.elo-inputs {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-}
-
-.elo-input {
-    width: 80px !important;
 }
 
 .range-separator {
     color: var(--color-text-muted);
-    font-weight: bold;
+    font-weight: var(--font-weight-bold);
 }
 
-
-
-
-.player-meta {
-    margin: 0.25rem 0;
-}
-
-.elo-badge {
-    display: inline-block;
-    background: rgba(255, 255, 255, 0.1);
-    padding: 0.15rem 0.5rem;
-    border-radius: 4px;
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.winner .elo-badge {
-    background: rgba(var(--primary-rgb), 0.1);
-    color: var(--primary);
-    border-color: rgba(var(--primary-rgb), 0.2);
+.dashboard-header .filters-bar {
+    align-self: stretch;
 }
 </style>
 

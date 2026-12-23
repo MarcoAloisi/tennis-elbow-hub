@@ -221,7 +221,7 @@ function formatContent(text: string): string {
 .ai-prompt-card {
   background: var(--color-bg-secondary);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   padding: var(--space-8);
   text-align: center;
   display: flex;
@@ -244,7 +244,6 @@ function formatContent(text: string): string {
 
 .ai-prompt-card h3 {
   margin: 0;
-  font-size: var(--font-size-lg);
 }
 
 .ai-prompt-card p {
@@ -283,8 +282,8 @@ function formatContent(text: string): string {
 .ai-loading-card {
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  padding: var(--space-10);
+  border-radius: var(--radius-lg);
+  padding: var(--space-12);
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -320,7 +319,7 @@ function formatContent(text: string): string {
 .ai-result-card {
   background: var(--color-bg-card);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
@@ -342,13 +341,11 @@ function formatContent(text: string): string {
 
 .ai-result-title h3 {
   margin: 0;
-  font-size: var(--font-size-base);
-  color: var(--color-text-primary);
 }
 
 /* Sections */
 .ai-sections {
-  padding: var(--space-5);
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -357,7 +354,6 @@ function formatContent(text: string): string {
 .ai-section-card {
   background: var(--color-bg-secondary);
   border: 1px solid var(--color-border);
-  border-left: 3px solid var(--section-color);
   border-radius: var(--radius-md);
   overflow: hidden;
 }
@@ -377,17 +373,12 @@ function formatContent(text: string): string {
 
 .section-header h4 {
   margin: 0;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 
 .section-body {
   padding: var(--space-4);
   font-size: var(--font-size-sm);
-  line-height: 1.7;
+  line-height: var(--line-height-relaxed);
   color: var(--color-text-secondary);
 }
 
@@ -412,7 +403,7 @@ function formatContent(text: string): string {
   min-width: 6px;
   border-radius: 50%;
   background: var(--section-color);
-  margin-top: 8px;
+  margin-top: var(--space-2);
 }
 
 .section-body :deep(.ai-num) {
@@ -430,7 +421,7 @@ function formatContent(text: string): string {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--color-danger);
+  color: var(--color-error);
   font-size: var(--font-size-sm);
   margin-top: var(--space-3);
 }

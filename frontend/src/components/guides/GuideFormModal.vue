@@ -574,8 +574,8 @@ async function submitForm() {
         </div>
 
         <div class="form-actions">
-          <button type="button" class="btn-cancel" @click="emit('close')" :disabled="isSubmitting">Cancel</button>
-          <button type="submit" class="btn-primary" :disabled="isSubmitting">
+          <button type="button" class="btn btn-secondary" @click="emit('close')" :disabled="isSubmitting">Cancel</button>
+          <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
             <span v-if="isSubmitting">{{ isEditing ? 'Saving...' : 'Creating...' }}</span>
             <span v-else>{{ isEditing ? 'Save Changes' : 'Create Guide' }}</span>
           </button>
@@ -626,15 +626,13 @@ async function submitForm() {
 }
 
 .modal-header h2 {
-  font-family: var(--font-heading);
   margin: 0;
-  color: var(--color-text-primary);
 }
 
 .btn-close {
   background: transparent;
   border: none;
-  font-size: 1.5rem;
+  font-size: var(--font-size-xl);
   color: var(--color-text-secondary);
   cursor: pointer;
 }
@@ -658,19 +656,17 @@ async function submitForm() {
 }
 
 label {
-  font-family: var(--font-heading);
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
 }
 
 input, textarea, select {
-  padding: 10px 14px;
+  padding: var(--space-3) var(--space-4);
   background: var(--color-bg-secondary);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   color: var(--color-text-primary);
-  font-family: var(--font-body);
   font-size: var(--font-size-base);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -678,7 +674,7 @@ input, textarea, select {
 input:focus, textarea:focus, select:focus {
   outline: none;
   border-color: var(--color-brand-primary);
-  box-shadow: 0 0 0 3px rgba(163, 230, 53, 0.15);
+  box-shadow: 0 0 0 3px var(--color-accent-light);
 }
 
 /* Type Selector */
@@ -689,20 +685,19 @@ input:focus, textarea:focus, select:focus {
 
 .type-btn {
   flex: 1;
-  padding: 10px 16px;
+  padding: var(--space-3) var(--space-4);
   border: 2px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-bg-secondary);
   color: var(--color-text-secondary);
-  font-family: var(--font-heading);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .type-btn.active {
   border-color: var(--color-brand-primary);
-  background: rgba(163, 230, 53, 0.1);
+  background: var(--color-accent-light);
   color: var(--color-brand-primary);
 }
 
@@ -719,20 +714,20 @@ input:focus, textarea:focus, select:focus {
 .selected-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 4px;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1);
 }
 
 .tag-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
-  background: rgba(163, 230, 53, 0.15);
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-accent-light);
   color: var(--color-brand-primary);
   border-radius: var(--radius-full);
   font-size: var(--font-size-xs);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .remove-tag {
@@ -740,7 +735,7 @@ input:focus, textarea:focus, select:focus {
   border: none;
   color: inherit;
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--font-size-sm);
   padding: 0 2px;
   opacity: 0.7;
 }
@@ -769,14 +764,14 @@ input:focus, textarea:focus, select:focus {
   overflow-y: auto;
   z-index: 20;
   box-shadow: var(--shadow-lg);
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 
 .tag-option {
   display: block;
   width: 100%;
   text-align: left;
-  padding: 8px 14px;
+  padding: var(--space-2) var(--space-4);
   background: transparent;
   border: none;
   color: var(--color-text-primary);
@@ -791,12 +786,12 @@ input:focus, textarea:focus, select:focus {
 
 .tag-option.new-tag {
   color: var(--color-brand-primary);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   border-top: 1px solid var(--color-border);
 }
 
 .tag-empty {
-  padding: 12px 14px;
+  padding: var(--space-3) var(--space-4);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
   text-align: center;
@@ -818,14 +813,14 @@ input:focus, textarea:focus, select:focus {
 .help-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
   background: transparent;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-full);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -859,8 +854,8 @@ input:focus, textarea:focus, select:focus {
   border: none;
   color: var(--color-text-muted);
   cursor: pointer;
-  font-size: 1rem;
-  padding: 2px 4px;
+  font-size: var(--font-size-base);
+  padding: 2px var(--space-1);
 }
 
 .help-close:hover {
@@ -874,10 +869,7 @@ input:focus, textarea:focus, select:focus {
 }
 
 .help-section h4 {
-  font-size: var(--font-size-xs);
-  font-weight: 700;
   margin: 0 0 var(--space-2) 0;
-  color: var(--color-text-primary);
 }
 
 .help-section ul {
@@ -890,7 +882,7 @@ input:focus, textarea:focus, select:focus {
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
   padding: 2px 0;
-  line-height: 1.5;
+  line-height: var(--line-height-normal);
 }
 
 /* Help fade transition */
@@ -910,7 +902,7 @@ input:focus, textarea:focus, select:focus {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 8px 14px;
+  padding: var(--space-2) var(--space-4);
   background: rgba(163, 230, 53, 0.08);
   border: 1px solid rgba(163, 230, 53, 0.2);
   border-radius: var(--radius-md);
@@ -941,8 +933,8 @@ input:focus, textarea:focus, select:focus {
 .editor-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  padding: 6px;
+  gap: var(--space-1);
+  padding: var(--space-2);
   background: var(--color-bg-secondary);
   border: 1px solid var(--color-border);
   border-bottom: none;
@@ -950,14 +942,13 @@ input:focus, textarea:focus, select:focus {
 }
 
 .editor-toolbar button {
-  padding: 6px 10px;
+  padding: var(--space-2) var(--space-3);
   background: transparent;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
   cursor: pointer;
   font-size: var(--font-size-sm);
-  font-family: var(--font-heading);
   transition: all 0.15s ease;
   min-width: 32px;
 }
@@ -968,7 +959,7 @@ input:focus, textarea:focus, select:focus {
 }
 
 .editor-toolbar button.is-active {
-  background: rgba(163, 230, 53, 0.15);
+  background: var(--color-accent-light);
   color: var(--color-brand-primary);
   border-color: var(--color-brand-primary);
 }
@@ -982,31 +973,30 @@ input:focus, textarea:focus, select:focus {
 
 /* TipTap content styling */
 .editor-container :deep(.tiptap-editor-content) {
-  padding: 14px;
+  padding: var(--space-4);
   min-height: 250px;
   color: var(--color-text-primary);
-  font-family: var(--font-body);
   font-size: var(--font-size-base);
-  line-height: 1.7;
+  line-height: var(--line-height-relaxed);
   outline: none;
 }
 
 .editor-container :deep(.tiptap-editor-content h2) {
-  font-size: var(--font-size-xl);
-  font-weight: 700;
-  margin: 1em 0 0.5em;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  margin: var(--space-4) 0 var(--space-2);
   color: var(--color-text-primary);
 }
 
 .editor-container :deep(.tiptap-editor-content h3) {
   font-size: var(--font-size-lg);
-  font-weight: 600;
-  margin: 0.8em 0 0.4em;
+  font-weight: var(--font-weight-semibold);
+  margin: var(--space-3) 0 var(--space-2);
   color: var(--color-text-primary);
 }
 
 .editor-container :deep(.tiptap-editor-content p) {
-  margin: 0.5em 0;
+  margin: var(--space-2) 0;
 }
 
 .editor-container :deep(.tiptap-editor-content a) {
@@ -1017,28 +1007,28 @@ input:focus, textarea:focus, select:focus {
 .editor-container :deep(.tiptap-editor-content img) {
   max-width: 100%;
   border-radius: var(--radius-md);
-  margin: 0.5em 0;
+  margin: var(--space-2) 0;
 }
 
 .editor-container :deep(.tiptap-editor-content ul),
 .editor-container :deep(.tiptap-editor-content ol) {
-  padding-left: 1.5em;
-  margin: 0.5em 0;
+  padding-left: var(--space-6);
+  margin: var(--space-2) 0;
 }
 
 .editor-container :deep(.tiptap-editor-content blockquote) {
   border-left: 3px solid var(--color-brand-primary);
-  padding-left: 1em;
-  margin: 0.5em 0;
+  padding-left: var(--space-4);
+  margin: var(--space-2) 0;
   color: var(--color-text-secondary);
 }
 
 .editor-container :deep(.tiptap-editor-content pre) {
   background: var(--color-bg-primary);
   border-radius: var(--radius-md);
-  padding: 1em;
+  padding: var(--space-4);
   overflow-x: auto;
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-mono);
   font-size: var(--font-size-sm);
 }
 
@@ -1076,34 +1066,34 @@ input:focus, textarea:focus, select:focus {
 
 .file-name {
   color: var(--color-brand-primary);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .remove-image-btn {
-  background: rgba(239, 68, 68, 0.1);
+  background: var(--color-error-light);
   border: 1px solid rgba(239, 68, 68, 0.3);
   color: var(--color-error);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  padding: 2px 6px;
+  padding: 2px var(--space-2);
   font-size: var(--font-size-xs);
 }
 
 /* Alerts */
 .alert {
-  padding: 12px 16px;
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
 }
 
 .error-alert {
-  background: rgba(239, 68, 68, 0.1);
+  background: var(--color-error-light);
   border: 1px solid rgba(239, 68, 68, 0.3);
   color: var(--color-error);
 }
 
 .success-alert {
-  background: rgba(34, 197, 94, 0.1);
+  background: var(--color-success-light);
   border: 1px solid rgba(34, 197, 94, 0.3);
   color: var(--color-success);
 }
@@ -1114,43 +1104,5 @@ input:focus, textarea:focus, select:focus {
   justify-content: flex-end;
   gap: var(--space-3);
   padding-top: var(--space-2);
-}
-
-.btn-cancel {
-  padding: 10px 20px;
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.2s ease;
-}
-
-.btn-cancel:hover {
-  color: var(--color-text-primary);
-  background: var(--color-bg-hover);
-}
-
-.btn-primary {
-  padding: 10px 24px;
-  background: var(--color-brand-primary);
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--color-text-inverse);
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.2s ease;
-}
-
-.btn-primary:hover:not(:disabled) {
-  filter: brightness(1.1);
-  box-shadow: 0 2px 8px rgba(163, 230, 53, 0.3);
-}
-
-.btn-primary:disabled,
-.btn-cancel:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
 }
 </style>

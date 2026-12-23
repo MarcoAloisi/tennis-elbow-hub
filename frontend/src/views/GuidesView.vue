@@ -124,13 +124,13 @@ function onFormSaved() {
     <header class="guides-header">
       <div>
         <h1>Guides</h1>
-        <p class="subtitle">Tutorials and articles to help you master Tennis Elbow 4.</p>
-        <p class="intro-text">
+        <p class="page-lead">Tutorials and articles to help you master Tennis Elbow 4.</p>
+        <p class="page-intro">
           Whether you're setting up Tennis Elbow 4 for online play for the first time or looking to sharpen your
           competitive edge, this section covers both video tutorials and written articles. Topics range from initial
           mod installation and server connection, to gameplay mechanics like shot timing and surface adjustments, to
           tournament-specific guides for the XKT and WTSL tours. New guides are added as the community tests new
-          strategies and the mod evolves — check back periodically or use the search and tag filters above to find
+          strategies and the mod evolves — check back periodically or use the search and tag filters below to find
           exactly what you need.
         </p>
       </div>
@@ -146,8 +146,9 @@ function onFormSaved() {
         <button
           v-for="tag in filterTags"
           :key="tag"
-          class="tag-btn"
-          :class="{ active: selectedTag === tag }"
+          type="button"
+          class="chip"
+          :aria-pressed="selectedTag === tag"
           @click="setTag(tag)"
         >
           {{ tag }}
@@ -156,12 +157,12 @@ function onFormSaved() {
 
       <!-- Type + Search Row -->
       <div class="filter-row">
-        <div class="type-filter">
-          <button class="type-btn" :class="{ active: selectedType === '' }" @click="setType('')">All</button>
-          <button class="type-btn mod-video" :class="{ active: selectedType === 'video' }" @click="setType('video')">
+        <div class="seg" role="group" aria-label="Guide type">
+          <button type="button" :aria-pressed="selectedType === ''" @click="setType('')">All</button>
+          <button type="button" :aria-pressed="selectedType === 'video'" @click="setType('video')">
             Video
           </button>
-          <button class="type-btn mod-article" :class="{ active: selectedType === 'written' }" @click="setType('written')">
+          <button type="button" :aria-pressed="selectedType === 'written'" @click="setType('written')">
             Article
           </button>
         </div>
@@ -253,8 +254,8 @@ function onFormSaved() {
         <h3>Delete Guide</h3>
         <p>Are you sure you want to delete <strong>"{{ deleteConfirm.title }}"</strong>? This action cannot be undone.</p>
         <div class="delete-actions">
-          <button class="btn-cancel" @click="deleteConfirm = null">Cancel</button>
-          <button class="btn-danger" @click="confirmDelete">Delete</button>
+          <button class="btn btn-secondary" @click="deleteConfirm = null">Cancel</button>
+          <button class="btn btn-danger" @click="confirmDelete">Delete</button>
         </div>
       </div>
     </div>
@@ -279,27 +280,6 @@ function onFormSaved() {
   gap: var(--space-4);
 }
 
-.guides-header h1 {
-  font-family: var(--font-heading);
-  font-size: 2rem;
-  color: var(--color-text-primary);
-  margin: 0 0 var(--space-2) 0;
-}
-
-.subtitle {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-lg);
-  margin: 0;
-}
-
-.intro-text {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  max-width: 65ch;
-  margin: var(--space-2) 0 0 0;
-  line-height: 1.6;
-}
-
 /* Buttons — uses global .btn-primary from components.css */
 
 /* Filters */
@@ -314,75 +294,11 @@ function onFormSaved() {
   margin-bottom: var(--space-4);
 }
 
-.tag-btn {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.tag-btn:hover {
-  background: var(--color-bg-hover);
-  color: var(--color-text-primary);
-}
-
-.tag-btn.active {
-  background: var(--color-brand-primary);
-  border-color: var(--color-brand-primary);
-  color: var(--color-text-inverse);
-}
-
 .filter-row {
   display: flex;
   gap: var(--space-3);
-  align-items: stretch;
+  align-items: center;
   flex-wrap: wrap;
-}
-
-.type-filter {
-  display: flex;
-  background: var(--color-bg-secondary);
-  padding: 3px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--color-border);
-}
-
-.type-btn {
-  padding: 6px 16px;
-  border-radius: var(--radius-full);
-  border: none;
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-weight: 600;
-  font-size: var(--font-size-sm);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-
-.type-btn.active {
-  background: var(--color-brand-primary);
-  color: var(--color-text-inverse);
-  box-shadow: var(--shadow-sm);
-}
-
-.type-btn:hover:not(.active) {
-  color: var(--color-text-primary);
-}
-
-.mod-video:not(.active) .btn-icon-left {
-  color: #ef4444; /* red */
-}
-.mod-article:not(.active) .btn-icon-left {
-  color: #3b82f6; /* blue */
 }
 
 /* Search Bar styling */
@@ -402,7 +318,7 @@ function onFormSaved() {
 
 .search-bar-input {
   width: 100%;
-  padding-left: 40px;
+  padding-left: var(--space-12);
 }
 
 .empty-icon-wrapper {
@@ -412,13 +328,13 @@ function onFormSaved() {
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: rgba(34, 197, 94, 0.1); 
-  color: #22c55e;
+  background: var(--color-success-light); 
+  color: var(--color-success);
   margin: 0 auto var(--space-4);
   box-shadow: 0 0 20px rgba(34, 197, 94, 0.2);
 }
 
-[data-theme="dark"] .empty-icon-wrapper {
+.empty-icon-wrapper {
   color: #4ade80;
   background: rgba(74, 222, 128, 0.1);
   box-shadow: 0 0 20px rgba(74, 222, 128, 0.15);
@@ -463,8 +379,6 @@ function onFormSaved() {
 
 .delete-modal h3 {
   margin: 0 0 var(--space-3) 0;
-  color: var(--color-text-primary);
-  font-family: var(--font-heading);
 }
 
 .delete-modal p {
@@ -478,35 +392,6 @@ function onFormSaved() {
   gap: var(--space-3);
 }
 
-.btn-cancel {
-  padding: 8px 16px;
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.btn-cancel:hover {
-  color: var(--color-text-primary);
-}
-
-.btn-danger {
-  padding: 8px 16px;
-  background: var(--color-error);
-  border: none;
-  border-radius: var(--radius-md);
-  color: var(--color-text-inverse);
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.2s ease;
-}
-
-.btn-danger:hover {
-  filter: brightness(0.9);
-}
-
 /* Responsive */
 @media (max-width: 640px) {
   .guides-grid {
@@ -515,10 +400,8 @@ function onFormSaved() {
 
   .filter-row {
     flex-direction: column;
+    align-items: stretch;
   }
 
-  .tag-filters {
-    justify-content: center;
-  }
 }
 </style>

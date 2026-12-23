@@ -144,7 +144,8 @@ const totalSize = () => {
       <template v-if="selectedFiles.length === 0">
         <FileText class="drop-icon" :size="40" aria-hidden="true" />
         <h4 class="drop-title">Drop your match logs here</h4>
-        <p class="drop-subtitle">or click to browse</p>
+        <!-- Its click bubbles to the drop zone, which opens the picker -->
+        <p class="drop-subtitle">or <button type="button" class="browse-btn">choose files</button></p>
         <p class="drop-hint">Supports multiple HTML files from Tennis Elbow 4</p>
       </template>
       
@@ -215,9 +216,9 @@ const totalSize = () => {
 .drop-zone {
   width: 100%;
   max-width: 500px;
-  padding: var(--space-10);
+  padding: var(--space-12);
   border: 2px dashed var(--color-border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   background: var(--color-bg-secondary);
   text-align: center;
   cursor: pointer;
@@ -234,12 +235,12 @@ const totalSize = () => {
   border-style: solid;
   border-color: var(--color-success);
   background: var(--color-success-light);
-  padding: var(--space-5);
+  padding: var(--space-4);
   cursor: default;
 }
 
 .drop-icon {
-  font-size: 3rem;
+  font-size: var(--font-size-2xl);
   margin-bottom: var(--space-4);
   opacity: 0.7;
 }
@@ -254,6 +255,12 @@ const totalSize = () => {
 .drop-subtitle {
   color: var(--color-text-secondary);
   margin-bottom: var(--space-2);
+}
+
+.browse-btn {
+    min-height: 24px;
+  color: inherit;
+  text-decoration: underline;
 }
 
 .drop-hint {
@@ -325,7 +332,7 @@ const totalSize = () => {
 }
 
 .file-icon {
-  font-size: 1.25rem;
+  font-size: var(--font-size-lg);
   flex-shrink: 0;
 }
 

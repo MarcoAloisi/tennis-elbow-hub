@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterView, RouterLink, useRoute, useRouter } from 'vue-router'
 import { useHead } from '@unhead/vue'
 type ElWithHandler = HTMLElement & { _clickOutsideHandler?: (e: MouseEvent) => void }
@@ -18,12 +18,12 @@ const vClickOutside = {
 }
 import { useAuthStore } from './stores/auth'
 import { usePresenceStore } from './stores/presence'
-import ThemeToggle from './components/common/ThemeToggle.vue'
 import TourPromo from './components/common/TourPromo.vue'
 import KofiWidget from './components/common/KofiWidget.vue'
 import CookieConsent from './components/common/CookieConsent.vue'
 import InstagramCTA from './components/common/InstagramCTA.vue'
 import { useModalAccessibility } from './composables/useModalAccessibility'
+import { bannerOpen } from './utils/consent'
 import { LogOut, Database, Shield, ChevronDown, User, Menu, X } from 'lucide-vue-next'
 
 const route = useRoute()
@@ -71,10 +71,32 @@ const showBanners = computed(
   () => route.path === '/live' || route.path.startsWith('/online-tours'),
 )
 
+// A hidden <video> still downloads, so the promos are only rendered while the
+// CSS below shows the rails. The rails themselves stay, to hold the layout.
+const railsFit = ref(false)
+onMounted(() => {
+  const query = window.matchMedia('(min-width: 1600px)')
+  railsFit.value = query.matches
+  query.addEventListener('change', (e) => { railsFit.value = e.matches })
+})
+
 const showUserMenu = ref(false)
 const showMobileMenu = ref(false)
 
 watch(() => route.fullPath, () => { showMobileMenu.value = false })
+
+const menuToggle = ref<HTMLButtonElement | null>(null)
+function escapeMobileMenu() {
+  showMobileMenu.value = false
+  menuToggle.value?.focus()
+}
+
+function openCookieSettings(event: MouseEvent) {
+  const opener = event.currentTarget as HTMLElement
+  bannerOpen.value = true
+  nextTick(() => document.getElementById('cookie-consent')?.focus())
+  watch(bannerOpen, () => opener.focus(), { once: true })
+}
 
 // Display name edit modal state
 const showNameModal = ref(false)
@@ -165,10 +187,10 @@ async function submitNameChange() {
               <button class="btn-login" @click="router.push('/login')">Log in</button>
             </template>
           </div>
-          <ThemeToggle />
 
-          <div class="mobile-menu" v-click-outside="() => { showMobileMenu = false }">
+          <div class="mobile-menu" v-click-outside="() => { showMobileMenu = false }" @keydown.esc="escapeMobileMenu">
             <button
+              ref="menuToggle"
               type="button"
               class="mobile-menu-toggle"
               :aria-expanded="showMobileMenu"
@@ -204,7 +226,7 @@ async function submitNameChange() {
     <!-- Content Wrapper with Ads -->
     <div class="content-wrapper">
       <aside v-if="showBanners" class="side-rail left">
-        <TourPromo tour="xkt" href="https://xkt-tour.com/" label="Visit xkt-tour.com" />
+        <TourPromo v-if="railsFit" tour="xkt" href="https://xkt-tour.com/" label="Visit xkt-tour.com" />
       </aside>
 
       <!-- Main Content -->
@@ -213,7 +235,7 @@ async function submitNameChange() {
       </main>
 
       <aside v-if="showBanners" class="side-rail right">
-        <TourPromo tour="wtsl" href="https://www.wtslforum.com/" label="Visit wtslforum.com" />
+        <TourPromo v-if="railsFit" tour="wtsl" href="https://www.wtslforum.com/" label="Visit wtslforum.com" />
       </aside>
     </div>
     
@@ -241,8 +263,8 @@ async function submitNameChange() {
         />
         <p v-if="nameError" class="name-error">{{ nameError }}</p>
         <div class="name-modal-actions">
-          <button class="btn-modal-cancel" @click="showNameModal = false">Cancel</button>
-          <button class="btn-modal-save" @click="submitNameChange" :disabled="!editName.trim()">Save</button>
+          <button class="btn btn-secondary" @click="showNameModal = false">Cancel</button>
+          <button class="btn btn-primary" @click="submitNameChange" :disabled="!editName.trim()">Save</button>
         </div>
       </div>
     </div>
@@ -259,6 +281,7 @@ async function submitNameChange() {
           <RouterLink to="/privacy-policy">Privacy Policy</RouterLink>
           <RouterLink to="/terms-of-service">Terms of Service</RouterLink>
           <RouterLink to="/contact">Contact</RouterLink>
+          <button type="button" @click="openCookieSettings">Cookie settings</button>
         </div>
       </div>
     </footer>
@@ -304,10 +327,9 @@ async function submitNameChange() {
 }
 
 .logo-text {
-  font-family: var(--font-heading);
-  font-size: 1.2rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
   color: var(--color-text-primary);
 }
 
@@ -326,7 +348,7 @@ async function submitNameChange() {
   border-radius: var(--radius-md);
   color: var(--color-text-secondary);
   font-weight: var(--font-weight-medium);
-  font-size: 0.9375rem;
+  font-size: var(--font-size-sm);
   white-space: nowrap;
   transition: background-color var(--transition-fast), color var(--transition-fast);
 }
@@ -361,7 +383,7 @@ async function submitNameChange() {
   min-height: 40px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-md);
-  font-size: 0.9375rem;
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   color: var(--color-text-secondary);
   transition: background-color var(--transition-fast), color var(--transition-fast);
@@ -404,7 +426,7 @@ async function submitNameChange() {
   border-radius: var(--radius-md);
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
   transition: background-color var(--transition-fast), color var(--transition-fast);
 }
@@ -427,7 +449,7 @@ async function submitNameChange() {
   background: transparent;
   color: var(--color-text-secondary);
   font-weight: var(--font-weight-medium);
-  font-size: 0.9375rem;
+  font-size: var(--font-size-sm);
   cursor: pointer;
   white-space: nowrap;
   transition: background-color var(--transition-fast), color var(--transition-fast);
@@ -577,7 +599,8 @@ async function submitNameChange() {
   gap: 0 var(--space-6);
 }
 
-.footer-links a {
+.footer-links a,
+.footer-links button {
   color: var(--color-text-secondary);
   min-height: 44px;
   display: inline-flex;
@@ -585,7 +608,8 @@ async function submitNameChange() {
   transition: color var(--transition-fast);
 }
 
-.footer-links a:hover {
+.footer-links a:hover,
+.footer-links button:hover {
   color: var(--color-text-primary);
 }
 
@@ -611,6 +635,10 @@ async function submitNameChange() {
   .app-main {
     padding: var(--space-4);
   }
+
+  .app-footer {
+    padding-inline: var(--space-4);
+  }
 }
 
 /* Skip Link */
@@ -619,7 +647,7 @@ async function submitNameChange() {
   top: var(--space-2);
   left: var(--space-2);
   z-index: var(--z-modal);
-  padding: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-4);
   background: var(--color-accent);
   color: var(--color-text-inverse);
   border-radius: var(--radius-md);
@@ -654,8 +682,6 @@ async function submitNameChange() {
 
 .name-modal h3 {
   margin: 0 0 var(--space-4) 0;
-  font-size: var(--font-size-lg);
-  color: var(--color-text-primary);
 }
 
 .name-input {
@@ -686,40 +712,5 @@ async function submitNameChange() {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-3);
-}
-
-.btn-modal-cancel {
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  font-weight: var(--font-weight-medium);
-  transition: all var(--transition-fast);
-}
-
-.btn-modal-cancel:hover {
-  color: var(--color-text-primary);
-}
-
-.btn-modal-save {
-  padding: var(--space-2) var(--space-4);
-  background: var(--color-brand-primary);
-  color: var(--color-text-inverse);
-  border: none;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  font-weight: var(--font-weight-semibold);
-  transition: all var(--transition-fast);
-}
-
-.btn-modal-save:hover:not(:disabled) {
-  filter: brightness(1.1);
-}
-
-.btn-modal-save:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 </style>

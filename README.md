@@ -41,7 +41,6 @@ Built and maintained by **Marco** (known in-game as **Ambience**), a Tennis Elbo
 | **Tour Logs** | Full history of tour match results with player filtering |
 | **Online Tours** | Information and coverage for online tournaments |
 | **Player Stats** | Win/loss records, match history, and daily stats for tracked players |
-| **Dark / Light Theme** | Persistent theme toggle |
 
 ---
 

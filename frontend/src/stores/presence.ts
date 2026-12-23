@@ -14,10 +14,8 @@ export const usePresenceStore = defineStore('presence', () => {
         return wsUrl(token ? `/api/presence/ws?token=${encodeURIComponent(token)}` : '/api/presence/ws')
     }
 
-    // maxReconnectAttempts: Infinity — this connection represents the
-    // visitor's whole session, unlike a page-scoped widget where giving up
-    // after a few tries and telling the user to refresh is acceptable.
-    const { data, isConnected, connect, disconnect } = useWebSocket(buildUrl, { maxReconnectAttempts: Infinity })
+    // The server broadcasts the counts every 30 s.
+    const { data, isConnected, connect } = useWebSocket(buildUrl, { silenceMs: 100_000 })
 
     watch(data, (message: any) => {
         if (!message) return
@@ -32,10 +30,7 @@ export const usePresenceStore = defineStore('presence', () => {
     // and gets corrected here as soon as the real session loads.
     watch(
         () => authStore.session?.access_token,
-        () => {
-            disconnect()
-            connect()
-        }
+        () => connect()
     )
 
     return { registeredCount, guestCount, isConnected }

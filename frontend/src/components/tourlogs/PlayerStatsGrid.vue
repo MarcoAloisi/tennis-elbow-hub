@@ -201,7 +201,7 @@ const matchCount = computed(() => {
 .player-stats-grid {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--space-4);
 }
 
 .stats-header {
@@ -274,7 +274,7 @@ const matchCount = computed(() => {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-[data-theme="dark"] .stat-item:hover:not(.empty) {
+.stat-item:hover:not(.empty) {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
@@ -283,10 +283,10 @@ const matchCount = computed(() => {
 }
 
 .stat-value {
-    font-size: var(--font-size-xl);
-    font-weight: 700;
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
     color: var(--color-text-primary);
-    line-height: 1.2;
+    line-height: var(--line-height-tight);
 }
 
 .stat-label {
@@ -294,7 +294,7 @@ const matchCount = computed(() => {
     color: var(--color-text-muted);
     margin-top: var(--space-1);
     text-transform: uppercase;
-    letter-spacing: 0.03em;
+    letter-spacing: var(--letter-spacing-wide);
 }
 
 /* Percentage Colors */
@@ -304,7 +304,7 @@ const matchCount = computed(() => {
 .pct-good { color: var(--color-pct-good) !important; }
 .pct-excellent { color: var(--color-brand-primary) !important; }
 
-[data-theme="dark"] .pct-excellent {
+.pct-excellent {
     color: var(--color-pct-excellent) !important;
 }
 
@@ -314,7 +314,7 @@ const matchCount = computed(() => {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: var(--space-10);
+    padding: var(--space-12);
     text-align: center;
     color: var(--color-text-muted);
 }
@@ -326,13 +326,13 @@ const matchCount = computed(() => {
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: rgba(59, 130, 246, 0.1); 
-  color: #3b82f6;
+  background: var(--color-info-light); 
+  color: var(--color-info);
   margin: 0 auto var(--space-4);
   box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
 }
 
-[data-theme="dark"] .empty-icon-wrapper {
+.empty-icon-wrapper {
   color: #60a5fa;
   background: rgba(192, 132, 252, 0.1);
   box-shadow: 0 0 20px rgba(192, 132, 252, 0.15);

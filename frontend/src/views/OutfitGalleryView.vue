@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useOutfitsStore } from '@/stores/outfits'
+import { OUTFITS_PAGE_SIZE, useOutfitsStore } from '@/stores/outfits'
 import { useAuthStore } from '@/stores/auth'
 import OutfitCard from '@/components/outfits/OutfitCard.vue'
 import { useDebouncedSearch } from '@/composables/useDebouncedSearch'
@@ -51,8 +51,7 @@ const fetchCurrentPage = () => {
     search: searchQuery.value,
     uploader: selectedUploader.value,
     category: selectedCategory.value,
-    page: outfitsStore.pagination.page,
-    pageSize: 9
+    page: outfitsStore.pagination.page
   })
 }
 
@@ -62,7 +61,6 @@ function fetchFiltered(overrides = {}) {
     uploader: selectedUploader.value,
     category: selectedCategory.value,
     page: 1,
-    pageSize: 9,
     ...overrides
   })
 }
@@ -108,7 +106,7 @@ const { pageNumbers, showingRange, goToPage } = usePagination({
   currentPage: () => outfitsStore.pagination.page,
   totalPages: () => outfitsStore.pagination.totalPages,
   totalItems: () => outfitsStore.pagination.total || 0,
-  pageSize: 9,
+  pageSize: OUTFITS_PAGE_SIZE,
   onPageChange: (page) => fetchFiltered({ page })
 })
 
@@ -231,7 +229,7 @@ const closeUploadModal = () => {
     <header class="gallery-header">
       <div>
         <h1>Outfit Code Gallery</h1>
-        <p class="subtitle">Browse, preview, and copy player outfits for Tennis Elbow 4.</p>
+        <p class="page-lead">Browse, preview, and copy player outfits for Tennis Elbow 4.</p>
       </div>
       
       <!-- Upload Button (Only for logged-in users) -->
@@ -242,12 +240,12 @@ const closeUploadModal = () => {
 
     <!-- Filters -->
     <div class="filters-container">
-      <div class="category-tabs">
+      <div class="seg" role="group" aria-label="Category">
         <button 
           v-for="cat in categories" 
           :key="cat"
-          class="tab-btn"
-          :class="{ active: selectedCategory === cat }"
+          type="button"
+          :aria-pressed="selectedCategory === cat"
           @click="setCategory(cat)"
         >
           {{ cat }}
@@ -427,8 +425,8 @@ const closeUploadModal = () => {
           </div>
 
           <div class="form-actions">
-            <button type="button" class="btn-cancel" @click="closeUploadModal" :disabled="isSubmitting">Cancel</button>
-            <button type="submit" class="btn-primary" :disabled="isSubmitting">
+            <button type="button" class="btn btn-secondary" @click="closeUploadModal" :disabled="isSubmitting">Cancel</button>
+            <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
               <span v-if="isSubmitting">{{ editingOutfitId ? 'Saving...' : 'Uploading...' }}</span>
               <span v-else>{{ editingOutfitId ? 'Save Changes' : 'Submit Outfit' }}</span>
             </button>
@@ -444,6 +442,8 @@ const closeUploadModal = () => {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0;
+  /* Keeps the footer off screen until the first outfits arrive, so it does not jump */
+  min-height: 100vh;
 }
 
 .gallery-header {
@@ -455,54 +455,10 @@ const closeUploadModal = () => {
   gap: var(--space-4);
 }
 
-.gallery-header h1 {
-  font-family: var(--font-heading);
-  font-size: 2rem;
-  color: var(--color-text-primary);
-  margin: 0 0 var(--space-2) 0;
-}
-
-.subtitle {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-lg);
-  margin: 0;
-}
-
 /* Filters */
 .filters-container {
   display: flex;
-  justify-content: center;
   margin-bottom: var(--space-4);
-}
-
-.category-tabs {
-  display: flex;
-  background: var(--color-bg-secondary);
-  padding: 4px;
-  border-radius: var(--radius-full);
-  border: 1px solid var(--color-border);
-}
-
-.tab-btn {
-  padding: 8px 24px;
-  border-radius: var(--radius-full);
-  border: none;
-  background: transparent;
-  color: var(--color-text-secondary);
-  font-family: var(--font-heading);
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.tab-btn.active {
-  background: var(--color-brand-primary);
-  color: var(--color-text-inverse);
-  box-shadow: var(--shadow-sm);
-}
-
-.tab-btn:hover:not(.active) {
-  color: var(--color-text-primary);
 }
 
 /* Search & Filter Bar */
@@ -529,7 +485,7 @@ const closeUploadModal = () => {
 
 .search-bar-input {
   width: 100%;
-  padding-left: 40px;
+  padding-left: var(--space-12);
 }
 
 .uploader-filter-wrapper {
@@ -540,12 +496,11 @@ const closeUploadModal = () => {
 .uploader-select {
   width: 100%;
   height: 100%;
-  padding: 10px 12px;
+  padding: var(--space-3) var(--space-3);
   background: var(--color-bg-secondary);
   border: 1px solid var(--color-border);
   color: var(--color-text-primary);
   border-radius: var(--radius-md);
-  font-family: var(--font-body);
   font-size: var(--font-size-base);
   cursor: pointer;
   transition: border-color 0.2s ease;
@@ -553,7 +508,7 @@ const closeUploadModal = () => {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239ca3af' d='M3 4.5L6 7.5L9 4.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
-  padding-right: 32px;
+  padding-right: var(--space-8);
 }
 
 .uploader-select:focus {
@@ -582,7 +537,7 @@ const closeUploadModal = () => {
   box-shadow: 0 0 20px rgba(236, 72, 153, 0.2);
 }
 
-[data-theme="dark"] .empty-icon-wrapper {
+.empty-icon-wrapper {
   color: #f472b6;
   background: rgba(244, 114, 182, 0.1);
   box-shadow: 0 0 20px rgba(244, 114, 182, 0.15);
@@ -624,15 +579,13 @@ const closeUploadModal = () => {
 }
 
 .modal-header h2 {
-  font-family: var(--font-heading);
   margin: 0;
-  color: var(--color-text-primary);
 }
 
 .btn-close {
   background: transparent;
   border: none;
-  font-size: 1.5rem;
+  font-size: var(--font-size-xl);
   color: var(--color-text-secondary);
   cursor: pointer;
 }
@@ -664,9 +617,8 @@ const closeUploadModal = () => {
 }
 
 label {
-  font-family: var(--font-heading);
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
 }
 
@@ -675,8 +627,7 @@ input, select, textarea {
   border: 1px solid var(--color-border);
   color: var(--color-text-primary);
   border-radius: var(--radius-md);
-  padding: 10px 12px;
-  font-family: var(--font-body);
+  padding: var(--space-3) var(--space-3);
   transition: border-color 0.2s;
 }
 
@@ -723,9 +674,8 @@ input:focus, select:focus, textarea:focus {
 }
 
 .file-name {
-  font-family: var(--font-data);
   color: var(--color-brand-primary);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   word-break: break-all;
 }
 
@@ -739,7 +689,7 @@ input:focus, select:focus, textarea:focus {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -750,7 +700,6 @@ input:focus, select:focus, textarea:focus {
 }
 
 textarea {
-  font-family: var(--font-data);
   resize: vertical;
 }
 
@@ -764,7 +713,7 @@ textarea {
   padding: var(--space-3);
   border-radius: var(--radius-sm);
   font-size: var(--font-size-sm);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .error-alert {
@@ -789,23 +738,6 @@ textarea {
 }
 
 /* Buttons — uses global .btn-primary from components.css */
-
-.btn-cancel {
-  background: transparent;
-  color: var(--color-text-secondary);
-  border: 1px solid var(--color-border);
-  padding: 10px 24px;
-  border-radius: var(--radius-md);
-  font-family: var(--font-heading);
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-cancel:hover {
-  background: var(--color-bg-hover);
-  color: var(--color-text-primary);
-}
 
 @media (max-width: 640px) {
   .search-filter-bar {

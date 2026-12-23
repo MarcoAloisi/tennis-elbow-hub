@@ -29,16 +29,10 @@ useHead({ meta: [{ name: 'robots', content: 'noindex' }] })
 }
 
 .code {
-  font-size: var(--font-size-3xl);
+  font-size: var(--font-size-2xl);
   font-weight: var(--font-weight-bold);
   color: var(--color-brand-primary);
   margin-bottom: var(--space-2);
-}
-
-h1 {
-  font-size: var(--font-size-2xl);
-  color: var(--color-text-primary);
-  margin-bottom: var(--space-3);
 }
 
 .message {

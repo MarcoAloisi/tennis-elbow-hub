@@ -104,13 +104,13 @@ function closeExpanded() {
       <AlertTriangle class="error-icon" :size="32" aria-hidden="true" />
       <h2>Guide not found</h2>
       <p>{{ guidesStore.error }}</p>
-      <button class="btn-back" @click="goBack">← Back to Guides</button>
+      <button class="btn btn-secondary" @click="goBack">← Back to Guides</button>
     </div>
 
     <!-- Guide content -->
     <article v-else-if="guide" class="guide-article">
       <!-- Back link -->
-      <button class="btn-back" @click="goBack">← Back to Guides</button>
+      <button class="btn btn-secondary" @click="goBack">← Back to Guides</button>
 
       <!-- Video Player / Header Image -->
       <div v-if="isVideo" class="video-container">
@@ -126,7 +126,7 @@ function closeExpanded() {
         </div>
         <div v-else class="video-embed">
           <iframe
-            :src="`https://www.youtube.com/embed/${youtubeId}?autoplay=1&rel=0`"
+            :src="`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0`"
             title="YouTube video player"
             frameborder="0"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -176,7 +176,6 @@ function closeExpanded() {
 .guide-detail-view {
   max-width: 800px;
   margin: 0 auto;
-  padding: var(--space-6) var(--space-4);
   min-height: 100%;
 }
 
@@ -205,30 +204,10 @@ function closeExpanded() {
 }
 
 .error-icon {
-  font-size: 3rem;
+  font-size: var(--font-size-2xl);
 }
 
 /* Back button */
-.btn-back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 8px 16px;
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  transition: all 0.2s ease;
-  margin-bottom: var(--space-6);
-}
-
-.btn-back:hover {
-  color: var(--color-text-primary);
-  border-color: var(--color-brand-primary);
-}
 
 /* Video */
 .video-container {
@@ -284,7 +263,7 @@ function closeExpanded() {
   width: 36px;
   height: 36px;
   color: var(--color-accent);
-  margin-left: 4px;
+  margin-left: var(--space-1);
 }
 
 .video-thumbnail:hover .play-button {
@@ -313,6 +292,9 @@ function closeExpanded() {
 .header-image img {
   width: 100%;
   height: auto;
+  /* Same crop as the guide cards. Reserves the space before the image loads. */
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
   display: block;
 }
 
@@ -334,22 +316,22 @@ function closeExpanded() {
   display: inline-block;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
-  padding: 3px 10px;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: var(--letter-spacing-wide);
 }
 
 .tag-pill.xkt { background: var(--color-tag-xkt-bg); color: var(--color-tag-xkt); }
 .tag-pill.wtsl { background: var(--color-tag-wtsl-bg); color: var(--color-tag-wtsl); }
 .tag-pill.gameplay { background: var(--color-tag-gameplay-bg); color: var(--color-tag-gameplay); }
 .tag-pill:not(.xkt):not(.wtsl):not(.gameplay) {
-  background: rgba(163, 230, 53, 0.15);
+  background: var(--color-accent-light);
   color: var(--color-brand-primary);
 }
 
 .type-badge {
-  padding: 3px 10px;
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
@@ -357,15 +339,6 @@ function closeExpanded() {
 
 .type-badge.video { background: var(--color-tag-video-bg); color: var(--color-tag-video); }
 .type-badge.written { background: var(--color-tag-written-bg); color: var(--color-tag-written); }
-
-.article-title {
-  font-family: var(--font-heading);
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--color-text-primary);
-  line-height: 1.2;
-  margin: 0 0 var(--space-3) 0;
-}
 
 .article-meta {
   display: flex;
@@ -377,13 +350,12 @@ function closeExpanded() {
 }
 
 .meta-divider {
-  opacity: 0.4;
 }
 
 .article-description {
   font-size: var(--font-size-lg);
   color: var(--color-text-secondary);
-  line-height: 1.6;
+  line-height: var(--line-height-normal);
   margin: 0;
 }
 
@@ -391,27 +363,25 @@ function closeExpanded() {
 .article-body {
   color: var(--color-text-primary);
   font-size: var(--font-size-base);
-  line-height: 1.8;
+  line-height: var(--line-height-relaxed);
 }
 
 .article-body :deep(h2) {
-  font-family: var(--font-heading);
-  font-size: var(--font-size-2xl);
-  font-weight: 700;
-  margin: 2em 0 0.8em;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  margin: var(--space-8) 0 var(--space-3);
   color: var(--color-text-primary);
 }
 
 .article-body :deep(h3) {
-  font-family: var(--font-heading);
-  font-size: var(--font-size-xl);
-  font-weight: 600;
-  margin: 1.5em 0 0.6em;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  margin: var(--space-6) 0 var(--space-2);
   color: var(--color-text-primary);
 }
 
 .article-body :deep(p) {
-  margin: 0.8em 0;
+  margin: var(--space-3) 0;
 }
 
 .article-body :deep(a) {
@@ -427,7 +397,7 @@ function closeExpanded() {
 .article-body :deep(img) {
   max-width: 100%;
   border-radius: var(--radius-lg);
-  margin: 1.5em 0;
+  margin: var(--space-6) 0;
   box-shadow: var(--shadow-md);
   cursor: zoom-in;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -446,20 +416,20 @@ function closeExpanded() {
 
 .article-body :deep(ul),
 .article-body :deep(ol) {
-  padding-left: 1.5em;
-  margin: 0.8em 0;
+  padding-left: var(--space-6);
+  margin: var(--space-3) 0;
 }
 
 .article-body :deep(li) {
-  margin: 0.3em 0;
+  margin: var(--space-1) 0;
 }
 
 .article-body :deep(blockquote) {
-  border-left: 4px solid var(--color-brand-primary);
+  border: 1px solid var(--color-border);
   padding: var(--space-4) var(--space-4);
-  margin: 1.5em 0;
+  margin: var(--space-6) 0;
   background: var(--color-bg-secondary);
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  border-radius: var(--radius-md);
   color: var(--color-text-secondary);
   font-style: italic;
 }
@@ -470,17 +440,17 @@ function closeExpanded() {
   border-radius: var(--radius-md);
   padding: var(--space-4);
   overflow-x: auto;
-  font-family: 'Fira Code', monospace;
+  font-family: var(--font-mono);
   font-size: var(--font-size-sm);
-  margin: 1.5em 0;
+  margin: var(--space-6) 0;
 }
 
 .article-body :deep(code) {
   background: var(--color-bg-secondary);
-  padding: 2px 6px;
+  padding: 2px var(--space-2);
   border-radius: var(--radius-sm);
-  font-family: 'Fira Code', monospace;
-  font-size: 0.9em;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
 }
 
 .article-body :deep(pre code) {
@@ -490,9 +460,6 @@ function closeExpanded() {
 
 /* Responsive */
 @media (max-width: 640px) {
-  .article-title {
-    font-size: 1.5rem;
-  }
 
   .article-meta {
     flex-wrap: wrap;
@@ -529,7 +496,7 @@ function closeExpanded() {
   backdrop-filter: blur(6px);
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #fff;
-  font-size: 1.25rem;
+  font-size: var(--font-size-lg);
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -552,5 +519,9 @@ function closeExpanded() {
 .lightbox-fade-enter-from,
 .lightbox-fade-leave-to {
   opacity: 0;
+}
+
+.guide-article > .btn {
+  margin-bottom: var(--space-4);
 }
 </style>

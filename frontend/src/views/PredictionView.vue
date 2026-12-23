@@ -121,7 +121,7 @@ function formatDeadline(dt: string) {
     <div class="prediction-view">
         <div class="page-header">
             <h1>Tournament Predictions</h1>
-            <p class="intro">Pick winners, predict how many sets each match goes (or a retirement), and earn points. Top 3 go on the podium.</p>
+            <p class="page-lead">Pick winners, predict how many sets each match goes (or a retirement), and earn points. Top 3 go on the podium.</p>
         </div>
 
         <!-- Admin panel -->
@@ -174,25 +174,25 @@ function formatDeadline(dt: string) {
             </div>
 
             <!-- Tabs -->
-            <div class="tabs">
+            <div class="seg tabs" role="group" aria-label="Prediction view">
                 <button
-                    class="tab"
-                    :class="{ active: activeTab === 'prediction' }"
+                    type="button"
+                    :aria-pressed="activeTab === 'prediction'"
                     @click="activeTab = 'prediction'"
                 >My prediction</button>
                 <button
-                    class="tab"
-                    :class="{ active: activeTab === 'draw' }"
+                    type="button"
+                    :aria-pressed="activeTab === 'draw'"
                     @click="activeTab = 'draw'"
                 >Tournament draw</button>
                 <button
-                    class="tab"
-                    :class="{ active: activeTab === 'leaderboard' }"
+                    type="button"
+                    :aria-pressed="activeTab === 'leaderboard'"
                     @click="activeTab = 'leaderboard'"
                 >Leaderboard <span class="count">{{ store.entries.length }}</span></button>
                 <button
-                    class="tab"
-                    :class="{ active: activeTab === 'all' }"
+                    type="button"
+                    :aria-pressed="activeTab === 'all'"
                     @click="activeTab = 'all'"
                 >All predictions</button>
             </div>
@@ -343,8 +343,6 @@ function formatDeadline(dt: string) {
 
 <style scoped>
 .prediction-view { min-height: 100%; display: flex; flex-direction: column; gap: var(--space-6); }
-.page-header h1 { font-size: 2rem; font-weight: var(--font-weight-bold); color: var(--color-text-primary); margin-bottom: var(--space-2); }
-.intro { color: var(--color-text-secondary); font-size: var(--font-size-base); }
 
 /* Tournament picker */
 .tournament-picker {
@@ -360,33 +358,29 @@ function formatDeadline(dt: string) {
 .trn-pick-btn:hover { border-color: var(--color-accent); color: var(--color-text-primary); }
 .trn-pick-btn.active { border-color: var(--color-accent); color: var(--color-accent); background: var(--color-accent-light); font-weight: var(--font-weight-semibold); }
 .trn-pick-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
-.trn-pick-status { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); padding: 1px 6px; border-radius: var(--radius-full); }
-.trn-pick-status.open { background: rgba(34,197,94,0.1); color: var(--color-brand-live); }
+.trn-pick-status { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); padding: 1px var(--space-2); border-radius: var(--radius-full); }
+.trn-pick-status.open { background: var(--color-success-light); color: var(--color-brand-live); }
 .trn-pick-status.closed { background: var(--color-bg-secondary); color: var(--color-text-muted); }
 
 /* Banner */
 .tournament-banner {
     display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3);
     background: var(--color-surface); border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg); padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-lg); padding: var(--space-4) var(--space-4);
     margin-bottom: var(--space-4);
 }
-.trn-name { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); color: var(--color-text-primary); }
+.trn-name { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); color: var(--color-text-primary); }
 .trn-meta { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-top: var(--space-1); }
 .banner-right { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
-.deadline-badge { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-warning); background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); }
+.deadline-badge { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-warning); background: var(--color-warning-light); border: 1px solid rgba(245,158,11,0.3); padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); }
 .deadline-badge.closed { color: var(--color-text-muted); background: var(--color-bg-secondary); border-color: var(--color-border); }
-.status-badge { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); text-transform: uppercase; letter-spacing: 0.5px; }
-.status-badge.open { background: rgba(34,197,94,0.1); color: var(--color-brand-live); border: 1px solid rgba(34,197,94,0.2); }
+.status-badge { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); text-transform: uppercase; letter-spacing: var(--letter-spacing-wide); }
+.status-badge.open { background: var(--color-success-light); color: var(--color-brand-live); border: 1px solid rgba(34,197,94,0.2); }
 .status-badge.closed { background: var(--color-bg-secondary); color: var(--color-text-muted); border: 1px solid var(--color-border); }
-.status-badge.finished { background: rgba(245,158,11,0.1); color: var(--color-warning); border: 1px solid rgba(245,158,11,0.3); }
+.status-badge.finished { background: var(--color-warning-light); color: var(--color-warning); border: 1px solid rgba(245,158,11,0.3); }
 
 /* Tabs */
-.tabs { display: flex; gap: var(--space-1); border-bottom: 2px solid var(--color-border); padding-bottom: 0; margin-bottom: var(--space-4); }
-.tab { padding: var(--space-2) var(--space-4); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); color: var(--color-text-secondary); background: transparent; border: none; border-bottom: 2px solid transparent; cursor: pointer; margin-bottom: -2px; transition: all var(--transition-fast); display: flex; align-items: center; gap: var(--space-2); }
-.tab:hover { color: var(--color-text-primary); }
-.tab.active { color: var(--color-accent); border-bottom-color: var(--color-accent); }
-.count { font-size: var(--font-size-xs); background: var(--color-bg-secondary); padding: 1px 6px; border-radius: var(--radius-full); color: var(--color-text-muted); }
+.count { font-size: var(--font-size-xs); background: var(--color-bg-secondary); padding: 1px var(--space-2); border-radius: var(--radius-full); color: var(--color-text-muted); }
 
 .tab-content { animation: fadeIn 0.15s ease-out; }
 @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
@@ -401,7 +395,7 @@ function formatDeadline(dt: string) {
 .submit-row { display: flex; gap: var(--space-3); align-items: center; }
 .nick-input { flex: 1; background: var(--color-bg-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text-primary); font-size: var(--font-size-sm); padding: var(--space-2) var(--space-3); outline: none; }
 .nick-input:focus { border-color: var(--color-accent); }
-.submit-btn { background: var(--color-accent); color: var(--color-text-inverse); font-weight: var(--font-weight-bold); font-size: var(--font-size-sm); padding: var(--space-2) var(--space-5); border-radius: var(--radius-md); border: none; cursor: pointer; white-space: nowrap; }
+.submit-btn { background: var(--color-accent); color: var(--color-text-inverse); font-weight: var(--font-weight-bold); font-size: var(--font-size-sm); padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); border: none; cursor: pointer; white-space: nowrap; }
 .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .submit-hint { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-2); }
 
@@ -416,11 +410,15 @@ function formatDeadline(dt: string) {
 
 /* Archive */
 .archive-section { padding-top: var(--space-6); border-top: 1px solid var(--color-border); }
-.archive-title { font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); color: var(--color-text-primary); margin-bottom: var(--space-4); }
+.archive-title { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); color: var(--color-text-primary); margin-bottom: var(--space-4); }
 .archive-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-3); }
 .archive-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4); transition: border-color var(--transition-fast); }
 .archive-card:hover { border-color: var(--color-accent); }
 .archive-name { font-weight: var(--font-weight-semibold); color: var(--color-text-primary); margin-bottom: var(--space-1); }
 .archive-meta { font-size: var(--font-size-sm); color: var(--color-text-muted); }
 .archive-entries { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-2); }
+
+.tabs {
+    margin-bottom: var(--space-4);
+}
 </style>

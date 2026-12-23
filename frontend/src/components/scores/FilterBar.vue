@@ -137,35 +137,6 @@ function clearFilters() {
   color: var(--color-text-primary);
 }
 
-.seg {
-  display: inline-flex;
-  background: var(--color-bg-card);
-  border-radius: var(--radius-md);
-  padding: 3px;
-}
-
-.seg button {
-  display: inline-flex;
-  align-items: center;
-  height: 34px;
-  padding: 0 var(--space-4);
-  border-radius: 6px;
-  color: var(--color-text-secondary);
-  font-weight: var(--font-weight-medium);
-  font-size: var(--font-size-sm);
-  cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
-}
-
-.seg button:hover {
-  color: var(--color-text-primary);
-}
-
-.seg button[aria-pressed="true"] {
-  background: var(--color-bg-tertiary);
-  color: var(--color-text-primary);
-}
-
 @media (max-width: 768px) {
   .filter-bar {
     width: 100%;

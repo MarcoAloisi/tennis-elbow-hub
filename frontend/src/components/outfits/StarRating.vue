@@ -53,22 +53,23 @@ function starClass(star: number) {
 
 .stars {
   display: flex;
-  gap: 2px;
 }
 
 .star-btn {
   background: none;
   border: none;
   padding: 0;
-  font-size: 1.1rem;
+  min-width: 24px;
+  min-height: 24px;
+  font-size: var(--font-size-base);
   line-height: 1;
-  color: var(--color-border);
+  color: var(--color-text-muted);
   cursor: default;
   transition: color 0.1s;
 }
 
 .star-btn.filled {
-  color: #f59e0b;
+  color: var(--color-warning);
 }
 
 .stars.interactive .star-btn {
@@ -77,7 +78,7 @@ function starClass(star: number) {
 
 .stars.interactive .star-btn:hover,
 .stars.interactive .star-btn.filled {
-  color: #f59e0b;
+  color: var(--color-warning);
 }
 
 .rating-meta {

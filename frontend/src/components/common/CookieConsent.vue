@@ -1,56 +1,27 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
+import { acceptCookies, bannerOpen, initConsent, rejectCookies } from '@/utils/consent'
 
-const CONSENT_KEY = 'cookie_consent'
-const visible = ref(false)
-
-onMounted(() => {
-  const consent = localStorage.getItem(CONSENT_KEY)
-  if (!consent) {
-    visible.value = true
-  }
-})
-
-const acceptAll = () => {
-  localStorage.setItem(CONSENT_KEY, 'accepted')
-  visible.value = false
-}
-
-const rejectNonEssential = () => {
-  localStorage.setItem(CONSENT_KEY, 'rejected')
-  visible.value = false
-
-  // Disable Google Analytics
-  window['ga-disable-G-XXXXXXXXXX'] = true
-
-  // Remove GA cookies
-  document.cookie.split(';').forEach((c) => {
-    const name = c.trim().split('=')[0]
-    if (name.startsWith('_ga') || name.startsWith('_gid')) {
-      document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/;domain=.${window.location.hostname}`
-      document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`
-    }
-  })
-}
+onMounted(initConsent)
 </script>
 
 <template>
   <Transition name="consent-slide">
-    <div v-if="visible" class="cookie-consent" role="dialog" aria-label="Cookie consent">
+    <div v-if="bannerOpen" id="cookie-consent" class="cookie-consent" role="dialog" aria-label="Cookie consent" tabindex="-1">
       <div class="consent-content">
         <div class="consent-text">
           <p>
-            We use cookies for analytics (Google Analytics) and advertising (Google AdSense)
-            to improve your experience. See our
+            If you accept, we load Google Analytics to count visits and Google Ads and AdSense
+            for advertising. They set cookies. See our
             <RouterLink to="/privacy-policy">Privacy Policy</RouterLink> for details.
           </p>
         </div>
         <div class="consent-actions">
-          <button class="btn-reject" @click="rejectNonEssential">
+          <button class="btn btn-secondary" @click="rejectCookies">
             Essential only
           </button>
-          <button class="btn-accept" @click="acceptAll">
+          <button class="btn btn-primary" @click="acceptCookies">
             Accept all
           </button>
         </div>
@@ -86,7 +57,7 @@ const rejectNonEssential = () => {
 .consent-text p {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
-  line-height: 1.5;
+  line-height: var(--line-height-normal);
   margin: 0;
 }
 
@@ -100,41 +71,6 @@ const rejectNonEssential = () => {
   display: flex;
   gap: var(--space-2);
   flex-shrink: 0;
-}
-
-.btn-accept,
-.btn-reject {
-  min-height: 40px;
-  padding: 0 var(--space-5);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast), transform 100ms;
-  white-space: nowrap;
-}
-
-.btn-accept:active,
-.btn-reject:active {
-  transform: translateY(1px);
-}
-
-.btn-accept {
-  background: var(--color-brand-primary);
-  color: var(--color-text-inverse);
-}
-
-.btn-accept:hover {
-  filter: brightness(1.08);
-}
-
-.btn-reject {
-  background: var(--color-bg-tertiary);
-  color: var(--color-text-primary);
-}
-
-.btn-reject:hover {
-  filter: brightness(1.15);
 }
 
 .consent-slide-enter-active,
@@ -161,10 +97,11 @@ const rejectNonEssential = () => {
   .consent-actions {
     width: 100%;
   }
+}
 
-  .btn-accept,
-  .btn-reject {
-    flex: 1;
-  }
+/* Refusing must stand out as much as accepting: the banner already uses the default button tone. */
+.btn-secondary {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border-hover);
 }
 </style>
