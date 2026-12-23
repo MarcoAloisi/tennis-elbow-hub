@@ -69,10 +69,13 @@ async function requestAnalysis() {
   }
 }
 
-// Kept formatContent but simplified since sections are now handled natively
+// The result goes into v-html. The model repeats player names, which whoever wrote
+// the match log controls, so its text is escaped before any tag is added.
+const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 
 function formatContent(text: string): string {
   return text
+    .replace(/[&<>"]/g, (char) => HTML_ESCAPES[char])
     // Remove isolated ** on their own lines (which AI sometimes outputs to wrap sections)
     .replace(/^\s*\*\*\s*$/gm, '')
     // Remove stray ** at the very start or end of the text block
