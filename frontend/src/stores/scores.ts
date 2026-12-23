@@ -62,7 +62,7 @@ export interface GameServer {
     give_up_rate: number
     reputation: number
     surface_name: string
-    creation_time_ms: number
+    creation_time_ms: number // in seconds, despite the name
     is_started: boolean
     // Live win probability {p1, p2} — singles matches only; null for
     // doubles, bot opponents, or matches with 0 ELO on either side.

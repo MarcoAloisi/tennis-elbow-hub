@@ -51,9 +51,9 @@ onUnmounted(() => {
 const matchDuration = computed(() => {
   if (!props.server.creation_time_ms || !props.server.is_started) return null
   
-  // Sanity check: creation_time_ms should be a Unix timestamp in milliseconds
-  // A valid timestamp for 2020+ would be > 1577836800000 (Jan 1, 2020)
-  const creationTime = props.server.creation_time_ms
+  // The feed sends creation_time_ms in seconds, despite its name. Convert only
+  // here: the backend hashes the raw value into match_id.
+  const creationTime = props.server.creation_time_ms * 1000
   const minValidTimestamp = 1577836800000 // Jan 1, 2020 in ms
   
   // If it's too small, it's likely not a Unix timestamp - skip display
