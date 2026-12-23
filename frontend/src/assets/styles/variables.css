@@ -88,6 +88,9 @@
   --color-win: #84cc16;
   --color-loss: #f59e0b;
 
+  /* Break point on the live court. Set and match points use the brand lime. */
+  --color-break-point: #FFC766;
+
   /* Typography */
   --font-body: 'Inter', system-ui, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;

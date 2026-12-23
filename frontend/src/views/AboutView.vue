@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
-import MatchCard from '@/components/scores/MatchCard.vue'
+import { RouterLink } from 'vue-router'
+import CourtAssembly from '@/components/court/CourtAssembly.vue'
 import { useScoresStore } from '@/stores/scores'
 
-const router = useRouter()
 const store = useScoresStore()
 
 // Fetched on the client only, so the prerendered page ships without a stale board.
@@ -13,100 +12,90 @@ onMounted(() => {
 })
 
 const liveMatches = computed(() => store.servers.filter((s) => s.is_started))
-const heroMatches = computed(() => liveMatches.value.slice(0, 3))
-
-function openLive() {
-  router.push('/live')
-}
 </script>
 
 <template>
   <div class="about-view">
-    <!-- Hero Section -->
-    <section class="hero">
-      <div class="hero-copy">
-        <h1>Tennis Elbow 4 online matches, live.</h1>
-        <p class="hero-subtitle">
-          Follow the XKT, WTSL and Vanilla boards as they play, upload your match logs for a
-          full breakdown, and find the tour that fits your game.
-        </p>
-        <div class="hero-actions">
-          <RouterLink to="/live" class="btn btn-primary btn-lg">Open live scores</RouterLink>
-          <RouterLink to="/analysis" class="btn btn-secondary btn-lg">Analyze a match log</RouterLink>
+    <!-- The court builds itself up beside this text as the page scrolls -->
+    <div class="court-track">
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="hero-copy">
+          <h1>Tennis Elbow 4 online matches, live.</h1>
+          <p class="hero-subtitle">
+            Follow the XKT, WTSL and Vanilla boards as they play, upload your match logs for a
+            full breakdown, and find the tour that fits your game.
+          </p>
+          <div class="hero-actions">
+            <RouterLink to="/live" class="btn btn-primary btn-lg">Open live scores</RouterLink>
+            <RouterLink to="/analysis" class="btn btn-secondary btn-lg">Analyze a match log</RouterLink>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div v-if="heroMatches.length" class="hero-board" aria-label="Matches playing now">
-        <MatchCard
-          v-for="server in heroMatches"
-          :key="server.match_id"
-          :server="server"
-          @select-player="openLive"
-          @open-match-detail="openLive"
-        />
-      </div>
-    </section>
+      <CourtAssembly />
 
-    <!-- Destinations -->
-    <section class="destinations" aria-labelledby="destinations-heading">
-      <h2 id="destinations-heading">What you can do here</h2>
-      <ul>
-        <li>
-          <RouterLink to="/live" class="destination">
-            <span class="destination-title">Live scores</span>
-            <span class="destination-text">
-              Watch Tennis Elbow 4 online matches unfold in real time. The WebSocket-powered
-              scoreboard updates every few seconds, showing player names, ELO ratings, match
-              scores, surfaces, and tournament details. Filter by surface, search by player
-              name, track the most active players, view daily matches played, and see
-              today's match statistics at a glance.
-            </span>
-            <span class="destination-meta">
-              <template v-if="liveMatches.length"><i class="dot"></i>{{ liveMatches.length }} playing now</template>
-              <template v-else>Open board</template>
-            </span>
-          </RouterLink>
-        </li>
-        <li>
-          <RouterLink to="/analysis" class="destination">
-            <span class="destination-title">Match log analysis</span>
-            <span class="destination-text">
-              Upload your Tennis Elbow 4 HTML match logs and get AI-powered match review
-              analysis with detailed statistical breakdowns. Explore historical data charts,
-              view radar charts comparing power, serve accuracy, net game, consistency,
-              pressure points, and stamina. Analyze head-to-head records, filter by opponent,
-              surface, or tournament, and track your improvement over time with win rate
-              calculations.
-            </span>
-            <span class="destination-meta">Upload logs</span>
-          </RouterLink>
-        </li>
-        <li>
-          <RouterLink to="/online-tours" class="destination">
-            <span class="destination-title">Online tours</span>
-            <span class="destination-text">
-              Stay informed about the competitive Tennis Elbow 4 scene. Browse online tours
-              like XKT and WTSL, check tournament schedules, read the rules, and connect with
-              the community. Upload WTSL tour CSV files to see player rankings, statistical
-              leaders, and complete match histories.
-            </span>
-            <span class="destination-meta">XKT and WTSL</span>
-          </RouterLink>
-        </li>
-        <li>
-          <RouterLink to="/guides" class="destination">
-            <span class="destination-title">Guides</span>
-            <span class="destination-text">
-              Learn the ropes with curated video tutorials for Tennis Elbow 4 online play.
-              Whether you're a newcomer setting up your first online match or an experienced
-              player looking for advanced strategies, the guide collection has something for
-              every level.
-            </span>
-            <span class="destination-meta">Read and watch</span>
-          </RouterLink>
-        </li>
-      </ul>
-    </section>
+      <!-- Destinations -->
+      <section class="destinations" aria-labelledby="destinations-heading">
+        <h2 id="destinations-heading">What you can do here</h2>
+        <ul>
+          <li>
+            <RouterLink to="/live" class="destination">
+              <span class="destination-title">Live scores</span>
+              <span class="destination-text">
+                Watch Tennis Elbow 4 online matches unfold in real time. The WebSocket-powered
+                scoreboard updates every few seconds, showing player names, ELO ratings, match
+                scores, surfaces, and tournament details. Filter by surface, search by player
+                name, track the most active players, view daily matches played, and see
+                today's match statistics at a glance.
+              </span>
+              <span class="destination-meta">
+                <template v-if="liveMatches.length"><i class="dot"></i>{{ liveMatches.length }} playing now</template>
+                <template v-else>Open board</template>
+              </span>
+            </RouterLink>
+          </li>
+          <li>
+            <RouterLink to="/analysis" class="destination">
+              <span class="destination-title">Match log analysis</span>
+              <span class="destination-text">
+                Upload your Tennis Elbow 4 HTML match logs and get AI-powered match review
+                analysis with detailed statistical breakdowns. Explore historical data charts,
+                view radar charts comparing power, serve accuracy, net game, consistency,
+                pressure points, and stamina. Analyze head-to-head records, filter by opponent,
+                surface, or tournament, and track your improvement over time with win rate
+                calculations.
+              </span>
+              <span class="destination-meta">Upload logs</span>
+            </RouterLink>
+          </li>
+          <li>
+            <RouterLink to="/online-tours" class="destination">
+              <span class="destination-title">Online tours</span>
+              <span class="destination-text">
+                Stay informed about the competitive Tennis Elbow 4 scene. Browse online tours
+                like XKT and WTSL, check tournament schedules, read the rules, and connect with
+                the community. Upload WTSL tour CSV files to see player rankings, statistical
+                leaders, and complete match histories.
+              </span>
+              <span class="destination-meta">XKT and WTSL</span>
+            </RouterLink>
+          </li>
+          <li>
+            <RouterLink to="/guides" class="destination">
+              <span class="destination-title">Guides</span>
+              <span class="destination-text">
+                Learn the ropes with curated video tutorials for Tennis Elbow 4 online play.
+                Whether you're a newcomer setting up your first online match or an experienced
+                player looking for advanced strategies, the guide collection has something for
+                every level.
+              </span>
+              <span class="destination-meta">Read and watch</span>
+            </RouterLink>
+          </li>
+        </ul>
+      </section>
+    </div>
 
     <!-- What is TE4 Section -->
     <section class="about-te4">
@@ -206,15 +195,7 @@ function openLive() {
 
 /* Hero */
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-  gap: var(--space-12);
-  align-items: center;
   padding: var(--space-12) 0 var(--space-6);
-}
-
-.hero:not(:has(.hero-board)) {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 .hero h1 {
@@ -239,19 +220,6 @@ function openLive() {
   flex-wrap: wrap;
   align-items: center;
   margin-top: var(--space-8);
-}
-
-.hero-board {
-  display: grid;
-  gap: var(--space-4);
-}
-
-.hero-board > :nth-child(2) {
-  margin-left: var(--space-8);
-}
-
-.hero-board > :nth-child(3) {
-  margin-left: var(--space-16);
 }
 
 /* Destinations */
@@ -407,15 +375,58 @@ function openLive() {
 }
 
 /* Responsive */
+/* The tall rows are the distance the court needs to build itself */
+@media (min-width: 1025px) {
+  .court-track {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: var(--space-8);
+    margin-top: calc(var(--space-6) * -1);
+  }
+
+  .hero {
+    grid-area: 1 / 1;
+    display: grid;
+    align-content: center;
+    min-height: calc(92svh - 60px);
+  }
+
+  .court-assembly {
+    grid-area: 1 / 2 / span 2;
+  }
+
+  .destinations {
+    grid-area: 2 / 1;
+    margin-top: 0;
+    padding-bottom: 30svh;
+  }
+
+  .destinations li {
+    min-height: 40svh;
+  }
+
+  .destination {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .destination-text {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
 @media (max-width: 1024px) {
   .hero {
-    grid-template-columns: 1fr;
-    gap: var(--space-8);
     padding-top: var(--space-6);
   }
 
-  .hero-board > :nth-child(n) {
-    margin-left: 0;
+  .destinations {
+    margin-top: var(--space-6);
+  }
+
+  .destinations li {
+    min-height: 34svh;
   }
 }
 

@@ -1,16 +1,21 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import tournaments from '@/data/tournaments.json'
+import { Maximize2 } from 'lucide-vue-next'
 import { apiUrl } from '@/config/api'
+import { surfaceOf } from '@/utils/surface'
 
 const props = defineProps({
   server: {
     type: Object,
     required: true
-  }
+  },
+  // Replaces LIVE, e.g. "Replay".
+  status: { type: String, default: '' },
+  // Makes the whole card a button that puts the match on the live court.
+  courtButton: { type: Boolean, default: false }
 })
 
-const emit = defineEmits(['select-player', 'open-match-detail'])
+const emit = defineEmits(['select-player', 'open-match-detail', 'show-on-court'])
 
 const isSinglesMatch = computed(() => {
   const mode = (props.server.game_info?.mode_display || '').toLowerCase()
@@ -73,44 +78,9 @@ const matchDuration = computed(() => {
 })
 
 
-// ============ SURFACE DETECTION ============
-const surfaceInfo = computed(() => {
-  const surfaceName = props.server.surface_name || ''
-  const nameLower = surfaceName.toLowerCase()
-  
-  // Check all tournament categories
-  const allTournaments = {
-    ...tournaments.grandSlams,
-    ...tournaments.masters1000,
-    ...tournaments.atp500,
-    ...tournaments.atp250,
-    ...tournaments.atpFinals,
-    ...tournaments.challengers
-  }
-  
-  // Try to find a matching tournament
-  for (const [tourName, surface] of Object.entries(allTournaments)) {
-    if (nameLower.includes(tourName.toLowerCase())) {
-      return { surface }
-    }
-  }
-  
-  // Fallback: check keywords
-  for (const [surface, keywords] of Object.entries(tournaments.keywords || {})) {
-    for (const kw of keywords) {
-      if (nameLower.includes(kw.toLowerCase())) {
-        return { surface }
-      }
-    }
-  }
-  
-  // The backend files unlisted tournaments under hard court. It passes through
-  // any other name it cannot identify.
-  return { surface: props.server.surface_display === 'Hard Court' ? 'hard' : 'unknown' }
-})
-
+const surface = computed(() => surfaceOf(props.server))
 const surfaceLabel = computed(() => {
-  const label = surfaceInfo.value.surface
+  const label = surface.value
   if (label === 'unknown' && props.server.surface_display) return props.server.surface_display
   return label.charAt(0).toUpperCase() + label.slice(1)
 })
@@ -280,16 +250,17 @@ const isOnlineMode = computed(() => {
 </script>
 
 <template>
-  <article class="match-card" :class="{ 'is-live': server.is_started }">
+  <article class="match-card" :class="{ 'is-live': server.is_started, selectable: courtButton && server.is_started }">
     <!-- Header -->
     <div class="match-header">
-      <span v-if="server.is_started" class="state state-live"><i class="live-dot"></i>LIVE</span>
+      <span v-if="status" class="state state-wait">{{ status }}</span>
+      <span v-else-if="server.is_started" class="state state-live"><i class="live-dot"></i>LIVE</span>
       <span v-else class="state state-wait">Waiting</span>
 
       <span v-if="tournamentDisplay" class="tournament">{{ tournamentDisplay }}</span>
       <span v-else class="tournament">{{ surfaceDisplay }}</span>
 
-      <span class="surface" :class="`surface-${surfaceInfo.surface}`">
+      <span class="surface" :class="`surface-${surface}`">
         <i class="surface-chip"></i>{{ surfaceLabel }}
       </span>
     </div>
@@ -438,6 +409,15 @@ const isOnlineMode = computed(() => {
       <span v-if="modDisplay" class="footer-tag">{{ modDisplay }}</span>
       <span v-if="setsDisplay" class="footer-tag">{{ setsDisplay }}</span>
 
+      <button
+        v-if="courtButton && server.is_started"
+        type="button"
+        class="game-log-btn court-btn"
+        :aria-label="`Show on court: ${server.match_name}`"
+        @click="emit('show-on-court', server.match_id)"
+      >
+        <Maximize2 :size="14" aria-hidden="true" />Show on court
+      </button>
       <button
         v-if="isSinglesMatch && server.is_started"
         type="button"
@@ -860,5 +840,60 @@ button.player-name.clickable:focus-visible {
 .game-log-btn:focus-visible {
   color: var(--color-brand-primary);
   background: var(--color-bg-hover);
+}
+
+/* The court button stretches over the whole card. Names, win probability and Game log stay above it. */
+.selectable {
+  position: relative;
+}
+
+.selectable .player-name.clickable,
+.selectable .win-probability-trigger,
+.selectable .game-log-btn:not(.court-btn) {
+  position: relative;
+  z-index: 1;
+}
+
+.selectable:hover .points-column.has-points {
+  background: var(--color-bg-hover);
+}
+
+.selectable .court-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: calc(var(--space-2) * -1);
+  color: var(--color-text-primary);
+  background: transparent;
+  outline-color: transparent !important; /* the focus ring goes around the card */
+}
+
+.court-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  transition: border-color var(--transition-fast);
+}
+
+.court-btn:hover::after {
+  border-color: var(--color-brand-primary);
+}
+
+.court-btn:focus-visible::after {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+
+/* Tags on the first line, both buttons on the second. */
+.selectable .match-footer::before {
+  content: '';
+  order: 1;
+  flex-basis: 100%;
+}
+
+.selectable .game-log-btn {
+  order: 2;
 }
 </style>

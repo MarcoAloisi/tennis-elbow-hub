@@ -53,6 +53,7 @@ yarn-error.log*
 
 # Build outputs
 frontend/dist/
+tools/court/out/
 *.local
 
 # Logs

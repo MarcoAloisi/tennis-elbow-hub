@@ -78,6 +78,7 @@ npm run test         # vitest
 - **`composables/`** — view-local encapsulated logic (`useWebSocket`, `useAdminPlayers`, etc.).
 - **`views/`** — page components.
 - **`components/`** — reusable UI.
+- **`components/court/`** — 3D court of the featured match (`/live` and home). `state.ts` turns the live score into what is shown, `scene.ts` draws it with three.js (browser only, lazy chunk), `useFeaturedMatch.ts` picks the match or replays the last one. Assets come from `tools/court/` (Blender + `pack.mjs`). A build with `VITE_COURT_DEBUG=1` exposes `window.__court.read()` to check the drawing against the feed.
 
 ### Data flow
 

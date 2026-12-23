@@ -146,7 +146,7 @@ Line heights: 1.25, 1.5, 1.75. Letter spacing: `tight` for large titles, `wide` 
 
 ## Elevation & Depth
 
-Flat. Only floating layers (menus, modals, toasts, cookie and promo cards) use `--shadow-lg` or `--shadow-xl`.
+Flat, except inside the live court. Only floating layers (menus, modals, toasts, cookie and promo cards) use `--shadow-lg` or `--shadow-xl`.
 
 ## Shapes
 
@@ -160,9 +160,22 @@ Flat. Only floating layers (menus, modals, toasts, cookie and promo cards) use `
 - **Filter panel:** `.filters-bar` with `.filter-group`, `.filter-label`, `.filter-input`, `.filter-select`, `.filter-pair`.
 - **Account pages:** `.auth-page`, `.auth-card`, `.auth-links`.
 - **Focus:** a global 2px accent outline (`base.css`).
-- **Scoreboard match card (signature):** status and court surface, players with ELO, sets and current point in a tonal box, win probability bar, footer with the game log button.
+- **Scoreboard match card (signature):** status and court surface, players with ELO, sets and current point in a tonal box, win probability bar, footer with the game log button. On `/live` the whole card is a button that puts the match on court: one real button stretched over the card, with names, win probability and Game log above it.
+- **Live court (signature):** one match drawn as a 3D court (`frontend/src/components/court/`). It is the only realistic, lit piece in a flat interface, so there is one per page. See below.
 
 Known exceptions with their own controls: the set tabs in `MatchDetailModal`, the bracket set buttons, the guide editor toolbar and the admin tables.
+
+## Live court
+
+- **It is a scoreboard, not a match broadcast.** Everything on it comes from the feed: surface, points on the floor, who serves and into which box, break, set and match points. No players, shots or ball flight: the feed does not carry them.
+- **Meaning of the light:** the half of the player with the big point lights up and the other half dims, more for set and match points. Break point is amber (`--color-break-point`), set and match point are lime.
+- **Unknown surface:** grey court. Never guess hard.
+- **On `/live`** it sits above the list, 324px tall (436px on phones, score first and court under it). The results must stay in the first screen.
+- **On the home page** it builds itself as the page scrolls. The scroll itself is never taken over.
+- **Motion:** only when the score changes, plus a slight camera shift that follows the mouse. It draws nothing when idle or off screen.
+- **Fallback:** a still with the same names, points and notes when there is no WebGL or the visitor prefers reduced motion.
+- **Weight:** three.js loads after the scoreboard, in its own chunk. Heights are reserved in the prerendered page, so nothing moves.
+- **Sources:** `tools/court/court.py` (Blender) and `pack.mjs`. All modelled here from ITF measures; do not use models or textures from the game without ManaGames' permission.
 
 ## Do's and Don'ts
 

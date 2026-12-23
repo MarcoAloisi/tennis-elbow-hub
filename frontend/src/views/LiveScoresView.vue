@@ -9,7 +9,7 @@ import { useModalAccessibility } from '@/composables/useModalAccessibility'
 import { wsUrl } from '@/config/api'
 import MatchCard from '@/components/scores/MatchCard.vue'
 import FilterBar from '@/components/scores/FilterBar.vue'
-import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
+import CourtStage from '@/components/court/CourtStage.vue'
 import ErrorAlert from '@/components/common/ErrorAlert.vue'
 import MonthlyOverview from '@/components/scores/MonthlyOverview.vue'
 import PlayerDetailsModal from '@/components/players/PlayerDetailsModal.vue'
@@ -36,6 +36,24 @@ const modTotals = computed(() =>
       title: `1 set ${(m as any).bo1}, Bo3 ${(m as any).bo3}, Bo5 ${(m as any).bo5}`,
     })),
 )
+
+// The match on court leaves the list, so it is not shown twice.
+const onCourt = ref<string | null>(null)
+const stage = ref<InstanceType<typeof CourtStage> | null>(null)
+const listed = computed(() => store.filteredServers.filter((s) => s.match_id !== onCourt.value))
+const isFiltered = computed(() => !!(store.filters.searchQuery || store.filters.surface || store.filters.startedOnly))
+
+function showOnCourt(matchId: string) {
+  onCourt.value = matchId
+  // The card that had the focus is gone. On phones the court may be off screen.
+  const el: HTMLElement | undefined = stage.value?.$el
+  el?.focus({ preventScroll: true })
+  el?.scrollIntoView({
+    block: 'nearest',
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+  })
+}
+
 const showSignupPrompt = ref(false)
 const signupPlayerName = ref('')
 
@@ -155,32 +173,33 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
         @dismiss="store.clearError()"
       />
 
-      <div v-if="store.isLoading && !store.servers.length" class="loading-state">
-        <LoadingSpinner size="lg" />
-        <p>Loading matches...</p>
-      </div>
+      <CourtStage
+        ref="stage"
+        v-model="onCourt"
+        class="stage"
+        @select-player="onSelectPlayer"
+        @open-match-detail="detail = $event"
+      />
 
-      <div
-        v-else-if="!store.filteredServers.length"
-        class="empty-state"
-      >
+      <!-- Keeps what follows below the fold until the matches arrive -->
+      <div v-if="store.isLoading && !store.fetchedAt" class="matches-placeholder"></div>
+
+      <div v-if="isFiltered && !store.filteredServers.length" class="empty-state">
         <div class="empty-icon-wrapper">
           <Activity class="empty-icon" :size="40" :stroke-width="1.5" />
         </div>
         <h3>No matches found</h3>
-        <p v-if="store.filters.searchQuery || store.filters.surface || store.filters.startedOnly">
-          Try adjusting your filters
-        </p>
-        <p v-else>
-          No live matches at the moment. Check back later!
-        </p>
+        <p>Try adjusting your filters</p>
       </div>
 
-      <div v-else class="matches-grid">
+      <p v-if="listed.some((s) => s.is_started)" class="court-hint">Select a live match to show it on the court.</p>
+      <div v-if="listed.length" class="matches-grid">
         <MatchCard
-          v-for="server in store.filteredServers"
+          v-for="server in listed"
           :key="server.match_id"
           :server="server"
+          court-button
+          @show-on-court="showOnCourt"
           @select-player="onSelectPlayer"
           @open-match-detail="detail = $event"
         />
@@ -196,6 +215,8 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
         <h2 id="how-heading">How the board works</h2>
         <p class="intro-text">
           Matches update live over WebSocket, so the page needs no refresh. Each card shows ELO, surface, score, and duration.
+          The court at the top shows one match large: the points on the floor, who serves and into which box, and
+          break, set and match points. It picks the tensest match until you select one.
           The win probability bar updates as the match plays out. Click it for head-to-head form, or click a
           player's name for their full match history.
         </p>
@@ -310,14 +331,18 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
   margin-bottom: var(--space-4);
 }
 
-.loading-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-16);
-  gap: var(--space-4);
-  color: var(--color-text-muted);
+.stage {
+  margin-bottom: var(--space-4);
+}
+
+.matches-placeholder {
+  height: 70svh;
+}
+
+.court-hint {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
 }
 
 .empty-state {
@@ -383,11 +408,19 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
 @media (max-width: 768px) {
 
   .matches-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .conn {
     margin-left: 0;
+  }
+}
+
+/* The totals wrap onto a third line once they load. */
+@media (max-width: 480px) {
+  .finding {
+    min-height: 85px;
+    align-content: start;
   }
 }
 </style>
