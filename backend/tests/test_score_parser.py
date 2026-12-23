@@ -63,6 +63,12 @@ def test_advantage_is_case_insensitive():
     assert parse_live_state("0/0 -- AD:40", 6).is_tiebreak is False
 
 
+def test_french_advantage_token():
+    """The live feed also sends advantage as 'AV' (French "avantage")."""
+    assert parse_live_state("0/0 -- AV:40•", 6).current_points_numeric == (4, 3)
+    assert parse_live_state("0/0 -- 40:AV•", 6).current_points_numeric == (3, 4)
+
+
 def test_tiebreak_point_counts_as_raw_ints():
     state = parse_live_state("6/6 -- 3:5•", 6)
     assert state.is_tiebreak is True
