@@ -52,6 +52,13 @@ export default defineConfig(({ mode }) => {
         rewrites = spaRewrites(paths, routes)
         return [...PRERENDERED_ROUTES.map((r) => r.path), ...guidePaths, NOT_FOUND_PATH]
       },
+      // Vue swallows errors thrown in onServerPrefetch, so an API that is down
+      // during the build would publish guides without their text.
+      onPageRendered(route, html) {
+        const content = route === '/guides' ? 'guide-card' : route.startsWith('/guides/') ? 'article-title' : ''
+        if (!html.includes(content)) throw new Error(`${route} was prerendered without its content`)
+        return html
+      },
       onFinished() {
         const dist = resolve(__dirname, 'dist')
         writeFileSync(resolve(dist, 'sitemap.xml'), renderSitemap(sitemap))

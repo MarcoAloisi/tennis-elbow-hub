@@ -13,7 +13,7 @@ const emit = defineEmits<{ rate: [value: number] }>()
 const hovered = ref<number | null>(null)
 
 function activeStars() {
-  return hovered.value ?? props.userRating ?? 0
+  return hovered.value ?? props.userRating ?? Math.round(props.avgRating ?? 0)
 }
 
 function starClass(star: number) {
