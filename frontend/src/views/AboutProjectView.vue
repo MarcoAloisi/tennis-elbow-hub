@@ -45,6 +45,14 @@ import { RouterLink } from 'vue-router'
             each credited to its uploader.
           </li>
           <li>
+            <strong>The players on the live court</strong> act out the real score: who
+            serves, from which side and who wins each point. The rally in between is a
+            recreation. Their serve is adapted from
+            <a href="https://doi.org/10.15125/BATH-01454" target="_blank" rel="noopener noreferrer">motion capture data</a>
+            by G. Durlind, U. Martinez-Hernandez and T. Assaf, University of Bath (2025), used under
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+          </li>
+          <li>
             <strong>Tour information</strong> covers the community-run XKT and WTSL
             tours and links to their official channels.
           </li>

@@ -4,7 +4,8 @@ import {
   RepeatWrapping, Scene, ShaderMaterial, SphereGeometry, SRGBColorSpace, Texture, TextureLoader, Vector2, Vector3, WebGLRenderer,
 } from 'three'
 import type { Surface } from '@/utils/surface'
-import type { CourtState, Side } from './state'
+import type { CourtState, PointEvent, Side } from './state'
+import type { Players } from './players'
 import propsUrl from './assets/props.bin?url'
 
 const TEXTURES = import.meta.glob<string>('./assets/textures/*.webp', { eager: true, query: '?url', import: 'default' })
@@ -42,6 +43,8 @@ export interface SceneOptions {
   light?: boolean
   /** Build the court piece by piece with `assemble(0..1)`. */
   assembly?: boolean
+  /** Two players act out the match. Called when they are on court. */
+  onPlayers?: () => void
   onFail: () => void
 }
 
@@ -51,7 +54,7 @@ const linear = (t: number) => t
 const span = (p: number, from: number, to: number) => Math.min(1, Math.max(0, (p - from) / (to - from)))
 
 export async function createScene(canvas: HTMLCanvasElement, options: SceneOptions) {
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' })
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, stencil: true, powerPreference: 'low-power' })
   renderer.setClearColor(0, 0)
   const scene = new Scene()
   const camera = new PerspectiveCamera(22, 1, 5, 400)
@@ -245,6 +248,30 @@ export async function createScene(canvas: HTMLCanvasElement, options: SceneOptio
     scene.add(lines)
   }
 
+  // --- players: they come after the court, in their own file ---
+  let actors: Players | null = null
+  let paused = false
+  let lastFrame = 0
+  if (options.onPlayers) {
+    import('./players').then(({ createPlayers }) => {
+      if (destroyed) return
+      actors = createPlayers({
+        light: LIGHT, lights: light, output: OUTPUT, camera, small: options.light,
+        onPoint: () => { if (state) showScore(state) },
+      })
+      scene.add(actors.group)
+      serve.visible = false // the server has the ball now
+      options.onPlayers!()
+      if (state?.matchId && state.readable && !flipping) {
+        actors.enter(state, doubles)
+        fadeIn()
+      }
+    }).catch((e) => console.error('Court players:', e)) // the scoreboard court works without them
+  }
+  let doubles = false
+  const fadeIn = () => animate('players', 450, (t) => actors?.fade(t))
+  const acting = () => !!actors && !paused && !!state?.matchId && !flipping
+
   // --- drawing on demand: nothing moves, nothing is drawn ---
   interface Tween { id: string; start: number; ms: number; step: (t: number) => void; ease: (t: number) => number; done?: () => void }
   let tweens: Tween[] = []
@@ -271,6 +298,13 @@ export async function createScene(canvas: HTMLCanvasElement, options: SceneOptio
   }
   function draw(now: number) {
     raf = 0
+    // The players do not need every picture the screen can show.
+    if (acting()) {
+      const wait = 1000 / (tweens.length ? 60 : options.light ? 30 : 60) // more is not seen, and costs battery
+      if (now - lastFrame < wait - 3) { raf = requestAnimationFrame(draw); return }
+      actors!.update(((now - lastFrame) / 1000) * (1 / speed()))
+    }
+    lastFrame = now
     for (const tween of [...tweens]) {
       const t = Math.min(1, Math.max(0, (now - tween.start) / tween.ms))
       tween.step(tween.ease(t))
@@ -286,7 +320,7 @@ export async function createScene(canvas: HTMLCanvasElement, options: SceneOptio
     }
     renderer.render(scene, camera)
     frames++
-    if (tweens.length || !look.equals(lookTarget)) requestDraw()
+    if (tweens.length || !look.equals(lookTarget) || acting()) requestDraw()
   }
 
   // --- camera: the slab always fits whole ---
@@ -471,6 +505,10 @@ export async function createScene(canvas: HTMLCanvasElement, options: SceneOptio
       setLights(ms, last)
       setPoints(last)
       setServe(last)
+      if (actors && last.matchId && last.readable) {
+        actors.enter(last, doubles)
+        fadeIn()
+      }
     }
     if (!floor.material.uniforms.uMap.value) {
       setGround(next.surface, map)
@@ -481,6 +519,7 @@ export async function createScene(canvas: HTMLCanvasElement, options: SceneOptio
     u.uGreyA.value = floor.material.uniforms.uGrey.value
     u.uB.value = map
     u.uGreyB.value = next.surface === 'unknown' ? 1 : 0
+    animate('players', 200, (t) => actors?.fade(1 - t), linear, () => actors?.leave())
     setPoints(null, 90)
     setServe(null)
     setLights(300, null)
@@ -578,19 +617,42 @@ export async function createScene(canvas: HTMLCanvasElement, options: SceneOptio
   document.addEventListener('visibilitychange', requestDraw)
   resize()
 
+  function showScore(next: CourtState) {
+    setLights(next.pressure ? 500 : 350, next)
+    setPoints(next)
+    setServe(next)
+  }
+  // The painted score follows the ball, but never for longer than this.
+  let late: ReturnType<typeof setTimeout> | undefined
+
   return {
     assemble,
-    show(next: CourtState) {
+    /** Stops the players where they are. */
+    pause(value: boolean) {
+      paused = value
+      lastFrame = performance.now()
+      if (value && state) showScore(state)
+      requestDraw()
+    },
+    show(next: CourtState, point: { winner: Side | null; event: PointEvent } | null = null, isDoubles = false) {
       const before = state
+      doubles = isDoubles
       state = next
       if (flipping) {
         pending = next
         return
       }
       if (!before || before.matchId !== next.matchId || before.surface !== next.surface) return void changeCourt(next)
-      setLights(next.pressure ? 500 : 350, next)
-      setPoints(next)
-      setServe(next)
+      const readable = next.readable && !!next.matchId
+      if (actors && !paused && visible() && readable && before.readable) {
+        if (!point) return JSON.stringify(before) === JSON.stringify(next) ? undefined : (actors.next(next, null, 'point'), showScore(next))
+        clearTimeout(late)
+        late = setTimeout(() => state && !flipping && showScore(state), 1600 * speed())
+        return actors.next(next, point.winner, point.event)
+      }
+      showScore(next)
+      if (actors && !readable) actors.leave()
+      else if (actors && (point || !before.readable)) { actors.enter(next, doubles); actors.fade(1) }
     },
     /** A game or a set won: the winner's half brightens for a moment. */
     celebrate(side: Side, isSet: boolean) {
@@ -625,8 +687,10 @@ export async function createScene(canvas: HTMLCanvasElement, options: SceneOptio
       renderer.render(scene, camera)
       return canvas.toDataURL('image/webp', 0.86)
     },
+    actors: () => actors, // for debugging
     destroy() {
       destroyed = true
+      clearTimeout(late)
       cancelAnimationFrame(raf)
       resizeObserver.disconnect()
       viewObserver.disconnect()

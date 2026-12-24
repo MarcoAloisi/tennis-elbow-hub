@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { Pause, Play } from 'lucide-vue-next'
 import MatchCard from '@/components/scores/MatchCard.vue'
 import { useScoresStore, type MatchRef } from '@/stores/scores'
 import LiveCourt from './LiveCourt.vue'
@@ -27,7 +26,7 @@ function openMatchDetail(detail: MatchRef) {
 
 <template>
   <section class="court-stage" tabindex="-1" :aria-label="match ? `On court: ${match.match_name}` : 'Featured match'">
-    <LiveCourt class="court" :match="match" :loading="loading" :message="isFinal && replay?.result.winner ? `${replay.result.winner} won` : ''" />
+    <LiveCourt class="court" :match="match" :loading="loading" :message="isFinal && replay?.result.winner ? `${replay.result.winner} won` : ''" :paused="paused" :replay="isReplay" @toggle-pause="togglePause" />
     <div class="scorecard">
       <MatchCard
         v-if="match"
@@ -39,9 +38,6 @@ function openMatchDetail(detail: MatchRef) {
       />
       <p v-if="isReplay" class="stage-note">
         No live matches right now. This is the last one with a point log.
-        <button type="button" class="btn btn-secondary btn-sm" @click="togglePause">
-          <component :is="paused ? Play : Pause" :size="14" aria-hidden="true" />{{ paused ? 'Play' : 'Pause' }}
-        </button>
       </p>
       <p v-else-if="loading" class="stage-note">Loading matches…</p>
       <p v-else-if="!match && store.fetchedAt" class="stage-note">No live matches right now.</p>
@@ -98,15 +94,11 @@ function openMatchDetail(detail: MatchRef) {
   color: var(--color-text-secondary);
 }
 
-.stage-note .btn {
-  flex: none;
-}
-
 /* On phones the score comes first and the court goes under it. */
 @media (max-width: 960px) {
   .court-stage {
-    grid-template: minmax(246px, auto) 190px / minmax(0, 1fr);
-    min-height: 436px;
+    grid-template: minmax(250px, auto) 190px / minmax(0, 1fr);
+    min-height: 440px;
   }
 
   .scorecard {
@@ -122,8 +114,8 @@ function openMatchDetail(detail: MatchRef) {
 /* Every pixel here pushes the other matches down, so the card packs into fewer lines. */
 @media (max-width: 768px) {
   .court-stage {
-    grid-template-rows: minmax(207px, auto) 152px;
-    min-height: 359px;
+    grid-template-rows: minmax(211px, auto) 152px;
+    min-height: 363px;
   }
 
   .court-stage .scorecard :deep(.match-card) {
@@ -162,10 +154,6 @@ function openMatchDetail(detail: MatchRef) {
   /* Without "Singles" the rest fits beside the game log button. Doubles show four names anyway. */
   .scorecard :deep(.footer-tag:first-child) {
     display: none;
-  }
-
-  .scorecard :deep(.footer-tag:nth-child(2)::before) {
-    content: none;
   }
 }
 

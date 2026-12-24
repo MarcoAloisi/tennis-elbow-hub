@@ -95,6 +95,7 @@
   /* The two players: name marker, win probability bar and match charts */
   --color-player-1: #E4E8EB;
   --color-player-2: #D9B48A;
+  --color-log-player-2: #7DBDE8; /* the second player in the game log: seen on every court */
 
   /* Label over a picture (Video, Article, Male) and rating stars */
   --color-badge-bg: rgba(14, 17, 19, 0.92);

@@ -4,7 +4,7 @@ import { mostTense, pressureOf } from './state'
 import { lastReplay, type Replay } from './replay'
 
 const MIN_STAY_MS = 20_000
-const POINT_MS = 1600
+const POINT_MS = 6500 // time to serve, rally and win the point
 const FINAL_MS = 6000
 
 /** Which match is on court: the visitor's pick, else the most tense one, and the last match replayed when nothing is live. */
@@ -61,7 +61,7 @@ export function useFeaturedMatch() {
     const found = await lastReplay().catch(() => null)
     searching.value = false
     if (!found || unmounted || liveMatches.value.length) return
-    paused.value = matchMedia('(prefers-reduced-motion: reduce)').matches
+    paused.value ||= matchMedia('(prefers-reduced-motion: reduce)').matches
     frame.value = paused.value ? found.frames.length - 1 : found.start
     replay.value = found
     play()

@@ -23,7 +23,7 @@ export function useModalAccessibility(isOpen: import('vue').Ref<boolean>, { onCl
     let previousActiveElement: HTMLElement | Element | null = null
 
     function getFocusableElements(container: Element) {
-        return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTORS))
+        return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTORS)).filter((el) => el.tabIndex >= 0)
     }
 
     function handleKeyDown(event: KeyboardEvent) {

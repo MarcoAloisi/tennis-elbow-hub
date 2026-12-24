@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { Pause, Play } from 'lucide-vue-next'
 import type { GameServer } from '@/stores/scores'
 import type { CourtScene } from './scene'
-import { courtState, EMPTY_COURT, PRESSURE_LABEL, sideNames, type Side } from './state'
+import { courtState, EMPTY_COURT, lastPoint, PRESSURE_LABEL, sideNames, type Side } from './state'
 
 const props = defineProps<{
   match: GameServer | null
@@ -11,7 +12,11 @@ const props = defineProps<{
   /** From 0 to 1 the court builds itself up. Leave it out to show it built. */
   progress?: number
   message?: string
+  paused?: boolean
+  /** A finished match, point by point: it can be paused even without the 3D court. */
+  replay?: boolean
 }>()
+const emit = defineEmits<{ 'toggle-pause': [] }>()
 
 const STILLS = import.meta.glob<string>('./assets/stills/*.webp', { eager: true, query: '?url', import: 'default' })
 
@@ -19,6 +24,7 @@ const canvas = ref<HTMLCanvasElement | null>(null)
 const mode = ref<'3d' | 'still'>('3d')
 const ready = ref(false)
 const built = ref(props.progress === undefined)
+const hasPlayers = ref(false)
 
 const state = computed(() => (props.match ? courtState(props.match) : null))
 const names = computed(() => (props.match ? sideNames(props.match) : ['', '']))
@@ -59,11 +65,13 @@ onMounted(async () => {
     const created = await createScene(canvas.value, {
       light: matchMedia('(max-width: 768px)').matches,
       assembly: props.progress !== undefined,
+      onPlayers: props.progress === undefined ? () => { hasPlayers.value = true } : undefined,
       onFail: () => { mode.value = 'still' },
     })
     if (unmounted) return created.destroy()
     scene = created
     if (import.meta.env.VITE_COURT_DEBUG) (window as any).__court = scene
+    if (props.paused) scene.pause(true)
     update()
   } catch (e) {
     console.error('Live court:', e)
@@ -76,14 +84,20 @@ onUnmounted(() => {
   scene = null
 })
 
+let shownMatch: GameServer | null = null
 function update() {
   if (!scene) return
   if (props.progress !== undefined) built.value = scene.assemble(props.progress)
   const shown = state.value ?? (props.loading ? null : EMPTY_COURT)
-  if (built.value && shown) scene.show(shown)
+  if (built.value && shown) {
+    const point = shownMatch && props.match ? lastPoint(shownMatch, props.match) : null
+    shownMatch = props.match
+    scene.show(shown, point, /Doubles/.test(props.match?.game_info?.mode_display ?? ''))
+  }
   if (shown || props.progress !== undefined) ready.value = true
 }
 watch([state, () => props.loading, () => props.progress], update)
+watch(() => props.paused, (paused) => scene?.pause(!!paused))
 
 watch(() => props.match, (match, before) => {
   const now = match?.live_state
@@ -117,6 +131,9 @@ function onPointerMove(e: PointerEvent) {
         <span class="end-name">{{ names[side - 1] }}</span>
         <span class="end-note">{{ note(side) }}</span>
       </div>
+      <button v-if="mode === '3d' && ready ? replay || (hasPlayers && state?.readable) : replay" type="button" class="pause" :aria-label="paused ? 'Play' : 'Pause'" :title="paused ? 'Play' : 'Pause'" @click="emit('toggle-pause')">
+        <component :is="paused ? Play : Pause" :size="16" aria-hidden="true" />
+      </button>
       <p v-if="message || !state?.readable" class="court-message">{{ message || 'Score not available yet' }}</p>
     </template>
   </div>
@@ -197,6 +214,25 @@ canvas.picture.ready {
 [class*='pressure-'] .end-note,
 [class*='pressure-'] .end-points {
   color: var(--pressure-color);
+}
+
+.pause {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+
+.pause:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-hover);
 }
 
 .court-message {

@@ -75,6 +75,17 @@
     color: var(--color-text-primary);
 }
 
+/* The one thing worth pressing next, without the weight of the main button. */
+.btn-tinted {
+    background: var(--color-accent-light);
+    color: var(--color-accent-hover);
+}
+
+.btn-tinted:hover {
+    background: color-mix(in srgb, var(--color-brand-primary) 22%, transparent);
+    color: var(--color-accent-hover);
+}
+
 .btn-danger {
     background: var(--color-error);
     color: var(--color-text-inverse);
@@ -102,7 +113,7 @@
 }
 
 /* === Segmented control: one choice out of a few (tabs, modes, periods) ===
-   The current item carries aria-pressed="true" (button) or aria-current="page" (link). */
+   The current item carries aria-pressed="true" (button), aria-selected="true" (tab) or aria-current="page" (link). */
 .seg {
     display: flex;
     width: fit-content;
@@ -134,6 +145,7 @@
 }
 
 .seg > [aria-pressed="true"],
+.seg > [aria-selected="true"],
 .seg > [aria-current="page"] {
     background: var(--color-bg-tertiary);
     color: var(--color-text-primary);

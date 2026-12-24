@@ -170,22 +170,25 @@ Flat, except inside the live court. Only floating layers (header, menus, modals,
 - **Account pages:** `.auth-page`, `.auth-card`, `.auth-links`.
 - **Focus:** a global 2px accent outline (`base.css`).
 - **Header (signature):** one bar at every width, like the score on television. The first cell is the live count. The current page has a thin emerald line and no filled cell: a filled one draws the eye more than the court does.
-- **Scoreboard match card (signature):** status and court surface, players with ELO, sets and current point in a tonal box, win probability bar in greys, footer with the game log button. The number that just went up turns ball yellow for 2.5 s (`lastPoint.ts`). In the list, set and match points replace the LIVE label; break points are too frequent to call out there. Only the match on court has a pulsing dot. On `/live` the whole card is a button that puts the match on court: one real button stretched over the card, with names, win probability and Game log above it.
+- **Scoreboard match card (signature):** status and court surface, players with ELO, sets and current point in a tonal box, win probability bar in greys, footer with the game log button. The number that just went up turns ball yellow for 2.5 s (`lastPoint.ts`). In the list, set and match points replace the LIVE label; break points are too frequent to call out there. The LIVE dot does not pulse: a pulsing shadow repaints the page all the time and cost more processor than the players on the court. On `/live` the whole card is a button that puts the match on court: one real button stretched over the card, with names, win probability and Game log above it.
+- **Game log button:** `GameLogButton.vue`, a tinted button (`.btn-tinted`) with its own icon, the same on cards and results. A whole result card opens its log.
+- **Game log (signature):** `MatchDetailModal.vue`. From the top: the scoreboard, the sets, one column per game towards who won it (taller means more points, amber outline means break), the points of the chosen game in the row of who won them, and three totals. It opens on the game being played. Player 1 is white and player 2 sky (`--color-log-player-2`). On phones it comes up from the bottom.
 - **Live court (signature):** one match drawn as a 3D court (`frontend/src/components/court/`). It is the only realistic, lit piece in a flat interface, so there is one per page. See below.
 
-Known exceptions with their own controls: the set tabs in `MatchDetailModal`, the bracket set buttons, the guide editor toolbar and the admin tables.
+Known exceptions with their own controls: the bracket set buttons, the guide editor toolbar and the admin tables.
 
 ## Live court
 
-- **It is a scoreboard, not a match broadcast.** Everything on it comes from the feed: surface, points on the floor, who serves and into which box, break, set and match points. No players, shots or ball flight: the feed does not carry them.
+- **It is a scoreboard, not a match broadcast.** Everything on it comes from the feed: surface, points on the floor, who serves and into which box, break, set and match points. The painted numbers stay readable at all times.
+- **The players act out the score** (`players.ts`), by the owner's choice of 2026-12-24. Who serves, from which side and who wins each point are exact. The rally is a recreation: it goes on until the feed moves, so it never tells a result early, and the painted number waits for the ball 1.6s at most. When points are missed nobody celebrates. There is a pause button, and no players on the home page.
 - **Meaning of the light:** the half of the player with the big point lights up and the other half dims, more for set and match points. Break, set and match points are amber (`--color-break-point`).
 - **Unknown surface:** grey court. Never guess hard.
-- **On `/live`** it sits above the list, 324px tall. On phones the score comes first and the court goes under it, 359px in all: the next match must still show its score on a 390 × 844 screen.
+- **On `/live`** it sits above the list, 324px tall. On phones the score comes first and the court goes under it, 363px in all: the next match must still show its score on a 390 × 844 screen.
 - **On the home page** it builds itself as the page scrolls. The scroll itself is never taken over.
-- **Motion:** only when the score changes, plus a slight camera shift that follows the mouse. It draws nothing when idle or off screen.
+- **Motion:** the players, at 60 pictures per second and 30 on phones, plus a slight camera shift that follows the mouse. It draws nothing when paused or off screen.
 - **Fallback:** a still with the same names, points and notes when there is no WebGL or the visitor prefers reduced motion.
 - **Weight:** three.js loads after the scoreboard, in its own chunk. Heights are reserved in the prerendered page, so nothing moves.
-- **Sources:** `tools/court/court.py` (Blender) and `pack.mjs`. All modelled here from ITF measures; do not use models or textures from the game without ManaGames' permission.
+- **Sources:** `tools/court/court.py` (Blender) and `pack.mjs`. All modelled here from ITF measures; do not use models or textures from the game without ManaGames' permission. The serve is a real one, recorded by the University of Bath (CC BY 4.0, `tools/court/serve.py`), and its credit on `/about` must stay. The other strokes are our own keyframes (`motion.ts`).
 
 ## Do's and Don'ts
 

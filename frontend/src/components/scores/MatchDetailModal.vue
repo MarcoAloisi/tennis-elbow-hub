@@ -3,31 +3,24 @@ import { computed, nextTick, ref, toRef, watch } from 'vue'
 import { apiUrl } from '@/config/api'
 import { useModalAccessibility } from '@/composables/useModalAccessibility'
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue'
-import PointTrail from '@/components/scores/PointTrail.vue'
+import GameRail from './GameRail.vue'
+import GamesChart from './GamesChart.vue'
 import type { GameServer, MatchRef } from '@/stores/scores'
-import { buildSets, isBreak, isMatchOver, type GameEntry, type Side } from '@/utils/gameLog'
+import { buildSets, gameResult, isBreak, isMatchOver, logStats, pointSteps, showPoint, type GameEntry, type LogGame, type Side } from '@/utils/gameLog'
 import { X } from 'lucide-vue-next'
 
-const props = defineProps<{
-  open: boolean
-  match: MatchRef | null
-  liveServer?: GameServer
-}>()
-
+const props = defineProps<{ open: boolean; match: MatchRef | null; liveServer?: GameServer }>()
 const emit = defineEmits<{ close: [] }>()
 
-useModalAccessibility(toRef(props, 'open'), {
-  onClose: () => emit('close'),
-  containerSelector: '#match-detail-dialog',
-})
+useModalAccessibility(toRef(props, 'open'), { onClose: () => emit('close'), containerSelector: '#match-detail-dialog' })
 
 const sides: Side[] = [1, 2]
 const panelId = 'match-detail-panel'
-
 const games = ref<GameEntry[]>([])
 const isLoading = ref(false)
 const hasError = ref(false)
 const selectedSet = ref<number | null>(null)
+const selectedGame = ref<string | null>(null)
 let requestId = 0
 
 async function load(matchId: string) {
@@ -60,10 +53,11 @@ watch(
       games.value = []
       hasError.value = false
       selectedSet.value = null
+      selectedGame.value = null
     }
     load(matchId)
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 const liveState = computed(() => {
@@ -72,42 +66,71 @@ const liveState = computed(() => {
   if (!server || !state || isMatchOver(state.sets_won, server.game_info.nb_set)) return null
   return state
 })
-
-const liveServerSide = computed<Side | null>(() => {
-  const server = liveState.value?.server
-  return server === 1 || server === 2 ? server : null
-})
-
-const currentTrail = computed(() => {
-  const trail = props.liveServer?.point_trail
-  if (trail) return trail
-  const points = liveState.value?.current_points
-  return points ? [`${points[0]}-${points[1]}`] : []
-})
+const names = computed<[string, string]>(() => [props.match?.player1 ?? '', props.match?.player2 ?? ''])
+const liveSide = computed<Side | null>(() => (liveState.value?.server === 1 || liveState.value?.server === 2 ? liveState.value.server : null))
 
 const sets = computed(() => {
   const state = liveState.value
-  const liveSet = state
-    ? { setNumber: state.sets_won[0] + state.sets_won[1] + 1, score: state.current_set_games }
-    : null
-  return buildSets(games.value, liveSet)
+  return buildSets(games.value, state ? { setNumber: state.sets_won[0] + state.sets_won[1] + 1, score: state.current_set_games } : null)
 })
 
-const activeSet = computed(
-  () => sets.value.find((s) => s.setNumber === selectedSet.value) ?? sets.value[sets.value.length - 1]
-)
+const livePoints = computed(() => liveState.value?.current_points?.map(showPoint) ?? null)
 
-function playerName(side: Side): string {
-  return side === 1 ? (props.match?.player1 ?? '') : (props.match?.player2 ?? '')
+/** Every game of the match, the one being played included. */
+const log = computed<LogGame[]>(() => {
+  const all: LogGame[] = games.value.map((g) => ({
+    key: `${g.set_number}-${g.game_number}`,
+    set: g.set_number,
+    game: g.game_number,
+    steps: pointSteps(g.points ?? [], g.is_tiebreak, g.winner),
+    score: [g.p1_games, g.p2_games],
+    server: g.server,
+    winner: g.winner,
+    isTiebreak: g.is_tiebreak,
+    broke: isBreak(g),
+  }))
+  const state = liveState.value
+  if (!state) return all
+  const set = state.sets_won[0] + state.sets_won[1] + 1
+  const game = state.current_set_games[0] + state.current_set_games[1] + 1
+  // The log can be ahead of the score for a moment: then this game is already in it.
+  if (all.some((g) => g.set === set && g.game === game)) return all
+  return [...all, {
+    key: `${set}-${game}`,
+    set,
+    game,
+    steps: pointSteps(props.liveServer?.point_trail ?? [], state.is_tiebreak, null),
+    score: [...state.current_set_games],
+    server: liveSide.value,
+    winner: null,
+    isTiebreak: state.is_tiebreak,
+    broke: false,
+  }]
+})
+const activeSet = computed(() => sets.value.find((s) => s.setNumber === selectedSet.value) ?? sets.value[sets.value.length - 1])
+const setGames = computed(() => log.value.filter((g) => g.set === activeSet.value?.setNumber))
+/** The chosen game, or the last one: with the match on, that is the one being played. */
+const chosen = computed(() => setGames.value.find((g) => g.key === selectedGame.value) ?? setGames.value[setGames.value.length - 1])
+const isBehind = computed(() => !!liveState.value && chosen.value?.winner !== null)
+const stats = computed(() => logStats(log.value))
+const rows = computed(() => {
+  const s = stats.value
+  const all = [
+    { label: 'Points won', values: s.points.map(String), share: s.points },
+    { label: 'Break points won', values: sides.map((i) => `${s.breaks[i - 1]}/${Math.max(s.chances[i - 1], s.breaks[i - 1])}`), share: s.breaks },
+  ]
+  const last = { label: 'Last 10 points', values: s.last.map(String), share: s.last }
+  // With the match on, who is on top right now comes first. Below ten points it says the same as the total.
+  if (s.points[0] + s.points[1] <= 10) return s.points[0] + s.points[1] ? all : []
+  return liveState.value ? [last, ...all] : [...all, last]
+})
+
+function pickSet(set: number) {
+  selectedSet.value = set
+  selectedGame.value = null
 }
-
-function gamePill(game: GameEntry): 'TB' | 'Break' | null {
-  if (game.is_tiebreak) return 'TB'
-  return isBreak(game) ? 'Break' : null
-}
-
-function isSetWinner(score: [number, number], side: Side): boolean {
-  return score[side - 1] > score[2 - side]
+function backToLive() {
+  selectedSet.value = selectedGame.value = null
 }
 
 function onTabKeydown(event: KeyboardEvent) {
@@ -121,7 +144,7 @@ function onTabKeydown(event: KeyboardEvent) {
   else return
   event.preventDefault()
   const tablist = event.currentTarget as HTMLElement
-  selectedSet.value = sets.value[next].setNumber
+  pickSet(sets.value[next].setNumber)
   nextTick(() => tablist.querySelector<HTMLElement>('[aria-selected="true"]')?.focus())
 }
 </script>
@@ -130,536 +153,379 @@ function onTabKeydown(event: KeyboardEvent) {
   <div
     v-if="open && match"
     id="match-detail-dialog"
-    class="modal-overlay"
+    class="modal-overlay log-overlay"
     role="dialog"
     aria-modal="true"
-    :aria-label="`Game log: ${match.player1} vs ${match.player2}`"
+    aria-labelledby="log-title"
     @click.self="emit('close')"
   >
-    <div class="detail-modal">
-      <div class="detail-modal-header">
-        <h2>{{ match.player1 }} <span class="detail-vs">vs</span> {{ match.player2 }}</h2>
-        <button type="button" class="modal-close" aria-label="Close" @click="emit('close')">
-          <X :size="20" />
-        </button>
-      </div>
+    <div class="log">
+      <header class="log-header">
+        <h2 id="log-title">Game log<span class="sr-only">: {{ match.player1 }} vs {{ match.player2 }}</span></h2>
+        <span v-if="liveState" class="live"><span class="live-dot" aria-hidden="true"></span>Live</span>
+        <button type="button" class="close" aria-label="Close" @click="emit('close')"><X :size="20" /></button>
+      </header>
 
-      <div class="detail-modal-body">
-        <div v-if="isLoading && !games.length" class="detail-status">
+      <div class="log-body">
+        <div v-if="isLoading && !games.length && !liveState" class="status">
           <LoadingSpinner size="md" />
           <p>Loading game log…</p>
         </div>
 
         <template v-else-if="activeSet">
-          <div class="scoreboard">
-            <span v-if="liveState" class="live-badge"><span class="live-dot" aria-hidden="true"></span>Live</span>
-            <table class="score-table">
-              <thead>
-                <tr>
-                  <th scope="col"><span class="sr-only">Player</span></th>
-                  <th v-for="set in sets" :key="set.setNumber" scope="col" class="score-cell">
-                    <span aria-hidden="true">{{ set.setNumber }}</span>
-                    <span class="sr-only">Set {{ set.setNumber }}</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="side in sides" :key="side">
-                  <th scope="row" class="score-name">
-                    <i class="marker" :class="`marker-${side}`" aria-hidden="true"></i>
-                    <span class="score-name-text">{{ playerName(side) }}</span>
-                    <span
-                      v-if="liveServerSide === side"
-                      class="ball"
-                      role="img"
-                      :aria-label="`${playerName(side)} serving`"
-                    ></span>
-                  </th>
-                  <td
-                    v-for="set in sets"
-                    :key="set.setNumber"
-                    class="score-cell"
-                    :class="{ 'score-live': set.live, 'score-won': !set.live && isSetWinner(set.score, side) }"
-                  >
-                    {{ set.score[side - 1] }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <table class="board">
+            <thead class="sr-only">
+              <tr><th scope="col">Player</th><th v-for="set in sets" :key="set.setNumber" scope="col">Set {{ set.setNumber }}</th><th v-if="livePoints" scope="col">Points</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="side in sides" :key="side">
+                <th scope="row">
+                  <span class="who"><i class="mark" :class="`mark-${side}`" aria-hidden="true"></i><span class="who-name">{{ names[side - 1] }}</span><i v-if="liveSide === side" class="ball" role="img" :aria-label="`${names[side - 1]} serving`"></i></span>
+                </th>
+                <td v-for="set in sets" :key="set.setNumber" :class="{ now: set.live, won: !set.live && set.score[side - 1] > set.score[2 - side] }">{{ set.score[side - 1] }}</td>
+                <td v-if="livePoints" class="points"><span>{{ livePoints[side - 1] }}</span></td>
+              </tr>
+            </tbody>
+          </table>
 
-          <div class="set-tabs" role="tablist" aria-label="Sets" @keydown="onTabKeydown">
+          <div v-if="sets.length > 1" class="seg set-tabs" role="tablist" aria-label="Sets" @keydown="onTabKeydown">
             <button
               v-for="set in sets"
               :id="`match-detail-tab-${set.setNumber}`"
               :key="set.setNumber"
               type="button"
               role="tab"
-              class="set-tab"
-              :class="{ active: set.setNumber === activeSet.setNumber }"
               :aria-selected="set.setNumber === activeSet.setNumber"
               :aria-controls="panelId"
               :tabindex="set.setNumber === activeSet.setNumber ? 0 : -1"
-              @click="selectedSet = set.setNumber"
+              @click="pickSet(set.setNumber)"
             >
-              <span class="set-tab-name">Set {{ set.setNumber }}</span> <span class="set-tab-score">{{ set.score[0] }}-{{ set.score[1] }}</span>
+              Set {{ set.setNumber }} <span>{{ set.score[0] }}-{{ set.score[1] }}</span>
             </button>
           </div>
 
-          <div
-            :id="panelId"
-            role="tabpanel"
-            tabindex="0"
-            class="set-panel"
-            :aria-labelledby="`match-detail-tab-${activeSet.setNumber}`"
-          >
-            <div class="side-heads" aria-hidden="true">
-              <span class="side-head side-head-1"><i class="marker marker-1"></i>{{ playerName(1) }}</span>
-              <span class="side-head-mid">Games</span>
-              <span class="side-head side-head-2"><i class="marker marker-2"></i>{{ playerName(2) }}</span>
-            </div>
+          <div :id="panelId" class="panel" :role="sets.length > 1 ? 'tabpanel' : undefined" :aria-labelledby="sets.length > 1 ? `match-detail-tab-${activeSet.setNumber}` : undefined">
+            <GamesChart :games="setGames" :names="names" :selected="chosen?.key ?? null" @select="selectedGame = $event" />
 
-            <ol class="game-list">
-              <li v-for="game in activeSet.games" :key="game.game_number" class="game">
-                <div class="game-head">
-                  <span class="game-score">{{ game.p1_games }} · {{ game.p2_games }}</span>
-                  <div v-for="side in sides" :key="side" class="side" :class="`side-${side}`">
-                    <span
-                      v-if="game.server === side"
-                      class="ball"
-                      role="img"
-                      :aria-label="`${playerName(side)} served`"
-                    ></span>
-                    <span
-                      v-if="game.winner === side && gamePill(game)"
-                      class="pill"
-                      :class="game.is_tiebreak ? 'pill-tb' : 'pill-break'"
-                    >{{ gamePill(game) }}<span class="sr-only">, {{ playerName(side) }}</span></span>
-                  </div>
-                </div>
-                <p class="game-trail">
-                  <template v-if="game.points?.length"><PointTrail :points="game.points" />, </template>
-                  <strong class="game-result">{{ isBreak(game) ? 'Break' : 'Game' }} {{ game.p1_games }}-{{ game.p2_games }}</strong>
-                </p>
-              </li>
-
-              <li v-if="activeSet.live && liveState" class="game game-current">
-                <p class="current-label"><span class="live-dot" aria-hidden="true"></span>Current game</p>
-                <div class="game-head">
-                  <span class="game-score">{{ liveState.current_set_games[0] }} · {{ liveState.current_set_games[1] }}</span>
-                  <div v-for="side in sides" :key="side" class="side" :class="`side-${side}`">
-                    <span
-                      v-if="liveServerSide === side"
-                      class="ball"
-                      role="img"
-                      :aria-label="`${playerName(side)} serving`"
-                    ></span>
-                  </div>
-                </div>
-                <p v-if="currentTrail.length" class="game-trail">
-                  <template v-if="currentTrail.length > 1"><PointTrail :points="currentTrail.slice(0, -1)" />, </template>
-                  <strong class="game-result"><PointTrail :points="currentTrail.slice(-1)" /></strong>
-                </p>
-              </li>
-            </ol>
+            <section v-if="chosen" class="chosen">
+              <h3>
+                <span v-if="!chosen.winner" class="live-dot" aria-hidden="true"></span>{{ gameResult(chosen, names) }}
+                <span class="chosen-score">{{ chosen.score[0] }}-{{ chosen.score[1] }}</span>
+                <button v-if="isBehind" type="button" class="btn btn-tinted btn-sm to-live" @click="backToLive">Back to live</button>
+              </h3>
+              <GameRail v-if="chosen.steps.length" :steps="chosen.steps" :names="names" :is-break="chosen.broke" />
+              <p v-else class="waiting">Waiting for the first point.</p>
+            </section>
           </div>
 
-          <p class="detail-caption">BP break point, SP set point, MP match point. Point trail is best effort, polling can miss points.</p>
+          <dl v-if="rows.length" class="stats">
+            <div v-for="row in rows" :key="row.label" class="stat">
+              <dt>{{ row.label }}</dt>
+              <dd>{{ row.values[0] }}<span class="sr-only"> {{ names[0] }}</span></dd>
+              <dd class="stat-2">{{ row.values[1] }}<span class="sr-only"> {{ names[1] }}</span></dd>
+              <span class="meter" aria-hidden="true"><i :style="{ flexGrow: row.share[0] }"></i><i :style="{ flexGrow: row.share[1] }"></i></span>
+            </div>
+          </dl>
         </template>
 
-        <p v-else-if="hasError" class="detail-status detail-error">Could not load the game log.</p>
-
-        <p v-else class="detail-status">No game history recorded for this match.</p>
+        <p v-else-if="hasError" class="status error">Could not load the game log.</p>
+        <p v-else class="status">No game history recorded for this match.</p>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.detail-modal {
-  background: var(--color-bg-secondary);
-  border-radius: var(--radius-lg);
-  width: 100%;
-  max-width: 580px;
-  max-height: 85vh;
+.log {
+  --log-1: var(--color-player-1);
+  --log-2: var(--color-log-player-2);
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: 640px;
+  max-height: 88vh;
   overflow: hidden;
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-lg);
 }
 
-.detail-modal-header {
+.log-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-4) var(--space-6);
+  padding: var(--space-3) var(--space-3) 0 var(--space-6);
 }
 
-.detail-modal-header h2 {
-  min-width: 0;
+.log-header h2 {
   margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.detail-vs {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-normal);
-  color: var(--color-text-muted);
-}
-
-.modal-close {
-  flex-shrink: 0;
-  background: transparent;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-text-secondary);
-  border-radius: var(--radius-md);
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-brand-live);
+}
+
+.close {
+  display: grid;
+  place-items: center;
   width: 40px;
   height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  margin-left: auto;
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  background: transparent;
   cursor: pointer;
 }
 
-.modal-close:hover {
-  background: var(--color-bg-hover);
+.close:hover {
   color: var(--color-text-primary);
+  background: var(--color-bg-hover);
 }
 
-.detail-modal-body {
-  padding: var(--space-4) var(--space-6);
+.log-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-6) var(--space-6);
   overflow-y: auto;
 }
 
-.detail-status {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-8) 0;
-  color: var(--color-text-muted);
-  text-align: center;
-}
-
-.detail-error {
-  color: var(--color-error);
-}
-
-.scoreboard {
-  position: relative;
-  background: var(--color-bg-tertiary);
-  border-radius: var(--radius-lg);
-  padding: var(--space-3) var(--space-4);
-}
-
-.live-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  margin-bottom: var(--space-2);
-  padding: 1px var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-brand-live);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-}
-
-.live-dot {
-  flex-shrink: 0;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-brand-live);
-  animation: live-pulse 1.5s infinite ease-in-out;
-}
-
-@keyframes live-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.3;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .live-dot {
-    animation: none;
-  }
-}
-
-.score-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
-
-.score-table th,
-.score-table td {
-  padding: var(--space-1) 0;
-  font-weight: var(--font-weight-normal);
-}
-
-.score-table thead th {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
-.score-name {
-  text-align: left;
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-semibold);
-  white-space: nowrap;
-}
-
-.score-name-text {
+.live-dot,
+.ball {
   display: inline-block;
-  max-width: calc(100% - 20px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  vertical-align: middle;
-}
-
-.score-name .ball {
-  margin-left: var(--space-2);
-  vertical-align: middle;
-}
-
-.marker {
-  display: inline-block;
+  flex: none;
   width: 8px;
   height: 8px;
-  margin-right: var(--space-2);
   border-radius: 50%;
-  vertical-align: middle;
-  flex-shrink: 0;
-}
-
-.marker-1 {
-  background: var(--color-player-1);
-}
-
-.marker-2 {
-  background: var(--color-player-2);
-}
-
-.side-heads {
-  position: sticky;
-  top: calc(var(--space-4) * -1);
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: var(--space-3);
-  padding: var(--space-3) 0 var(--space-2);
-  background: var(--color-bg-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-
-.side-head {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.side-head-1 {
-  justify-content: flex-end;
-}
-
-.side-head-2 {
-  justify-content: flex-start;
-}
-
-.side-head-mid {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-muted);
-}
-
-.score-cell {
-  width: 2.25rem;
-  text-align: center;
-  color: var(--color-text-secondary);
-}
-
-.score-table tbody .score-won {
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-bold);
-}
-
-.score-table tbody .score-live {
-  color: var(--color-text-primary);
+  background: var(--color-brand-live);
 }
 
 .ball {
-  display: inline-block;
-  flex-shrink: 0;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
   background: var(--color-ball);
 }
 
-.set-tabs {
-  display: flex;
-  margin-top: var(--space-4);
-  border-bottom: 1px solid var(--color-border);
-  overflow-x: auto;
-  overflow-y: hidden;
+/* The scoreboard is the title: names and score only appear here. */
+.board {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-lg);
 }
 
-.set-tab {
-  flex: 1 1 0;
-  min-width: 3.5rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: var(--space-2) var(--space-2);
-  background: transparent;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  font: inherit;
-}
-
-.set-tab:hover {
-  color: var(--color-text-primary);
-}
-
-.set-tab:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
-}
-
-.set-tab.active {
-  color: var(--color-text-primary);
-  border-bottom-color: var(--color-accent);
-}
-
-.set-tab-name {
-  font-size: var(--font-size-sm);
+.board th {
+  width: 100%;
+  max-width: 0;
+  padding: 2px 0;
+  text-align: left;
   font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.who-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.set-tab-score {
-  font-size: var(--font-size-sm);
+.mark {
+  flex: none;
+  width: 4px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--log-1);
 }
 
-.game-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.mark-2 {
+  background: var(--log-2);
 }
 
-.game {
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.game-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: var(--space-3);
-}
-
-.game-score {
-  grid-column: 2;
-  grid-row: 1;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-}
-
-.side {
-  grid-row: 1;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.side-1 {
-  grid-column: 1;
-  justify-content: flex-end;
-}
-
-.side-2 {
-  grid-column: 3;
-  justify-content: flex-start;
-}
-
-.pill {
-  padding: 1px var(--space-2);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-}
-
-.pill-break {
-  color: var(--color-break-point);
-  background: var(--color-warning-light);
-  border: 1px solid transparent;
-}
-
-.pill-tb {
-  color: var(--color-text-secondary);
-  background: var(--color-bg-tertiary);
-  border: 1px solid transparent;
-}
-
-.game-trail {
-  margin: var(--space-2) 0 0;
+.board td {
+  min-width: 34px;
+  padding: 2px var(--space-2);
   text-align: center;
-  font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
-  overflow-wrap: anywhere;
 }
 
-.game-result {
+.board .won {
+  font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
-  font-weight: var(--font-weight-bold);
 }
 
-.current-label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-2);
-  font-size: var(--font-size-sm);
+.board .now {
   font-weight: var(--font-weight-bold);
+  color: var(--color-score);
+}
+
+.board .points {
+  padding-right: 0;
+}
+
+.points span {
+  display: block;
+  min-width: 46px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-tertiary);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-score);
+}
+
+.set-tabs {
+  width: 100%;
+}
+
+.set-tabs > button {
+  flex: 1 0 auto;
+  justify-content: center;
+  height: 36px;
+  padding: 0 var(--space-3);
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.chosen {
+  min-height: 128px;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.chosen h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  margin: 0 0 var(--space-2);
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-base);
+}
+
+.chosen-score {
+  font-weight: var(--font-weight-semibold);
   color: var(--color-text-secondary);
 }
 
-.detail-caption {
-  margin-top: var(--space-4);
-  font-size: var(--font-size-xs);
+.to-live {
+  margin-left: auto;
+}
+
+.waiting {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.stats {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr) 4rem;
+  row-gap: var(--space-1);
+  align-items: baseline;
+}
+
+.stat dt {
+  grid-area: 1 / 2;
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.stat dd {
+  grid-area: 1 / 1;
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.stat .stat-2 {
+  grid-area: 1 / 3;
+  text-align: right;
+}
+
+.meter {
+  grid-area: 2 / 1 / 3 / 4;
+  display: flex;
+  gap: 2px;
+  height: 4px;
+}
+
+.meter i {
+  flex: 0 1 0;
+  border-radius: 2px;
+  background: var(--log-1);
+}
+
+.meter i + i {
+  background: var(--log-2);
+}
+
+.status {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-8) 0;
+  text-align: center;
   color: var(--color-text-muted);
 }
 
-@media (max-width: 480px) {
-  .detail-modal {
-    max-height: 92vh;
+.error {
+  color: var(--color-error);
+}
+
+/* On phones it comes up from the bottom, within reach of the thumb. */
+@media (max-width: 560px) {
+  .log-overlay {
+    align-items: flex-end;
+    padding: 0;
   }
 
-  .detail-modal-header,
-  .detail-modal-body {
+  .log {
+    max-height: 92dvh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .log-header {
     padding-left: var(--space-4);
-    padding-right: var(--space-4);
   }
 
-  .game-head {
-    column-gap: var(--space-2);
+  .log-body {
+    padding: var(--space-1) var(--space-4) var(--space-6);
+  }
+
+  .chosen {
+    padding-inline: var(--space-3);
+  }
+
+  /* Four or five sets fit without their score, which is right above. */
+  .set-tabs:has(:nth-child(4)) span {
+    display: none;
+  }
+
+  .set-tabs:has(:nth-child(4)) > button {
+    padding: 0;
   }
 }
 </style>

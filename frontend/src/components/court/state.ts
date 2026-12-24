@@ -81,3 +81,24 @@ export function sideNames(match: GameServer): [string, string] {
   }
   return [name, name.includes(' & ') ? 'Opponents' : '']
 }
+
+export type PointEvent = 'point' | 'game' | 'set' | 'match'
+
+/** Who won the last point, from two scoreboards in a row. Null when they do not say: points were missed, or nothing moved. */
+export function lastPoint(before: GameServer, now: GameServer): { winner: Side | null; event: PointEvent } | null {
+  const a = before.live_state
+  const b = now.live_state
+  if (!a || !b || before.match_id !== now.match_id) return null
+  const gained = (x: [number, number], y: [number, number]): Side | null => (y[0] > x[0] === y[1] > x[1] ? null : y[0] > x[0] ? 1 : 2)
+  const set = gained(a.sets_won, b.sets_won)
+  if (set) return { winner: set, event: b.sets_won[set - 1] >= Math.max(1, now.game_info?.nb_set ?? 1) ? 'match' : 'set' }
+  const game = gained(a.current_set_games, b.current_set_games)
+  if (game) return { winner: game, event: 'game' }
+  if (b.current_set_games.some((n, i) => n > a.current_set_games[i])) return { winner: null, event: 'game' } // both won one
+  const [p, q] = [a.current_points_numeric, b.current_points_numeric]
+  if (!p || !q || (p[0] === q[0] && p[1] === q[1])) return null
+  // From advantage back to deuce: the point is for the one who was behind.
+  if (p[0] + p[1] === 7 && q[0] === 3 && q[1] === 3) return { winner: p[0] === 4 ? 2 : 1, event: 'point' }
+  const [up1, up2] = [q[0] - p[0], q[1] - p[1]]
+  return { winner: up1 > 0 && up2 <= 0 ? 1 : up2 > 0 && up1 <= 0 ? 2 : null, event: 'point' }
+}

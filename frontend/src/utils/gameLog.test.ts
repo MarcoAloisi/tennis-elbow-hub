@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildSets, isBreak, isMatchOver, splitPoint, type GameEntry } from './gameLog'
+import { buildSets, isBreak, isMatchOver, logStats, pointSteps, splitPoint, type GameEntry, type LogGame } from './gameLog'
 
 function row(set: number, game: number, p1: number, p2: number, extra: Partial<GameEntry> = {}): GameEntry {
   return {
@@ -81,5 +81,32 @@ describe('splitPoint', () => {
     expect(splitPoint('30-40 BP')).toEqual({ score: '30-40', tags: ['BP'] })
     expect(splitPoint('40-0 MP')).toEqual({ score: '40-0', tags: ['MP'] })
     expect(splitPoint('30-40 SP BP')).toEqual({ score: '30-40', tags: ['SP', 'BP'] })
+  })
+})
+
+describe('pointSteps', () => {
+  const winners = (points: string[], tiebreak: boolean, winner: 1 | 2 | null) => pointSteps(points, tiebreak, winner).map((s) => s.winner)
+
+  it('knows who won each point, the last one included', () => {
+    expect(winners(['15-0', '15-15', '15-30', '15-40 BP'], false, 2)).toEqual([1, 2, 2, 2, 2])
+    expect(winners(['1-0', '1-1'], true, null)).toEqual([1, 2])
+  })
+
+  it('gives the point back to deuce to the one who was behind', () => {
+    expect(winners(['15-0', '30-0', '40-0', '40-15', '40-30', '40-40', 'AD-40', '40-40', '40-AD BP'], false, 2)).toEqual([1, 1, 1, 2, 2, 2, 1, 2, 2, 2])
+  })
+
+  it('leaves a gap where points are missing, instead of guessing', () => {
+    expect(winners(['15-0', '30-15'], false, null)).toEqual([1, null])
+    expect(winners(['15-0'], false, 1)).toEqual([1, null, 1]) // from 15-0 straight to the game
+  })
+})
+
+describe('logStats', () => {
+  it('counts points, break points and breaks', () => {
+    const game = (points: string[], server: 1 | 2, winner: 1 | 2, extra: Partial<LogGame> = {}): LogGame =>
+      ({ key: '', set: 1, game: 1, steps: pointSteps(points, false, winner), score: [0, 0], server, winner, isTiebreak: false, broke: server !== winner, ...extra })
+    expect(logStats([game(['15-0', '30-0', '40-0'], 1, 1), game(['15-0', '30-0', '40-0 BP'], 2, 1)])).toEqual({ points: [8, 0], last: [8, 0], chances: [1, 0], breaks: [1, 0] })
+    expect(logStats([])).toEqual({ points: [0, 0], last: [0, 0], chances: [0, 0], breaks: [0, 0] })
   })
 })

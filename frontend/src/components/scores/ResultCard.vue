@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import GameLogButton from './GameLogButton.vue'
 import type { ResultEntry } from '@/composables/useResults'
 import type { MatchRef } from '@/stores/scores'
 
@@ -39,15 +40,14 @@ function openGameLog() {
       <span v-if="result.p1_elo || result.p2_elo" class="footer-tag">
         {{ result.p1_elo ?? '?' }} / {{ result.p2_elo ?? '?' }}
       </span>
-      <button v-if="players" type="button" class="game-log-btn" @click="openGameLog">
-        Game log
-      </button>
+      <GameLogButton v-if="players" class="log-btn" :match-name="result.match_name" @click="openGameLog" />
     </div>
   </div>
 </template>
 
 <style scoped>
 .result-card {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -62,6 +62,9 @@ function openGameLog() {
 
 .result-players {
   display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: var(--space-2);
   font-weight: var(--font-weight-semibold);
@@ -107,19 +110,25 @@ function openGameLog() {
   text-transform: uppercase;
 }
 
-.game-log-btn {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
-  background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  padding: 2px var(--space-2);
-  cursor: pointer;
+.log-btn {
+  min-height: 32px;
+  padding: 0 var(--space-3);
 }
 
-.game-log-btn:hover {
-  color: var(--color-text-primary);
+/* A moved button would take the area over the card with it, and the click would miss. */
+.result-card .log-btn:active {
+  transform: none;
+}
+
+/* The whole result opens its log: there is nothing else to press here. */
+.log-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+
+.result-card:has(.log-btn):hover {
   border-color: var(--color-border-hover);
 }
 </style>

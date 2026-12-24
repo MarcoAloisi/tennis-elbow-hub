@@ -1,8 +1,10 @@
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { PerspectiveCamera } from 'three'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { effectScope, nextTick, type EffectScope } from 'vue'
 import { useScoresStore, type GameServer } from '@/stores/scores'
-import { courtState, mostTense, pressureOf, sideNames } from './state'
+import { createPlayers } from './players'
+import { courtState, lastPoint, mostTense, pressureOf, sideNames } from './state'
 import { replayFrames, type LoggedGame } from './replay'
 import { useFeaturedMatch } from './useFeaturedMatch'
 
@@ -116,4 +118,70 @@ test('keeps the visitor\'s pick until that match ends, then goes back to the ten
   expect(featured.match.value?.match_id).toBe('calm')
   await push(tense)
   expect(featured.match.value?.match_id).toBe('tense')
+})
+
+test('tells who won the last point from two scores, and says so when it cannot', () => {
+  const last = (before: Score, after: Score) => { const p = lastPoint(match(before), match(after)); return p && `${p.event} ${p.winner}` }
+  expect(last({ values: [1, 1] }, { values: [1, 2] })).toBe('point 2')
+  expect(last({ values: [4, 3] }, { values: [3, 3] })).toBe('point 2') // back to deuce
+  expect(last({ values: [0, 0] }, { values: [1, 1] })).toBe('point null') // a point was missed
+  expect(last({ values: [3, 2], games: [2, 1] }, { values: [0, 0], games: [3, 1] })).toBe('game 1')
+  expect(last({ games: [2, 1] }, { games: [3, 2] })).toBe('game null') // one each: no way to know who won the last
+  expect(last({ values: [2, 3], games: [4, 5] }, { sets: [0, 1] })).toBe('set 2')
+  expect(last({ games: [5, 0], sets: [1, 0] }, { sets: [2, 0] })).toBe('match 1')
+  expect(last({ values: [1, 1] }, { values: [1, 1] })).toBeNull()
+  expect(lastPoint(match(), match({ values: [1, 0] }, { match_id: 'other' }))).toBeNull()
+})
+
+describe('the players', () => {
+  const play = (first: Score, over = {}, doubles = false) => {
+    let shown = 0
+    const players = createPlayers({ light: '', lights: {}, output: '', camera: new PerspectiveCamera(), onPoint: () => { shown++ } })
+    let now = match(first, over)
+    players.enter(courtState(now), doubles)
+    return {
+      read: players.read,
+      shown: () => shown,
+      run(seconds: number, until = () => false) { for (let t = 0; t < seconds && !until(); t += 1 / 60) players.update(1 / 60) },
+      score(score: Score) {
+        const next = match(score, over)
+        const point = lastPoint(now, next)!
+        now = next
+        players.next(courtState(next), point.winner, point.event)
+      },
+    }
+  }
+
+  test('serve from the right place, never end a point before the score, and the right one wins it', () => {
+    const court = play({ server: 2 })
+    const points: [Score, 1 | 2][] = [[{ values: [0, 1], server: 2 }, 2], [{ values: [1, 1], server: 2 }, 1], [{ values: [1, 2], server: 2 }, 2]]
+    let deuce = true
+    for (const [score, winner] of points) {
+      court.run(12, () => court.read().phase === 'rally')
+      expect(court.read()).toMatchObject({ phase: 'rally', server: 2, players: 2 })
+      expect(court.read().serverZ! > 0).toBe(deuce)
+      const before = court.shown()
+      court.run(20)
+      expect(court.read().phase).toBe('rally') // the feed has not moved: they keep playing
+      expect(court.shown()).toBe(before)
+      court.score(score)
+      court.run(5, () => court.shown() > before)
+      expect(court.shown()).toBe(before + 1)
+      expect(court.read().moods.find((m) => m.kind !== 'lose')?.side).toBe(winner)
+      deuce = !deuce
+    }
+  })
+
+  test('show the score at once and celebrate nothing when a point was missed', () => {
+    const court = play({})
+    court.run(12, () => court.read().phase === 'rally')
+    court.score({ values: [1, 1] })
+    expect(court.shown()).toBe(1)
+    court.run(5)
+    expect(court.read().moods).toEqual([])
+  })
+
+  test('are four in doubles', () => {
+    expect(play({}, {}, true).read().players).toBe(4)
+  })
 })

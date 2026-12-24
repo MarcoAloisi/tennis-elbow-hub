@@ -5,6 +5,7 @@ import { apiUrl } from '@/config/api'
 import { surfaceOf } from '@/utils/surface'
 import { PRESSURE_LABEL, pressureOf } from '@/components/court/state'
 import { lastPoint } from './lastPoint'
+import GameLogButton from './GameLogButton.vue'
 import type { GameServer } from '@/stores/scores'
 
 const props = defineProps({
@@ -264,7 +265,6 @@ const isOnlineMode = computed(() => {
   const mode = props.server.game_info?.mode_display || ''
   return mode.trim().toLowerCase() === 'online'
 })
-
 </script>
 
 <template>
@@ -422,28 +422,28 @@ const isOnlineMode = computed(() => {
 
     <!-- Footer -->
     <div class="match-footer">
-      <span class="footer-tag">{{ server.game_info?.mode_display || 'Singles' }}</span>
-      <span v-if="matchDuration" class="footer-tag" title="Match duration">{{ matchDuration }}</span>
-      <span v-if="modDisplay" class="footer-tag">{{ modDisplay }}</span>
-      <span v-if="setsDisplay" class="footer-tag">{{ setsDisplay }}</span>
+      <div class="footer-tags">
+        <span class="footer-tag">{{ server.game_info?.mode_display || 'Singles' }}</span>
+        <span v-if="matchDuration" class="footer-tag" title="Match duration">{{ matchDuration }}</span>
+        <span v-if="modDisplay" class="footer-tag">{{ modDisplay }}</span>
+        <span v-if="setsDisplay" class="footer-tag">{{ setsDisplay }}</span>
+      </div>
 
       <button
         v-if="courtButton && server.is_started"
         type="button"
-        class="game-log-btn court-btn"
+        class="court-btn"
         :aria-label="`Show on court: ${server.match_name}`"
         @click="emit('show-on-court', server.match_id)"
       >
         <Maximize2 :size="16" aria-hidden="true" />Show on court
       </button>
-      <button
+      <GameLogButton
         v-if="isSinglesMatch && server.is_started"
-        type="button"
-        class="game-log-btn"
+        class="log-btn"
+        :match-name="server.match_name"
         @click.stop="onOpenMatchDetail"
-      >
-        Game log
-      </button>
+      />
     </div>
   </article>
 </template>
@@ -509,17 +509,6 @@ const isOnlineMode = computed(() => {
   height: 8px;
   border-radius: 50%;
   background: var(--color-brand-live);
-  animation: live-pulse 2s ease-out infinite;
-}
-
-/* Only the match on court pulses. Six at once pull the eye everywhere. */
-.selectable .live-dot {
-  animation: none;
-}
-
-@keyframes live-pulse {
-  0% { box-shadow: 0 0 0 0 var(--color-success-border); }
-  70%, 100% { box-shadow: 0 0 0 8px transparent; }
 }
 
 .tournament {
@@ -859,33 +848,30 @@ button.player-name.clickable:focus-visible {
   margin-top: auto;
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 2px var(--space-2);
+}
+
+/* Two lines of tags are as tall as the button beside them, so the card does not grow. */
+.footer-tags {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
+  min-width: 0;
   font-size: var(--font-size-sm);
+  line-height: var(--line-height-tight);
   color: var(--color-text-muted);
 }
 
-.footer-tag + .footer-tag::before {
+.footer-tag:not(:last-child)::after {
   content: '·';
-  margin-right: var(--space-2);
+  margin-left: var(--space-2);
 }
 
-.game-log-btn {
+.log-btn {
   margin-left: auto;
-  min-height: 32px;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
-  background: transparent;
-  cursor: pointer;
-  transition: color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.game-log-btn:hover {
-  color: var(--color-text-primary);
-  background: var(--color-bg-hover);
+  min-height: 36px;
+  padding: 0 var(--space-3);
 }
 
 /* The court button stretches over the whole card. Names, win probability and Game log stay above it. */
@@ -895,7 +881,7 @@ button.player-name.clickable:focus-visible {
 
 .selectable .player-name.clickable,
 .selectable .win-probability-trigger,
-.selectable .game-log-btn:not(.court-btn) {
+.selectable .log-btn {
   position: relative;
   z-index: 1;
 }
@@ -904,9 +890,15 @@ button.player-name.clickable:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-2);
   margin-left: calc(var(--space-2) * -1);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
   background: transparent;
+  cursor: pointer;
   outline-color: transparent !important; /* the focus ring goes around the card */
 }
 
@@ -929,13 +921,11 @@ button.player-name.clickable:focus-visible {
 }
 
 /* Tags on the first line, both buttons on the second. */
-.selectable .match-footer::before {
-  content: '';
-  order: 1;
-  flex-basis: 100%;
+.selectable .match-footer {
+  flex-wrap: wrap;
 }
 
-.selectable .game-log-btn {
-  order: 2;
+.selectable .footer-tags {
+  flex-basis: 100%;
 }
 </style>
