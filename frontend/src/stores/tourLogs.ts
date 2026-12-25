@@ -18,6 +18,13 @@ export function parseDate(dateStr: string | null): Date | null {
     return new Date(year, month - 1, day)
 }
 
+/** The source sheet sometimes loses the decimal point (645 for 64.5). A share over 100 is not data. */
+export function dropImpossiblePercentages(row: any): any {
+    return Object.fromEntries(
+        Object.entries<any>(row).map(([key, value]) => [key, key.endsWith('Pct') && (value < 0 || value > 100) ? null : value])
+    )
+}
+
 export const useTourLogsStore = defineStore('tourLogs', () => {
     // State
     const rawData = ref([])
@@ -78,7 +85,7 @@ export const useTourLogsStore = defineStore('tourLogs', () => {
     // Data - now we just process the raw data slightly, no more winner filtering
     const data = computed(() => {
         return rawData.value.map(row => ({
-            ...row,
+            ...dropImpossiblePercentages(row),
             // Normalize for easy filtering
             playerNormalized: normalizePlayerKey(row.player),
             opponentNormalized: normalizePlayerKey(row.opponent),
