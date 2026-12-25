@@ -277,7 +277,7 @@ function closeExpanded() {
 
 /* Article Header */
 .article-header {
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-6);
   padding-bottom: var(--space-6);
   border-bottom: 1px solid var(--color-border);
 }
@@ -308,7 +308,7 @@ function closeExpanded() {
 .article-body :deep(h2) {
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
-  margin: var(--space-8) 0 var(--space-3);
+  margin: var(--space-6) 0 var(--space-3);
   color: var(--color-text-primary);
 }
 

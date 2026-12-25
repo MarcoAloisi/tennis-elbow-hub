@@ -368,7 +368,7 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--space-16) var(--space-4);
+  padding: calc(var(--space-12) + var(--space-4)) var(--space-4);
   text-align: center;
 }
 

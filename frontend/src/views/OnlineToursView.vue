@@ -68,7 +68,7 @@ const pages = computed(() => currentTourKey.value === 'xkt'
 }
 
 .online-tours-view section {
-  margin-top: var(--space-12);
+  margin-top: var(--gap-section);
 }
 
 .tour-tabs {
@@ -108,7 +108,7 @@ const pages = computed(() => currentTourKey.value === 'xkt'
 .tour-links {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: var(--space-8);
+  column-gap: var(--space-6);
   margin-top: var(--space-2);
 }
 

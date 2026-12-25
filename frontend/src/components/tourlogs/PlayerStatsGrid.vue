@@ -85,7 +85,7 @@ dt {
 .groups {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    gap: var(--space-8);
+    gap: var(--space-6);
     margin-top: var(--space-6);
 }
 

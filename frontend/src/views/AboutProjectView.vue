@@ -100,20 +100,20 @@ import { RouterLink } from 'vue-router'
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-8) var(--space-12);
+  padding: var(--pad-panel);
 }
 
 .lead {
   font-size: var(--font-size-base);
   color: var(--color-text-secondary);
   line-height: var(--line-height-relaxed);
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-6);
   padding-bottom: var(--space-6);
   border-bottom: 1px solid var(--color-border);
 }
 
 .about-content section {
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-6);
 }
 
 .about-content section:last-child {
@@ -144,11 +144,5 @@ import { RouterLink } from 'vue-router'
 
 .about-content a:hover {
   text-decoration: underline;
-}
-
-@media (max-width: 768px) {
-  .about-content {
-    padding: var(--space-6);
-  }
 }
 </style>

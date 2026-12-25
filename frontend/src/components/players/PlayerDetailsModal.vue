@@ -174,7 +174,7 @@ function formatDate(isoString: string | null): string {
   justify-content: center;
   align-items: flex-start;
   z-index: var(--z-modal, 1000);
-  padding: var(--space-8) var(--space-4);
+  padding: var(--space-6) var(--space-4);
   overflow-y: auto;
 }
 

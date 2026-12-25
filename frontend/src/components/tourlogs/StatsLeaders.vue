@@ -106,7 +106,7 @@ function formatValue(value, format) {
 .lists {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: var(--space-8);
+    gap: var(--space-6);
     margin-top: var(--space-4);
 }
 

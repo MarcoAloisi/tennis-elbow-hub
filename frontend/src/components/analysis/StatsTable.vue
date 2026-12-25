@@ -192,7 +192,7 @@ function isWinner(stat) {
 /* One player: name and number side by side, in as many columns as fit */
 .single-col {
   columns: 320px;
-  column-gap: var(--space-8);
+  column-gap: var(--space-6);
 }
 
 .single-col .stats-row {

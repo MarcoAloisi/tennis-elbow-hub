@@ -69,7 +69,7 @@ function dismiss() {
   background: var(--color-bg-secondary);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
-  padding: var(--space-4);
+  padding: var(--pad-card);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);

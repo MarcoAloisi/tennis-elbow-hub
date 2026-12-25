@@ -33,7 +33,7 @@ defineProps({
   gap: var(--space-2);
   width: fit-content;
   min-height: 44px;
-  margin: var(--space-8) auto 0;
+  margin: var(--space-6) auto 0;
   padding: 0 var(--space-4);
   background-color: var(--color-surface);
   box-shadow: 0 0 0 1px var(--color-border);

@@ -203,7 +203,7 @@ function formatPick(item: MatchBreakdownItem): string {
 
 <style scoped>
 .all-predictions { display: flex; flex-direction: column; gap: var(--space-3); }
-.empty { color: var(--color-text-muted); font-size: var(--font-size-sm); text-align: center; padding: var(--space-8); }
+.empty { color: var(--color-text-muted); font-size: var(--font-size-sm); text-align: center; padding: var(--space-6); }
 
 .entries-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
 .entries-table th { padding: var(--space-2) var(--space-3); text-align: left; font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: var(--letter-spacing-wide); border-bottom: 1px solid var(--color-border); }

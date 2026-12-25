@@ -201,7 +201,7 @@ function formatContent(text: string): string {
 .ai-prompt-card {
   background: var(--color-bg-card);
   border-radius: var(--radius-lg);
-  padding: var(--space-6) var(--space-4);
+  padding: var(--pad-panel);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -216,7 +216,7 @@ function formatContent(text: string): string {
 .ai-loading-card {
   background: var(--color-bg-card);
   border-radius: var(--radius-lg);
-  padding: var(--space-12);
+  padding: var(--pad-panel);
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -244,7 +244,7 @@ function formatContent(text: string): string {
 
 /* Result */
 .ai-result-card {
-  padding: var(--space-4);
+  padding: var(--pad-card);
   background: var(--color-bg-card);
   border-radius: var(--radius-lg);
 }

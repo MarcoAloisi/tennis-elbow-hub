@@ -5,6 +5,7 @@ import { createApp } from './main'
 
 vi.mock('vite-ssg', () => ({ ViteSSG: (...args: unknown[]) => args }))
 vi.mock('./App.vue', () => ({ default: {} }))
+vi.mock('./config/supabase', () => ({ supabase: {} })) // the home page reaches it through GuideCard
 
 const [, , setup, options] = createApp as unknown as [unknown, unknown, (context: object) => void, object]
 

@@ -27,6 +27,10 @@ const thumbnailUrl = computed(() => {
   return null
 })
 
+// YouTube's big picture weighs about 250 KB; the card is rarely wider than the small one.
+const thumbnailSrcset = computed(() => thumbnailUrl.value?.endsWith('/maxresdefault.jpg')
+  ? `${thumbnailUrl.value.replace('maxres', 'hq')} 480w, ${thumbnailUrl.value} 1280w` : undefined)
+
 const tagList = computed(() => {
   if (!props.guide.tags) return []
   return props.guide.tags.split(',').map(t => t.trim()).filter(Boolean)
@@ -42,7 +46,7 @@ function extractYoutubeId(url) {
   <div class="guide-card">
     <!-- Thumbnail -->
     <div class="guide-thumbnail">
-      <img v-if="thumbnailUrl" :src="thumbnailUrl" :alt="guide.title" class="thumbnail-img" loading="lazy" />
+      <img v-if="thumbnailUrl" :src="thumbnailUrl" :srcset="thumbnailSrcset" sizes="auto, 380px" :alt="guide.title" class="thumbnail-img" loading="lazy" />
       <div v-else class="thumbnail-placeholder">
         <Video v-if="isVideo" :size="40" class="placeholder-icon" aria-hidden="true" />
         <BookOpen v-else :size="40" class="placeholder-icon" aria-hidden="true" />

@@ -172,19 +172,19 @@
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-8) var(--space-12);
+  padding: var(--pad-panel);
 }
 
 .last-updated {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-6);
   padding-bottom: var(--space-6);
   border-bottom: 1px solid var(--color-border);
 }
 
 .terms-content section {
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-6);
 }
 
 .terms-content section:last-child {
@@ -224,11 +224,5 @@
 
 .terms-content a:hover {
   text-decoration: underline;
-}
-
-@media (max-width: 768px) {
-  .terms-content {
-    padding: var(--space-6);
-  }
 }
 </style>

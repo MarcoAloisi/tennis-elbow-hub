@@ -191,7 +191,7 @@ async function submitNameChange() {
 .app-main {
   width: 100%;
   max-width: 1248px;
-  padding: var(--space-6) var(--space-6) var(--space-16);
+  padding: var(--space-6) var(--space-6) var(--space-12);
   /* Removed margin: 0 auto as flex handles centering/layout */
 }
 
@@ -199,7 +199,7 @@ async function submitNameChange() {
 .side-rail {
   display: none; /* Hidden by default */
   width: 200px; /* Base width for rail */
-  padding-top: var(--space-8);
+  padding-top: var(--space-6);
 }
 
 /* Responsive Ads: Show only on large screens */
@@ -220,9 +220,9 @@ async function submitNameChange() {
 }
 
 .app-footer {
-  margin-top: var(--space-8);
+  margin-top: var(--space-6);
   background: var(--color-surface);
-  padding: var(--space-8) var(--space-6) calc(var(--space-16) + var(--space-4));
+  padding: var(--space-6) var(--space-6) calc(var(--space-12) + var(--space-6) + var(--space-2)); /* clear of the floating button */
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   position: relative;
@@ -236,7 +236,7 @@ async function submitNameChange() {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: var(--space-2) var(--space-8);
+  gap: var(--space-2) var(--space-6);
 }
 
 .app-footer p {
@@ -313,7 +313,7 @@ async function submitNameChange() {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-6);
+  padding: var(--pad-panel);
   width: 100%;
   max-width: 400px;
   box-shadow: var(--shadow-xl);

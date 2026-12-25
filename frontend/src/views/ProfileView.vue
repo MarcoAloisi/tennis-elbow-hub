@@ -296,12 +296,12 @@ onMounted(async () => {
 <style scoped>
 .profile-page {
   max-width: 700px;
-  margin: var(--space-8) auto;
+  margin: var(--space-6) auto;
   padding: 0 var(--space-4);
 }
 .loading {
   text-align: center;
-  padding: var(--space-16);
+  padding: var(--space-12);
   color: var(--color-text-secondary);
 }
 .avatar-section {
@@ -329,7 +329,7 @@ onMounted(async () => {
 }
 .profile-header {
   text-align: center;
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-6);
 }
 .member-since {
   color: var(--color-text-secondary);
@@ -354,7 +354,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-6);
 }
 .field-row {
   display: flex;
@@ -383,7 +383,7 @@ onMounted(async () => {
   color: #000;
 }
 .stats-section {
-  margin-top: var(--space-8);
+  margin-top: var(--space-6);
   padding-top: var(--space-6);
   border-top: 1px solid var(--color-border);
 }
@@ -452,7 +452,7 @@ onMounted(async () => {
   margin-top: var(--space-1);
 }
 button[type="submit"] {
-  padding: var(--space-3) var(--space-8);
+  padding: var(--space-3) var(--space-6);
   border-radius: var(--radius-md);
   background: var(--color-brand-primary);
   color: var(--color-text-inverse);
@@ -469,8 +469,8 @@ button:disabled {
 /* Search section */
 .search-section {
   max-width: 700px;
-  margin: var(--space-8) auto 0;
-  padding: var(--space-6);
+  margin: var(--space-6) auto 0;
+  padding: var(--pad-panel);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -496,7 +496,7 @@ button:disabled {
 }
 .search-input {
   width: 100%;
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-8);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-12);
   border-radius: var(--radius-md);
   border: 1px solid var(--color-border);
   background: var(--color-bg-secondary);

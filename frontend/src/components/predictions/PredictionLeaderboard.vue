@@ -125,7 +125,7 @@ const top3 = computed(() => props.entries.slice(0, 3))
 .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-brand-live); animation: pulse 1.5s infinite; }
 @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
 
-.empty { color: var(--color-text-muted); font-size: var(--font-size-sm); text-align: center; padding: var(--space-8); }
+.empty { color: var(--color-text-muted); font-size: var(--font-size-sm); text-align: center; padding: var(--space-6); }
 
 /* Rows */
 .rows { display: flex; flex-direction: column; gap: var(--space-2); }

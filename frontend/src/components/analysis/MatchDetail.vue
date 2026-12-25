@@ -165,7 +165,7 @@ function formatDate(dateStr: string) {
 }
 
 .tab-content {
-  padding: var(--space-4);
+  padding: var(--pad-card);
   background: var(--color-bg-card);
   border-radius: var(--radius-lg);
 }

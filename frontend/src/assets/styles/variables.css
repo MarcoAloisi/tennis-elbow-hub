@@ -118,9 +118,15 @@
   --space-3: 0.75rem;
   --space-4: 1rem;
   --space-6: 1.5rem;
-  --space-8: 2rem;
   --space-12: 3rem;
-  --space-16: 4rem;
+
+  /* What each step is for. Blocks, cards and pages use these names; the steps above are for what is inside a control. */
+  --gap-control: var(--space-2); /* between the parts of a control or a line */
+  --gap-group: var(--space-4); /* between controls, and between a title and its content */
+  --pad-card: var(--space-4); /* inside a card or a row */
+  --pad-panel: var(--space-6); /* inside a panel that is the page: account, legal, contact, windows */
+  --gap-block: var(--space-6); /* between cards and between blocks */
+  --gap-section: var(--space-12); /* between sections of a page */
 
   /* Border Radius */
   --radius-sm: 0.25rem;

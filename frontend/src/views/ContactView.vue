@@ -144,7 +144,7 @@ const resetForm = () => {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-8) var(--space-12);
+  padding: var(--pad-panel);
 }
 
 .contact-subtitle {
@@ -222,7 +222,7 @@ const resetForm = () => {
 /* Success */
 .success-card {
   text-align: center;
-  padding: var(--space-8) 0;
+  padding: var(--space-6) 0;
 }
 
 .success-icon {
@@ -238,11 +238,5 @@ const resetForm = () => {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
   margin-bottom: var(--space-6);
-}
-
-@media (max-width: 768px) {
-  .contact-content {
-    padding: var(--space-6);
-  }
 }
 </style>

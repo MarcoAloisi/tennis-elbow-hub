@@ -1,16 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { useWebSocket } from '@/composables/useWebSocket'
-import { wsUrl } from '@/config/api'
-import { useScoresStore } from '@/stores/scores'
 import LiveCourt from './LiveCourt.vue'
 import { PRESSURE_LABEL, pressureOf, sideNames } from './state'
 import { useFeaturedMatch } from './useFeaturedMatch'
-
-const store = useScoresStore()
-const { data } = useWebSocket(wsUrl('/api/scores/ws'))
-watch(data, (payload) => { if (payload) store.updateFromWebSocket(payload) })
 
 const { match, liveMatches, isReplay, loading } = useFeaturedMatch()
 const summary = computed(() => {
@@ -21,7 +14,8 @@ const summary = computed(() => {
 })
 
 // The court stays put while its parent scrolls past, and that distance builds it. The page scroll itself is untouched.
-const DONE_AT = 0.82
+const DONE_AT = 0.65
+const MIN_DISTANCE = 100
 const root = ref<HTMLElement | null>(null)
 const progress = ref(0)
 let raf = 0
@@ -33,8 +27,9 @@ function measure() {
     const hero = root.value?.previousElementSibling?.getBoundingClientRect()
     if (!court || !track || !hero) return
     const start = hero.right <= court.left + 1 ? track.top : hero.bottom // beside the text, or under it
-    const distance = Math.max(1, track.bottom - start - court.height)
-    progress.value = Math.min(1, Math.max(0, (court.top - start) / distance / DONE_AT))
+    const distance = track.bottom - start - court.height
+    // When the matches could not be loaded the column is short: show the court built, not in pieces for good.
+    progress.value = distance < MIN_DISTANCE ? 1 : Math.min(1, Math.max(0, (court.top - start) / distance / DONE_AT))
   })
 }
 onMounted(() => {
@@ -65,7 +60,7 @@ onUnmounted(() => {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  height: calc(100svh - 60px);
+  height: min(100svh - 60px, 720px); /* shorter than the column beside it, or there is no scroll left to build it */
   padding-bottom: var(--space-4);
   background: var(--color-bg-primary);
 }
@@ -82,7 +77,7 @@ onUnmounted(() => {
   text-overflow: ellipsis;
   white-space: nowrap;
   background: var(--color-surface);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
   color: var(--color-text-secondary);
@@ -111,6 +106,13 @@ onUnmounted(() => {
 
   .now-playing {
     max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  /* A long name gives way to "Match point" instead of running under it. */
+  .court :deep(.end[class*='pressure-']) {
+    max-width: 50%;
   }
 }
 </style>

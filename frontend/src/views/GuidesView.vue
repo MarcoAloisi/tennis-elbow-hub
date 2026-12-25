@@ -343,7 +343,7 @@ function onFormSaved() {
 .delete-modal {
   background: var(--color-bg-primary);
   border-radius: var(--radius-lg);
-  padding: var(--space-6);
+  padding: var(--pad-panel);
   max-width: 420px;
   width: 100%;
   border: 1px solid var(--color-border);

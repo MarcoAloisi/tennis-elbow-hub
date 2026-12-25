@@ -261,7 +261,7 @@ function formatValue(value, format) {
 
 .empty-row {
     text-align: center;
-    padding: var(--space-8) !important;
+    padding: var(--space-6) !important;
     color: var(--color-text-secondary);
 }
 

@@ -67,9 +67,7 @@ spacing:
   "3": "12px"
   "4": "16px"
   "6": "24px"
-  "8": "32px"
   "12": "48px"
-  "16": "64px"
 components:
   button-primary:
     backgroundColor: "{colors.emerald}"
@@ -100,7 +98,7 @@ components:
 
 # Design System: Tennis Elbow Hub
 
-One dark theme, one typeface, one scale. The values live in `frontend/src/assets/styles/variables.css`, the shared pieces in `components.css`. `frontend/src/assets/styles/tokens.test.ts` fails when a style leaves the scale, uses an undefined variable or brings back `data-theme`.
+One dark theme, one typeface, one scale. The values live in `frontend/src/assets/styles/variables.css`, the shared pieces in `components.css`. `frontend/src/assets/styles/tokens.test.ts` fails when a style leaves the scale, gives a card a third padding, reserves height by screen size without a reason, uses an undefined variable or brings back `data-theme`.
 
 ## Overview
 
@@ -147,8 +145,21 @@ Line heights: 1.25, 1.5, 1.75. Letter spacing: `tight` for large titles, `wide` 
 
 ## Layout
 
-- **Spacing:** 4, 8, 12, 16, 24, 32, 48, 64px (`--space-1` to `--space-16`). Only 1px and 2px are allowed as literals, for hairlines and optical nudges.
-- **Rhythm:** 4 to 8px inside a control, 16px between controls, 24px between blocks, 64px between home sections.
+- **Spacing:** six steps, 4, 8, 12, 16, 24 and 48px (`--space-1` to `--space-12`). Only 1px and 2px are allowed as literals, for hairlines and optical nudges. 32 and 64px left on 2026-12-25: swapping them for 24 and 48 broke nothing on any public page.
+- **One step per job.** Blocks, cards and pages use the name of the job, not the number:
+
+| Job | Token | Size |
+|---|---|---|
+| Between the parts of a control or a line | `--gap-control` | 8px |
+| Between controls, and between a title and its content | `--gap-group` | 16px |
+| Inside a card or a row | `--pad-card` | 16px |
+| Inside a panel that is the page (account, legal, contact) or a window | `--pad-panel` | 24px |
+| Between cards and between blocks | `--gap-block` | 24px |
+| Between sections of a page | `--gap-section` | 48px |
+
+- 4 and 12px are only for the inside of controls and dense rows.
+- **Height comes from the content.** Never reserve it with `vh` or `svh`: it turns into empty space on a tall screen. The few exceptions are listed with their reason in `tokens.test.ts`.
+- **Exceptions:** the live tab of `/live` keeps its own spacing.
 - **Content column:** 1200px, side padding 24px (16px at 768px and below). Narrow columns: 800px (guides, legal), 640px (contact), 420px (accounts).
 - **Page header:** `h1`, then `.page-lead`, then an optional `.page-intro`. Left aligned.
 - **Header:** a floating bar of cells, 52px (48px on phones), sticky. What does not fit moves into More.
@@ -173,6 +184,7 @@ Flat, except inside the live court. Only floating layers (header, menus, modals,
 - **Scoreboard match card (signature):** status and court surface, with its pace (Slow, Medium or Fast) when the exact court is known, players with ELO, sets and current point in a tonal box, win probability bar in greys, footer with the game log button. The number that just went up turns ball yellow for 2.5 s (`lastPoint.ts`). In the list, set and match points replace the LIVE label; break points are too frequent to call out there. The LIVE dot does not pulse: a pulsing shadow repaints the page all the time and cost more processor than the players on the court. On `/live` the whole card is a button that puts the match on court: one real button stretched over the card, with names, win probability and Game log above it.
 - **Game log button:** `GameLogButton.vue`, a tinted button (`.btn-tinted`) with its own icon, the same on cards and results. A whole result card opens its log.
 - **Game log (signature):** `MatchDetailModal.vue`. From the top: the scoreboard, the sets, one column per game towards who won it (taller means more points, amber outline means break), the points of the chosen game in the row of who won them, and three totals. It opens on the game being played. Player 1 is white and player 2 sky (`--color-log-player-2`). On phones it comes up from the bottom.
+- **Match board (home):** `MatchBoard.vue`. Always the same number of rows: live matches, then up to two players waiting for an opponent, then the last finished ones. So it is never empty and nothing moves when a match ends. A finished match opens its game log.
 - **Live court (signature):** one match drawn as a 3D court (`frontend/src/components/court/`). It is the only realistic, lit piece in a flat interface, so there is one per page. See below.
 
 Known exceptions with their own controls: the bracket set buttons, the guide editor toolbar and the admin tables.
@@ -184,7 +196,7 @@ Known exceptions with their own controls: the bracket set buttons, the guide edi
 - **Meaning of the light:** the half of the player with the big point lights up and the other half dims, more for set and match points. Break, set and match points are amber (`--color-break-point`).
 - **Unknown surface:** grey court. Never guess hard.
 - **On `/live`** it sits above the list, 324px tall. On phones the score comes first and the court goes under it, 363px in all: the next match must still show its score on a 390 × 844 screen.
-- **On the home page** it builds itself as the page scrolls. The scroll itself is never taken over.
+- **On the home page** it builds itself as the page scrolls, by the owner's choice of 2026-12-25. The scroll itself is never taken over. What it scrolls past is the match board and the most active players: never give it distance with empty space. It is 720px tall at most, so a tall screen still leaves enough scroll to finish it.
 - **Motion:** the players, at 60 pictures per second and 30 on phones, plus a slight camera shift that follows the mouse. It draws nothing when paused or off screen.
 - **Fallback:** a still with the same names, points and notes when there is no WebGL or the visitor prefers reduced motion.
 - **Weight:** three.js loads after the scoreboard, in its own chunk. Heights are reserved in the prerendered page, so nothing moves.

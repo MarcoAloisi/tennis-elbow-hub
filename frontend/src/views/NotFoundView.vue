@@ -24,7 +24,7 @@ useHead({ meta: [{ name: 'robots', content: 'noindex' }] })
 .not-found-view {
   max-width: 560px;
   margin: 0 auto;
-  padding: var(--space-16) var(--space-4);
+  padding: var(--space-12) var(--space-4);
   text-align: center;
 }
 

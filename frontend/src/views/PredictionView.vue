@@ -360,7 +360,7 @@ const STATUS = { open: 'Open', closed: 'Closed', finished: 'Finished' }
 .tournament-banner {
     display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3);
     background: var(--color-surface); border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg); padding: var(--space-4) var(--space-4);
+    border-radius: var(--radius-lg); padding: var(--pad-card);
     margin-bottom: var(--space-4);
 }
 .trn-name { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); color: var(--color-text-primary); }
@@ -383,14 +383,14 @@ const STATUS = { open: 'Open', closed: 'Closed', finished: 'Finished' }
 
 /* Submit bar */
 .submit-bar .alert-error, .tab-content .alert-success { margin-bottom: var(--space-4); }
-.submit-bar { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-4); margin-top: var(--space-4); }
+.submit-bar { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--pad-card); margin-top: var(--space-4); }
 .submit-row { display: flex; gap: var(--space-3); align-items: center; }
 .nick-input { flex: 1; background: var(--color-bg-secondary); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text-primary); font-size: var(--font-size-sm); padding: var(--space-2) var(--space-3); }
 .submit-hint { font-size: var(--font-size-xs); color: var(--color-text-muted); margin-top: var(--space-2); }
 
 /* Notices */
 .no-tournament { color: var(--color-text-muted); font-size: var(--font-size-sm); padding: var(--space-6) 0; }
-.empty { color: var(--color-text-muted); font-size: var(--font-size-sm); text-align: center; padding: var(--space-8); }
+.empty { color: var(--color-text-muted); font-size: var(--font-size-sm); text-align: center; padding: var(--space-6); }
 
 /* Archive */
 .archive-section { padding-top: var(--space-6); border-top: 1px solid var(--color-border); }

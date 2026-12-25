@@ -92,12 +92,12 @@ onMounted(() => fetchPublicProfile(route.params.userId as string))
 <style scoped>
 .profile-page {
   max-width: 700px;
-  margin: var(--space-8) auto;
+  margin: var(--space-6) auto;
   padding: 0 var(--space-4);
 }
 .loading {
   text-align: center;
-  padding: var(--space-16);
+  padding: var(--space-12);
   color: var(--color-text-secondary);
 }
 .avatar-section {
@@ -113,7 +113,7 @@ onMounted(() => fetchPublicProfile(route.params.userId as string))
 }
 .profile-header {
   text-align: center;
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-6);
 }
 .member-since {
   color: var(--color-text-secondary);
@@ -128,7 +128,7 @@ onMounted(() => fetchPublicProfile(route.params.userId as string))
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-6);
 }
 .field-row {
   display: flex;
@@ -153,7 +153,7 @@ onMounted(() => fetchPublicProfile(route.params.userId as string))
   color: #000;
 }
 .stats-section {
-  margin-top: var(--space-8);
+  margin-top: var(--space-6);
   padding-top: var(--space-6);
   border-top: 1px solid var(--color-border);
 }

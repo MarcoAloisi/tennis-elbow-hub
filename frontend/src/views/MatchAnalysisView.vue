@@ -115,13 +115,13 @@ async function handleUpload(files: File[]) {
 }
 
 .page-header {
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-6);
 }
 
 .upload-section {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-  gap: var(--space-8);
+  gap: var(--space-6);
 }
 
 .help {

@@ -329,7 +329,7 @@ const summaryStats = computed(() => {
 }
 
 .no-data {
-  padding: var(--space-8);
+  padding: var(--space-6);
   text-align: center;
   color: var(--color-text-muted);
 }

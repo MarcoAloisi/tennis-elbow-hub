@@ -223,7 +223,7 @@ function onPlayerInputBlur() {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: var(--space-16);
+    padding: var(--space-12);
     text-align: center;
     color: var(--color-text-secondary);
 }

@@ -199,7 +199,7 @@ function clearSelection() {
 
 .drop-zone {
   width: 100%;
-  padding: var(--space-8) var(--space-4);
+  padding: var(--pad-panel);
   border: 2px dashed var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-bg-secondary);

@@ -103,7 +103,7 @@ const sortedPlayers = computed(() => {
 
 .modal-content {
   background: var(--color-bg-card);
-  padding: var(--space-8);
+  padding: var(--pad-panel);
   border-radius: var(--radius-lg);
   width: 100%;
   max-width: 500px;
@@ -140,7 +140,7 @@ h2 {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: var(--space-4);
+    padding: var(--pad-card);
     background: var(--color-bg-secondary);
     border: 1px solid transparent;
     border-radius: var(--radius-lg);

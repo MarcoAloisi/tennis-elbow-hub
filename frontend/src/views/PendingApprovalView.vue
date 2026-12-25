@@ -71,7 +71,7 @@ async function checkStatus() {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-12) var(--space-8);
+  padding: var(--pad-panel);
   max-width: 420px;
   width: 100%;
   text-align: center;

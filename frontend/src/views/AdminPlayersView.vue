@@ -496,8 +496,8 @@ const hasActiveFilters = computed(() =>
 }
 
 .page-header {
-  margin-bottom: var(--space-8);
-  padding-top: var(--space-8);
+  margin-bottom: var(--space-6);
+  padding-top: var(--space-6);
 }
 
 .page-header p {
@@ -626,7 +626,7 @@ const hasActiveFilters = computed(() =>
   background: var(--color-surface);
   border: 1px solid rgba(167, 139, 250, 0.25);
   border-radius: var(--radius-lg);
-  padding: var(--space-6);
+  padding: var(--pad-panel);
   margin-bottom: var(--space-6);
   box-shadow: 0 0 24px rgba(167, 139, 250, 0.06);
 }
@@ -1104,7 +1104,7 @@ const hasActiveFilters = computed(() =>
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--space-16);
+  padding: var(--space-12);
   gap: var(--space-4);
   color: var(--color-text-muted);
 }
@@ -1115,7 +1115,7 @@ const hasActiveFilters = computed(() =>
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--space-16);
+  padding: var(--space-12);
   text-align: center;
 }
 
@@ -1140,7 +1140,7 @@ const hasActiveFilters = computed(() =>
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-4) var(--space-4);
+  padding: var(--pad-card);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -1176,7 +1176,7 @@ const hasActiveFilters = computed(() =>
   background: var(--color-surface);
   border: 1px solid rgba(59, 130, 246, 0.25);
   border-radius: var(--radius-lg);
-  padding: var(--space-4);
+  padding: var(--pad-card);
   margin-bottom: var(--space-4);
   box-shadow: 0 0 24px rgba(59, 130, 246, 0.06);
 }

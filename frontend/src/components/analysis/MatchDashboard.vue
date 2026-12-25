@@ -255,7 +255,7 @@ function formatDate(dateStr: string) {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    padding: var(--space-4);
+    padding: var(--pad-card);
     background: var(--color-bg-card);
     border-radius: var(--radius-lg);
 }

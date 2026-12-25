@@ -486,7 +486,7 @@ function onTabKeydown(event: KeyboardEvent) {
   justify-items: center;
   gap: var(--space-3);
   margin: 0;
-  padding: var(--space-8) 0;
+  padding: var(--space-6) 0;
   text-align: center;
   color: var(--color-text-muted);
 }
