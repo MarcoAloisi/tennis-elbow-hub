@@ -26,6 +26,8 @@ class FinishedMatch(Base):
     winner: Mapped[str | None] = mapped_column(String, nullable=True)
     score: Mapped[str | None] = mapped_column(String, nullable=True)
     surface: Mapped[str | None] = mapped_column(String, nullable=True)
+    # Raw court from the master server ("0010 AO Rod Laver Night"): the key into court_pace.json
+    court: Mapped[str | None] = mapped_column(String, nullable=True)
     mod: Mapped[str | None] = mapped_column(String, nullable=True)
     p1_elo: Mapped[int | None] = mapped_column(Integer, nullable=True)
     p2_elo: Mapped[int | None] = mapped_column(Integer, nullable=True)

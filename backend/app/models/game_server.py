@@ -8,6 +8,7 @@ from enum import IntEnum
 
 from pydantic import BaseModel, Field, computed_field
 
+from app.services.court_pace import court_pace
 from app.services.score_parser import LiveMatchState, parse_live_state
 from app.services.tournament_surfaces import SURFACE_DISPLAY_NAMES, infer_surface
 
@@ -222,6 +223,12 @@ class GameServer(BaseModel):
             return "Hard Court"
 
         return name
+
+    @computed_field
+    @property
+    def court_pace(self) -> float | None:
+        """Pace of the exact XKT court (higher is faster), None for base-game courts."""
+        return court_pace(self.surface_name)
 
     @computed_field
     @property

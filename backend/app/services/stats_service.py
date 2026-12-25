@@ -234,6 +234,7 @@ class StatsService:
                     score=clean_score,
                     winner=deduced_winner,
                     surface=server.surface_display,
+                    court=server.surface_name.strip() or None,
                     mod=mod,
                     p1_elo=server.elo,
                     p2_elo=server.other_elo

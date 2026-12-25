@@ -89,6 +89,14 @@ const surfaceLabel = computed(() => {
   return label.charAt(0).toUpperCase() + label.slice(1)
 })
 
+// ITF limits: slow up to 29, fast from 45. Three words, so tournament names still fit on phones.
+const paceLabel = computed(() => {
+  const pace = props.server.court_pace
+  if (typeof pace !== 'number') return ''
+  if (pace < 30) return 'Slow'
+  return pace < 45 ? 'Medium' : 'Fast'
+})
+
 // Parse player names from match_name. Doubles rooms are named
 // "Host & Partner" (one team); the opposing team isn't named in the feed.
 const players = computed(() => {
@@ -279,8 +287,8 @@ const isOnlineMode = computed(() => {
       <span v-if="tournamentDisplay" class="tournament">{{ tournamentDisplay }}</span>
       <span v-else class="tournament">{{ surfaceDisplay }}</span>
 
-      <span class="surface" :class="`surface-${surface}`">
-        <i class="surface-chip"></i>{{ surfaceLabel }}
+      <span class="surface" :class="`surface-${surface}`" :title="paceLabel ? `Court pace ${server.court_pace}, higher is faster` : undefined">
+        <i class="surface-chip"></i>{{ surfaceLabel }}<template v-if="paceLabel"> · {{ paceLabel }}<span class="sr-only"> court pace</span></template>
       </span>
     </div>
 

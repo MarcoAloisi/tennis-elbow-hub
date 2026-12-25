@@ -73,6 +73,8 @@ export interface GameServer {
     match_id: string
     live_state: LiveMatchState | null
     surface_display: string
+    // Pace of the exact XKT court, higher is faster; null for base-game courts.
+    court_pace: number | null
     tournament_display: string
     mod: string
 }

@@ -30,6 +30,14 @@ test('names a surface it cannot identify instead of calling it hard', async () =
   expect(unlisted).toMatch(/surface-hard.*<\/i>Hard</)
 })
 
+test('says how fast the exact court is, and nothing when it is not known', async () => {
+  const court = (court_pace: number | null) => render({ surface_name: '0061 Queens ATP 500', surface_display: 'Grass Court', court_pace })
+  expect(await court(20.5)).toContain('· Slow<')
+  expect(await court(30)).toContain('· Medium<')
+  expect(await court(45)).toContain('· Fast<')
+  expect(await court(null)).not.toContain('court pace')
+})
+
 test('finds the number that just went up', () => {
   const score = (games: [number, number], p1: string, p2: string) => ({ sets: [{ p1: 6, p2: 4 }, { p1: games[0], p2: games[1] }], points: { p1, p2 } })
   expect(lastPoint(score([2, 1], '15', '30'), score([2, 1], '15', '40'))).toEqual({ side: 2, at: 'points' })
