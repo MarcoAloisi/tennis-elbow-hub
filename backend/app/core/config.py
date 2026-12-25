@@ -90,6 +90,9 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_from: str = ""
 
+    # XKT Tour partner API: SHA-256 hex of the key, never the key. Empty = closed.
+    partner_api_key_hash: str = ""
+
     # OpenRouter AI
     openrouter_api_key: str = ""
     openrouter_model: str = "openai/gpt-oss-120b"

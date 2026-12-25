@@ -1,5 +1,7 @@
 """Dependency injection for API endpoints."""
 
+import hashlib
+import hmac
 from typing import Annotated, Any
 
 from collections.abc import AsyncGenerator
@@ -124,3 +126,18 @@ def require_admin(user: Any = Depends(get_current_user)) -> Any:
             detail="Admin access required",
         )
     return user
+
+
+def require_partner_key(
+    settings: SettingsDep, x_api_key: Annotated[str, Header()] = ""
+) -> None:
+    """Require the XKT Tour key. It opens the partner routes and nothing else.
+
+    An unset hash never equals a digest, so the routes stay closed.
+    """
+    digest = hashlib.sha256(x_api_key.encode()).hexdigest()
+    if not hmac.compare_digest(digest, settings.partner_api_key_hash.strip().lower()):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Missing or invalid API key",
+        )

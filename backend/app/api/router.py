@@ -9,6 +9,7 @@ from app.api.endpoints import (
     live_scores,
     match_analysis,
     outfits,
+    partner,
     players,
     predictions,
     presence,
@@ -31,3 +32,4 @@ api_router.include_router(players.router)
 api_router.include_router(predictions.router)
 api_router.include_router(profile.router)
 api_router.include_router(presence.router)
+api_router.include_router(partner.router)

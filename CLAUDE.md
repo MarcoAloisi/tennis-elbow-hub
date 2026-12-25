@@ -147,6 +147,7 @@ See `DEV_NOTES.md` for full table. Critical ones:
 | `DATABASE_URL` | Prod: VPS-local Postgres. Local: Docker copy (see `DEV_NOTES.md`). Unset → SQLite |
 | `SUPABASE_URL` / `SUPABASE_KEY` | Service role key — backend only, never frontend |
 | `CORS_ORIGINS` | Must match frontend domain exactly (prod) |
+| `PARTNER_API_KEY_HASH` | SHA-256 hex of the XKT Tour key, never the key. Empty closes `/api/partner/v1`. Contract: `docs/partner-api.md` |
 | `VITE_API_URL` | Backend URL for frontend build |
 | `VITE_SUPABASE_ANON_KEY` | Public anon key — frontend only |
 
