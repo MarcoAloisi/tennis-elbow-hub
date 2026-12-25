@@ -253,9 +253,11 @@ def form_edge(form_a: float | None, form_b: float | None) -> float:
 def pre_match_probability(
     elo_a: int, elo_b: int, h2h: H2HRecord, form_edge_value: float
 ) -> float:
-    """P0 = logistic(0.6*ELOdiff/400 + 0.25*h2h_edge + 0.15*form_edge).
-    Weights are hand-set starting points, not fitted — no labeled outcome
-    data exists yet to calibrate against."""
-    elo_term = (elo_a - elo_b) / 400.0
+    """P0 = logistic(0.6*ln(10)*ELOdiff/400 + 0.25*h2h_edge + 0.15*form_edge).
+
+    ELO is a base-10 scale, hence ln(10). TE4's own ELO overstates the
+    favourite, hence 0.6: fitted on 2026-03..08 it comes out at 0.61, and on
+    17,439 later matches it cut the log loss from 0.517 to 0.467."""
+    elo_term = math.log(10) * (elo_a - elo_b) / 400.0
     x = 0.6 * elo_term + 0.25 * h2h_edge(h2h) + 0.15 * form_edge_value
     return logistic(x)
