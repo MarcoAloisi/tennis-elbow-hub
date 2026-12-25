@@ -380,7 +380,7 @@ const isOnlineMode = computed(() => {
           </div>
           <div class="win-probability-labels">
             <span class="win-probability-label">{{ Math.round(winProbability.p1 * 100) }}%<span class="sr-only"> {{ players.player1[0] }},</span></span>
-            <span class="win-probability-label">{{ Math.round(winProbability.p2 * 100) }}%<span class="sr-only"> {{ players.player2?.[0] }}. Win probability, open head-to-head</span></span>
+            <span class="win-probability-label">{{ 100 - Math.round(winProbability.p1 * 100) }}%<span class="sr-only"> {{ players.player2?.[0] }}. Win probability, open head-to-head</span></span>
           </div>
         </button>
       </div>

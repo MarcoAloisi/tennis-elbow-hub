@@ -38,6 +38,13 @@ test('says how fast the exact court is, and nothing when it is not known', async
   expect(await court(null)).not.toContain('court pace')
 })
 
+test('shows two win probabilities that add up to 100', async () => {
+  const labels = async (p1: number) => [...(await render({ win_probability: { p1, p2: 1 - p1 } })).matchAll(/win-probability-label"[^>]*>(\d+)%/g)].map((m) => Number(m[1]))
+  expect(await labels(0.985)).toEqual([99, 1])
+  expect(await labels(0.5)).toEqual([50, 50])
+  expect(await labels(1)).toEqual([100, 0])
+})
+
 test('finds the number that just went up', () => {
   const score = (games: [number, number], p1: string, p2: string) => ({ sets: [{ p1: 6, p2: 4 }, { p1: games[0], p2: games[1] }], points: { p1, p2 } })
   expect(lastPoint(score([2, 1], '15', '30'), score([2, 1], '15', '40'))).toEqual({ side: 2, at: 'points' })
