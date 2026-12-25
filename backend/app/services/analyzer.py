@@ -69,15 +69,39 @@ def _soup_text(node: Tag, limit: int) -> str:
     return "".join(parts).strip()[:limit]
 
 
-# Winner/loser separators, in the order the old header regex alternation tried
-# them (EN / FR / ES / PL).
-HEADER_SEPARATORS = [" def. ", " bat. ", " vs ", " Przegrana "]
+# Winner/loser separators and retirement marks (ResultDefeated and DB_Retired in
+# every lang_*.txt of the game's SDK): the log is written in the language of the
+# player who saved it.
+HEADER_SEPARATORS = [" def. ", " bat. ", " vs ", " Przegrana ", " b. ", " победил ", " veri ", " der. "]
+RETIREMENTS = ("ret.", "ab.", "aufgg.", "fa.", "zak.", "pred.", "выб.")
+# Croatian and Serbian use a bare "-", which also separates the other header
+# fields, so it only counts between two players with their ELO. Bounded on purpose.
+_DASH_SEPARATOR = re.compile(r"\(ELO:[^()]{0,80}\)( - )(?=[^()]{0,80}\(ELO:)")
+_DURATION = re.compile(r"\s*\d+:\d\d'\d\d")
+KMH_PER_MPH = 1.60934
 
 
 def _first_separator(text: str, start: int = 0) -> tuple[int, int]:
     """Position and length of the earliest separator, or (-1, 0)."""
     found = [(i, len(sep)) for sep in HEADER_SEPARATORS if (i := text.find(sep, start)) != -1]
+    dash = _DASH_SEPARATOR.search(text)
+    if dash and dash.start(1) >= start:
+        found.append((dash.start(1), 3))
     return min(found, key=lambda f: f[0], default=(-1, 0))
+
+
+def _split_details(details: str) -> tuple[str, str, str, str]:
+    """Score, tournament, duration and date of a header, from what follows the players.
+
+    Online: "score - court - duration - date".
+    Career: "score - round - tournament - court - duration - date".
+    """
+    fields = details.split(" - ")
+    at = next((i for i, field in enumerate(fields) if i > 1 and _DURATION.match(field)), 2)
+    tournament = fields[at - 2 if at >= 4 else 1] if len(fields) > 1 else ""
+    duration = fields[at] if len(fields) > at else ""
+    # The date may itself contain " - "
+    return fields[0].strip(), tournament.strip(), duration.strip(), " - ".join(fields[at + 1:]).strip()
 
 
 def _parse_player_field(raw: str) -> tuple[int | None, int | None, str]:
@@ -96,7 +120,7 @@ def _parse_player_field(raw: str) -> tuple[int | None, int | None, str]:
     name = raw[:idx].strip()
     elo_val: int | None = None
     diff_val: int | None = None
-    m = re.match(r"\(ELO:\s*(\d+)(?:\s*([+-]\d+))?", raw[idx:])
+    m = re.match(r"\(ELO:\s*(\d+)(?:\s*([+-]\d+|(?<=\s)\d+))?", raw[idx:])
     if m:
         try:
             elo_val = int(m.group(1))
@@ -161,7 +185,7 @@ def parse_ratio(text: str) -> tuple[int, int, float]:
 
 
 def parse_speed(text: str) -> float:
-    """Parse a speed value like '222 Km/h'.
+    """Parse a speed value like '222 Km/h' or '138 Mph' into km/h.
 
     Args:
         text: Speed string.
@@ -169,9 +193,11 @@ def parse_speed(text: str) -> float:
     Returns:
         Speed as float, or 0 if parsing fails.
     """
-    match = re.search(r"(\d+(?:\.\d+)?)\s*(?:Km/h|km/h|KM/H)?", text.strip())
+    match = re.search(r"\d+(?:\.\d+)?", text)
     if match:
-        return float(match.group(1))
+        speed = float(match.group())
+        is_mph = re.search(r"mph|миль", text, re.IGNORECASE)
+        return round(speed * KMH_PER_MPH, 1) if is_mph else speed
     return 0.0
 
 
@@ -210,9 +236,8 @@ def extract_header_info(soup: BeautifulSoup) -> MatchInfo | None:
         for p in soup.find_all("p", limit=MAX_PARAGRAPHS):
             text = _soup_text(p, MAX_PARAGRAPH_CHARS)
 
-            # Trigger: locate the first winner/loser separator (EN "def.",
-            # FR "bat.", ES "vs", PL "Przegrana"). Earliest position wins; ties
-            # resolve in list order, matching the old regex alternation.
+            # Trigger: locate the first winner/loser separator. Earliest position
+            # wins; ties resolve in list order.
             sep_idx, sep_len = _first_separator(text)
             if sep_idx == -1:
                 continue
@@ -253,16 +278,9 @@ def extract_header_info(soup: BeautifulSoup) -> MatchInfo | None:
                 rest[:colon].strip()
             )
 
-            # Detail block: score - tournament - duration - date. The date may
-            # itself contain " - ", so only the first three " - " are field
-            # separators (maxsplit=3), matching the old greedy final group.
             # Not stripped: an empty score leaves " - tournament - ...".
             details = rest[colon:].partition(":")[2]
-            detail_parts = details.split(" - ", 3)
-            score = detail_parts[0].strip() if len(detail_parts) > 0 else ""
-            tournament = detail_parts[1].strip() if len(detail_parts) > 1 else ""
-            duration_part = detail_parts[2].strip() if len(detail_parts) > 2 else ""
-            date_str = detail_parts[3].strip() if len(detail_parts) > 3 else ""
+            score, tournament, duration_part, date_str = _split_details(details)
 
             # Parse Duration
             duration = ""
@@ -277,7 +295,8 @@ def extract_header_info(soup: BeautifulSoup) -> MatchInfo | None:
             # Parse Date
             match_date = None
             if date_str:
-                date_clean = date_str.replace("[Online]", "").strip()
+                # "2025-12-17 22:04 [Online]", or in a career "2022-02-05 20:18 (2016 ; Week 52)"
+                date_clean = date_str.partition("[")[0].partition("(")[0].strip()
                 try:
                     match_date = datetime.strptime(date_clean, "%Y-%m-%d %H:%M")
                 except ValueError:
@@ -286,8 +305,7 @@ def extract_header_info(soup: BeautifulSoup) -> MatchInfo | None:
                     except ValueError:
                         pass
             
-            # Check for Retirement ("ret." used in EN/ES/FR, "ab." for abandon)
-            is_retirement = "ret." in score.lower() or "ab." in score.lower()
+            is_retirement = any(word in score.lower() for word in RETIREMENTS)
 
             return MatchInfo(
                 player1_name=player1_name,
@@ -676,9 +694,7 @@ def parse_match_log_file(html_content: str) -> list[MatchStats]:
             continue
 
         # Check for valid match indicators before parsing
-        # EN: "def.", FR: "bat.", ES: "vs", PL: "Przegrana"
-        chunk_separators = [" def. ", " bat. ", " vs ", " Przegrana "]
-        if not any(sep in chunk for sep in chunk_separators):
+        if _first_separator(chunk)[0] == -1:
             logger.debug(f"Skipping chunk {i} - no match indicators found")
             continue
 

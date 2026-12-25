@@ -348,12 +348,13 @@ export const useAnalysisStore = defineStore('analysis', () => {
         return (values[half - 1] + values[half]) / 2.0
     }
 
-    // Helper to determine winner from score string
-    function determineWinner(score) {
+    // Helper to determine winner from a match header
+    function determineWinner(info) {
+        const score = info?.score
         if (!score) return null
         // The log names the winner first, and after a retirement that player can
         // be behind on sets.
-        if (/\bret\b/i.test(score)) return 'player1'
+        if (info.is_retirement || /\bret\b/i.test(score)) return 'player1'
         const cleanScore = score.replace(/\s*\(RET\)|\s*\(W\/O\)/i, '').trim()
         const sets = cleanScore.split(' ')
 
@@ -378,7 +379,7 @@ export const useAnalysisStore = defineStore('analysis', () => {
 
     // 'W' or 'L' for the identified player, null when the match does not say
     function resultFor(info) {
-        const winner = determineWinner(info?.score)
+        const winner = determineWinner(info)
         const identity = userAliases.value.length > 0 ? userAliases.value : [mainPlayerName.value]
         const isUserP1 = identity.includes(info?.player1_name)
         if (!winner || (!isUserP1 && !identity.includes(info?.player2_name))) return null
@@ -558,7 +559,7 @@ export const useAnalysisStore = defineStore('analysis', () => {
 
             // Calculate Winner / H2H & Match Distributions
             if (m.info && m.info.score) {
-                const winner = determineWinner(m.info.score)
+                const winner = determineWinner(m.info)
                 const userWon = (winner === 'player1' && isUserP1) || (winner === 'player2' && !isUserP1)
 
                 if (userWon) wins++
