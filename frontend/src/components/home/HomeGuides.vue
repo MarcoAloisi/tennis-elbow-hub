@@ -5,7 +5,17 @@ import { useGuidesStore } from '@/stores/guides'
 import HomeSection from './HomeSection.vue'
 
 const store = useGuidesStore()
-const guides = computed(() => store.guides.slice(0, 3))
+// The owner's pick, by id because a slug changes with its title: "How to Play Online (WTSL)" first,
+// "Created Characters Tutorial" never. The other two are the newest.
+// ponytail: only sees the store's first page (12 guides, 6 today); fetch the guide by itself past that.
+const FIRST = 2
+const HIDDEN = 10
+const guides = computed(() =>
+  store.guides
+    .filter((guide) => guide.id !== HIDDEN)
+    .sort((a, b) => Number(b.id === FIRST) - Number(a.id === FIRST))
+    .slice(0, 3),
+)
 
 // Baked into the prerendered page, and refreshed in the browser for guides newer than the build.
 onServerPrefetch(() => store.fetchGuides())
