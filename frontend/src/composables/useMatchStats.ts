@@ -60,21 +60,9 @@ export function useMatchStats(store: any) {
         return mapStatsToStructure(store.aggregateStats?.opponent)
     })
 
-    // Get color class for percentage values based on ranges
-    function getPercentClass(value: number | string) {
-        const num = typeof value === 'string' ? parseFloat(value) : value
-        if (isNaN(num)) return ''
-        if (num <= 30) return 'pct-danger'       // 0-30%: red
-        if (num < 50) return 'pct-warning'       // 31-49%: orange
-        if (num <= 60) return 'pct-neutral'      // 50-60%: default/black
-        if (num < 90) return 'pct-good'          // 61-89%: green
-        return 'pct-excellent'                   // 90%+: neon yellow
-    }
-
     return {
         mapStatsToStructure,
         aggregatedPlayerStats,
-        aggregatedOpponentStats,
-        getPercentClass
+        aggregatedOpponentStats
     }
 }

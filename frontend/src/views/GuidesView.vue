@@ -129,19 +129,15 @@ function onFormSaved() {
   <div class="guides-view">
     <!-- Header -->
     <header class="guides-header">
-      <div>
-        <h1>Guides</h1>
-        <p class="page-lead">Tutorials and articles to help you master Tennis Elbow 4.</p>
-      </div>
+      <h1>Guides</h1>
       <button v-if="authStore.isAdmin" class="btn btn-primary" @click="openAddForm">
-        <Plus :size="16" aria-hidden="true" /> Add Guide
+        <Plus :size="16" aria-hidden="true" /> Add guide
       </button>
     </header>
 
     <!-- Filters -->
-    <div class="filters-section">
-      <!-- Tag Filters -->
-      <div class="tag-filters">
+    <div class="filter-row">
+      <div class="tag-filters" role="group" aria-label="Topic">
         <button
           v-for="tag in filterTags"
           :key="tag"
@@ -154,29 +150,22 @@ function onFormSaved() {
         </button>
       </div>
 
-      <!-- Type + Search Row -->
-      <div class="filter-row">
-        <div class="seg" role="group" aria-label="Guide type">
-          <button type="button" :aria-pressed="selectedType === ''" @click="setType('')">All</button>
-          <button type="button" :aria-pressed="selectedType === 'video'" @click="setType('video')">
-            Video
-          </button>
-          <button type="button" :aria-pressed="selectedType === 'written'" @click="setType('written')">
-            Article
-          </button>
-        </div>
+      <select v-model="selectedType" class="type-select" aria-label="Guide type" @change="setType(selectedType)">
+        <option value="">Videos and articles</option>
+        <option value="video">Videos</option>
+        <option value="written">Articles</option>
+      </select>
 
-        <div class="search-bar-wrapper">
-          <span class="search-bar-icon"><Search :size="16" aria-hidden="true" /></span>
-          <input
-            type="text"
-            v-model="searchQuery"
-            placeholder="Search guides..."
-            aria-label="Search guides"
-            class="search-bar-input"
-          />
-          <button v-if="searchQuery" class="search-bar-clear" @click="searchQuery = ''" title="Clear search" aria-label="Clear search"><X :size="16" aria-hidden="true" /></button>
-        </div>
+      <div class="search-bar-wrapper">
+        <span class="search-bar-icon"><Search :size="16" aria-hidden="true" /></span>
+        <input
+          type="text"
+          v-model="searchQuery"
+          placeholder="Search guides"
+          aria-label="Search guides"
+          class="search-bar-input"
+        />
+        <button v-if="searchQuery" class="search-bar-clear" @click="searchQuery = ''" title="Clear search" aria-label="Clear search"><X :size="16" aria-hidden="true" /></button>
       </div>
     </div>
 
@@ -200,8 +189,6 @@ function onFormSaved() {
       </div>
       <div v-else class="no-results">
         <h3>No guides found</h3>
-        <p v-if="searchQuery || selectedTag !== 'All' || selectedType">Try adjusting your search or filters.</p>
-        <p v-else>No guides available yet.</p>
       </div>
     </div>
 
@@ -239,18 +226,6 @@ function onFormSaved() {
         </button>
       </div>
     </div>
-
-    <section class="page-about" aria-labelledby="about-guides">
-      <h2 id="about-guides">About these guides</h2>
-      <p>
-        Whether you're setting up Tennis Elbow 4 for online play for the first time or looking to sharpen your
-        competitive edge, this section covers both video tutorials and written articles. Topics range from initial
-        mod installation and server connection, to gameplay mechanics like shot timing and surface adjustments, to
-        tournament-specific guides for the XKT and WTSL tours. New guides are added as the community tests new
-        strategies and the mod evolves — check back periodically or use the search and tag filters above to find
-        exactly what you need.
-      </p>
-    </section>
 
     <!-- Guide Form Modal -->
     <GuideFormModal
@@ -295,7 +270,11 @@ function onFormSaved() {
 /* Buttons — uses global .btn-primary from components.css */
 
 /* Filters */
-.filters-section {
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
   margin-bottom: var(--space-6);
 }
 
@@ -303,20 +282,21 @@ function onFormSaved() {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
 }
 
-.filter-row {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-  flex-wrap: wrap;
+.type-select {
+  height: 40px;
+  padding: 0 var(--space-3);
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
 }
 
-/* Search Bar styling */
 .search-bar-wrapper {
   position: relative;
-  flex: 1;
+  flex: 1 1 200px;
 }
 
 .search-bar-icon {
@@ -330,7 +310,8 @@ function onFormSaved() {
 
 .search-bar-input {
   width: 100%;
-  padding-left: var(--space-12);
+  height: 40px;
+  padding: 0 var(--space-3) 0 var(--space-12);
 }
 
 /* Grid */
@@ -389,11 +370,5 @@ function onFormSaved() {
   .guides-grid {
     grid-template-columns: 1fr;
   }
-
-  .filter-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
 }
 </style>

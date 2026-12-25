@@ -155,7 +155,7 @@ function onSelectPlayer(payload: { name: string; elo: number }) {
   <div class="live-scores-view">
     <div class="page-header">
       <div class="header-content">
-        <h1>Live scores</h1>
+        <h1>{{ activeTab === 'results' ? 'Results' : 'Live scores' }}</h1>
         <p class="finding">
           <span><i class="dot" :class="{ on: isLive }"></i><b>{{ store.fetchedAt ? liveCount : '–' }}</b> {{ liveCount === 1 ? 'match' : 'matches' }} live now</span>
           <span v-if="waitingCount > 0"><b>{{ waitingCount }}</b> waiting for an opponent</span>

@@ -48,13 +48,6 @@ function extractYoutubeId(url) {
         <BookOpen v-else :size="40" class="placeholder-icon" aria-hidden="true" />
       </div>
 
-      <!-- Type Badge -->
-      <span class="type-badge" :class="guide.guide_type">
-        <Video v-if="isVideo" :size="16" aria-hidden="true" />
-        <BookOpen v-else :size="16" aria-hidden="true" />
-        {{ isVideo ? 'Video' : 'Article' }}
-      </span>
-
       <!-- Play icon overlay for video guides -->
       <div v-if="isVideo" class="play-overlay">
         <div class="play-button">
@@ -65,18 +58,14 @@ function extractYoutubeId(url) {
 
     <!-- Info -->
     <div class="guide-info">
-      <div class="guide-tags" v-if="tagList.length">
-        <span v-for="tag in tagList" :key="tag" class="tag-pill" :class="tag.toLowerCase()">
-          {{ tag }}
-        </span>
-      </div>
       <h3 class="guide-title">
         <RouterLink :to="{ name: 'GuideDetail', params: { slug: guide.slug } }">{{ guide.title }}</RouterLink>
       </h3>
       <p v-if="guide.description" class="guide-description">{{ guide.description }}</p>
 
       <div class="guide-meta">
-        <span class="guide-author">by {{ guide.author_name }}</span>
+        <span>by {{ guide.author_name }}</span>
+        <span>{{ tagList.join(', ') }}</span>
       </div>
     </div>
 
@@ -134,32 +123,6 @@ function extractYoutubeId(url) {
   opacity: 0.5;
 }
 
-/* Type Badge */
-.type-badge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  backdrop-filter: blur(8px);
-  z-index: 2;
-}
-
-.type-badge.video {
-  background: var(--color-badge-bg);
-  color: var(--color-text-primary);
-}
-
-.type-badge.written {
-  background: var(--color-badge-bg);
-  color: var(--color-text-primary);
-}
-
 /* Play overlay for video cards */
 .play-overlay {
   position: absolute;
@@ -190,46 +153,8 @@ function extractYoutubeId(url) {
   padding: var(--space-4);
 }
 
-.guide-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin-bottom: var(--space-2);
-}
-
-.tag-pill {
-  display: inline-block;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-sm);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-wide);
-}
-
-.tag-pill.xkt {
-  background: var(--color-tag-xkt-bg);
-  color: var(--color-tag-xkt);
-}
-
-.tag-pill.wtsl {
-  background: var(--color-tag-wtsl-bg);
-  color: var(--color-tag-wtsl);
-}
-
-.tag-pill.gameplay {
-  background: var(--color-tag-gameplay-bg);
-  color: var(--color-tag-gameplay);
-}
-
-/* Default tag style for custom tags */
-.tag-pill:not(.xkt):not(.wtsl):not(.gameplay) {
-  background: var(--color-bg-tertiary);
-  color: var(--color-text-primary);
-}
-
 .guide-title {
-  margin: var(--space-2) 0;
+  margin: 0 0 var(--space-2);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
@@ -259,14 +184,11 @@ function extractYoutubeId(url) {
 }
 
 .guide-meta {
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.guide-author {
-  font-size: var(--font-size-xs);
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
 

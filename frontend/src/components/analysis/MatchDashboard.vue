@@ -1,36 +1,46 @@
 <script setup lang="ts">
 import '@/assets/styles/filters.css'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useAnalysisStore } from '@/stores/analysis'
 import StatsTable from '@/components/analysis/StatsTable.vue'
 import PerformanceOverview from '@/components/analysis/PerformanceOverview.vue'
-import { User, ArrowDown, ArrowLeft, ArrowUp } from 'lucide-vue-next'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp } from 'lucide-vue-next'
 import { useMatchStats } from '@/composables/useMatchStats'
 
 const emit = defineEmits(['back', 'openIdentityModal', 'openMatch'])
 
 const store = useAnalysisStore()
-const { aggregatedPlayerStats, aggregatedOpponentStats, getPercentClass } = useMatchStats(store)
+const { aggregatedPlayerStats, aggregatedOpponentStats } = useMatchStats(store)
 
-const activeStatsTab = ref('global')
+const activeStatsTab = ref('totals')
 const showAllStats = ref(false)
+const shownMatches = ref(25)
 
 const dashboardTabs = [
-  { id: 'global', label: 'Global Statistics' },
-  { id: 'archetype', label: 'Your Archetype' },
-  { id: 'performance', label: 'Performance Overview' }
+  { id: 'totals', label: 'Statistics' },
+  { id: 'performance', label: 'Over time' }
 ]
 
+const names = computed(() => store.userAliases.length ? store.userAliases : [store.mainPlayerName])
+
+const rates = computed(() => [
+  { label: 'Matches won', value: store.aggregateStats.win_pct },
+  { label: 'Sets won', value: store.aggregateStats.set_win_pct },
+  { label: 'Games won', value: store.aggregateStats.game_win_pct },
+])
+const perMatch = computed(() => [
+  { label: 'Winners', value: store.aggregateStats.winners },
+  { label: 'Unforced errors', value: store.aggregateStats.unforced_errors },
+  { label: 'Aces', value: store.aggregateStats.aces },
+  { label: 'Double faults', value: store.aggregateStats.double_faults },
+])
+
+function opponentOf(info) {
+  return names.value.includes(info?.player1_name) ? info?.player2_name : info?.player1_name
+}
+
 function formatDate(dateStr: string) {
-  if (!dateStr) return ''
-  const date = new Date(dateStr)
-  return date.toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
+  return dateStr ? new Date(dateStr).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : ''
 }
 </script>
 
@@ -38,55 +48,37 @@ function formatDate(dateStr: string) {
   <div class="dashboard-container">
     <div class="dashboard-header">
         <button class="btn btn-ghost back-btn" @click="emit('back')">
-            <ArrowLeft :size="16" aria-hidden="true" /> Load Match Log Files
+            <ArrowLeft :size="16" aria-hidden="true" /> Upload other logs
         </button>
-        
+
         <div class="title-row">
-            <h2 class="dashboard-title">Career Dashboard</h2>
-            <div class="subtitle-actions">
-                <button class="btn btn-secondary" @click="emit('openIdentityModal')">
-                    <User :size="16" aria-hidden="true" /> Manage Identity
-                </button>
-                
-                <label class="toggle-switch" title="Hide CPU matches">
-                    <input type="checkbox" v-model="store.filters.cpu" />
-                    <span class="toggle-slider"></span>
-                    <span class="toggle-label">Hide CPU</span>
-                </label>
-            </div>
+            <h2>{{ names.join(', ') }}</h2>
+            <button class="btn btn-secondary btn-sm" @click="emit('openIdentityModal')">Change player</button>
         </div>
-        
+
         <div class="filters-bar">
             <div class="filter-group">
-                <label for="filter-opponent" class="filter-label">Search Opponent</label>
-                <div class="search-container">
-                    <input 
-                        id="filter-opponent"
-                        v-model="store.filters.opponent" 
-                        placeholder="Type to search..." 
-                        class="filter-input"
-                        list="opponents-list"
-                    />
-                    <datalist id="opponents-list">
-                        <option v-for="opp in store.availableOpponents" :key="(opp as string)" :value="opp" />
-                    </datalist>
-                </div>
+                <label for="filter-opponent" class="filter-label">Opponent</label>
+                <input id="filter-opponent" v-model="store.filters.opponent" class="filter-input" list="opponents-list" />
+                <datalist id="opponents-list">
+                    <option v-for="opp in store.availableOpponents" :key="(opp as string)" :value="opp" />
+                </datalist>
             </div>
 
             <div class="filter-group">
                 <label for="filter-elo-min" class="filter-label">Opponent ELO</label>
                 <div class="filter-pair">
                     <input id="filter-elo-min" type="number" v-model.number="store.filters.eloMin" placeholder="Min" class="filter-input filter-number" />
-                    <span class="range-separator">-</span>
+                    <span>to</span>
                     <input id="filter-elo-max" type="number" v-model.number="store.filters.eloMax" placeholder="Max" class="filter-input filter-number" />
                 </div>
             </div>
 
             <div class="filter-group">
-                <label for="filter-date-start" class="filter-label">Date Range</label>
+                <label for="filter-date-start" class="filter-label">Date</label>
                 <div class="filter-pair">
                     <input id="filter-date-start" type="date" v-model="store.filters.dateStart" class="filter-input" />
-                    <span class="date-separator">to</span>
+                    <span>to</span>
                     <input id="filter-date-end" aria-label="To date" type="date" v-model="store.filters.dateEnd" class="filter-input" />
                 </div>
             </div>
@@ -94,7 +86,7 @@ function formatDate(dateStr: string) {
             <div class="filter-group">
                 <label for="filter-surface" class="filter-label">Surface</label>
                 <select id="filter-surface" v-model="store.filters.surface" class="filter-select">
-                    <option :value="null">All Surfaces</option>
+                    <option :value="null">All surfaces</option>
                     <option value="Hard">Hard</option>
                     <option value="Clay">Clay</option>
                     <option value="Grass">Grass</option>
@@ -103,14 +95,20 @@ function formatDate(dateStr: string) {
             </div>
 
             <div class="filter-group">
-                <label for="filter-sets" class="filter-label">Match Format</label>
+                <label for="filter-sets" class="filter-label">Format</label>
                 <select id="filter-sets" v-model="store.filters.sets" class="filter-select">
-                    <option :value="null">All Sets</option>
-                    <option value="1">1 Set</option>
+                    <option :value="null">All formats</option>
+                    <option value="1">1 set</option>
                     <option value="3">Best of 3</option>
                     <option value="5">Best of 5</option>
                 </select>
             </div>
+
+            <label class="toggle-switch">
+                <input type="checkbox" v-model="store.filters.cpu" />
+                <span class="toggle-slider"></span>
+                Hide matches against the computer
+            </label>
         </div>
     </div>
 
@@ -128,106 +126,48 @@ function formatDate(dateStr: string) {
             </button>
         </div></div>
 
-        <div class="stats-tab-content">
-            <div v-if="activeStatsTab === 'global'" class="tab-panel">
-                <div class="panel-header">
-                    <div class="panel-title">
-                        <span v-if="store.filters.opponent">
-                            Vs {{ store.filters.opponent }}: 
-                            <span :class="{'text-success': store.aggregateStats.wins > store.aggregateStats.losses, 'text-danger': store.aggregateStats.wins < store.aggregateStats.losses}">
-                                {{ store.aggregateStats.wins }} - {{ store.aggregateStats.losses }}
-                            </span>
-                            <span class="text-muted text-sm"> ({{ store.aggregateStats.win_pct }}%)</span>
-                        </span>
-                        <span v-else class="match-count">
-                            {{ store.aggregateStats.totalMatches }} Matches Analyzed
-                        </span>
-                    </div>
-                    <div class="panel-controls">
-                        <div class="seg" role="group" aria-label="Average or median">
-                            <button 
-                                type="button"
-                                :aria-pressed="store.statsMode === 'avg'"
-                                @click="store.statsMode = 'avg'"
-                            >Average</button>
-                            <button 
-                                type="button"
-                                :aria-pressed="store.statsMode === 'median'"
-                                @click="store.statsMode = 'median'"
-                            >Median</button>
-                        </div>
-                        <button class="btn btn-ghost btn-sm" @click="showAllStats = !showAllStats">
-                            {{ showAllStats ? 'Collapse' : 'Expand All' }}
-                        </button>
-                    </div>
-                </div>
+        <PerformanceOverview v-if="activeStatsTab === 'performance'" />
 
-                <div class="stats-grid stats-grid-3">
-                    <div class="stat-item">
-                        <div class="stat-value" :class="getPercentClass(store.aggregateStats.win_pct)">{{ store.aggregateStats.win_pct }}%</div>
-                        <div class="stat-label">Match Win Rate</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" :class="getPercentClass(store.aggregateStats.set_win_pct)">{{ store.aggregateStats.set_win_pct }}%</div>
-                        <div class="stat-label">Set Win Rate</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value" :class="getPercentClass(store.aggregateStats.game_win_pct)">{{ store.aggregateStats.game_win_pct }}%</div>
-                        <div class="stat-label">Game Win Rate</div>
-                    </div>
-                </div>
-
-                <div class="stats-grid stats-grid-4">
-                    <div class="stat-item">
-                        <div class="stat-value">{{ Number(store.aggregateStats.winners).toFixed(1) }}</div>
-                        <div class="stat-label">{{ store.statsMode === 'avg' ? 'Avg' : 'Med' }} Winners</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">{{ Number(store.aggregateStats.unforced_errors).toFixed(1) }}</div>
-                        <div class="stat-label">{{ store.statsMode === 'avg' ? 'Avg' : 'Med' }} Errors</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">{{ Number(store.aggregateStats.aces).toFixed(1) }}</div>
-                        <div class="stat-label">{{ store.statsMode === 'avg' ? 'Avg' : 'Med' }} Aces</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-value">{{ Number(store.aggregateStats.double_faults).toFixed(1) }}</div>
-                        <div class="stat-label">{{ store.statsMode === 'avg' ? 'Avg' : 'Med' }} D.Faults</div>
-                    </div>
-                </div>
-                
-                <div v-if="showAllStats" class="expanded-stats">
-                    <div class="comparison-header" v-if="store.filters.opponent">
-                        <div class="col-left">You</div>
-                        <div class="col-center">Stat</div>
-                        <div class="col-right">{{ store.filters.opponent }}</div>
-                    </div>
-                    <StatsTable 
-                        :player1="aggregatedPlayerStats"
-                        :player2="store.filters.opponent ? aggregatedOpponentStats : {}"
-                        category="all"
-                        displayMode="grid"
-                    />
+        <template v-else>
+            <div class="panel-header">
+                <span>
+                    <template v-if="store.filters.opponent">Against {{ store.filters.opponent }}: {{ store.aggregateStats.wins }} won, {{ store.aggregateStats.losses }} lost</template>
+                    <template v-else>{{ store.aggregateStats.totalMatches }} matches</template>
+                </span>
+                <div class="seg" role="group" aria-label="Average or median per match">
+                    <button type="button" :aria-pressed="store.statsMode === 'avg'" @click="store.statsMode = 'avg'">Average</button>
+                    <button type="button" :aria-pressed="store.statsMode === 'median'" @click="store.statsMode = 'median'">Median</button>
                 </div>
             </div>
 
-            <div v-else-if="activeStatsTab === 'archetype'" class="tab-panel">
-                <div class="coming-soon-panel">
-                    <h3>Your Playing Archetype</h3>
-                    <p>Discover your unique playing style based on your match history. We'll analyze your patterns to identify whether you're an aggressive baseliner, a serve-and-volleyer, or something else entirely.</p>
-                    <div class="feature-tags">
-                        <span class="tag">Style Analysis</span>
-                        <span class="tag">Strength Mapping</span>
-                        <span class="tag">Comparison</span>
-                    </div>
-                    <span class="badge badge-coming-soon">Coming Soon</span>
+            <dl class="figures">
+                <div v-for="figure in rates" :key="figure.label">
+                    <dt>{{ figure.label }}</dt>
+                    <dd>{{ figure.value }}%</dd>
                 </div>
+                <template v-if="!showAllStats">
+                    <div v-for="figure in perMatch" :key="figure.label">
+                        <dt>{{ figure.label }}</dt>
+                        <dd>{{ Number(figure.value).toFixed(1) }}</dd>
+                    </div>
+                </template>
+            </dl>
+
+            <div v-if="showAllStats">
+                <div class="comparison-header" v-if="store.filters.opponent">
+                    <div>{{ names[0] }}</div>
+                    <div>{{ store.filters.opponent }}</div>
+                </div>
+                <StatsTable
+                    :player1="aggregatedPlayerStats"
+                    :player2="store.filters.opponent ? aggregatedOpponentStats : {}"
+                />
             </div>
 
-            <div v-else-if="activeStatsTab === 'performance'" class="tab-panel">
-                <PerformanceOverview />
-            </div>
-        </div>
+            <button class="btn btn-secondary btn-sm more" @click="showAllStats = !showAllStats">
+                {{ showAllStats ? 'Show fewer statistics' : 'Show all statistics' }}
+            </button>
+        </template>
     </div>
 
     <!-- Match List Table -->
@@ -235,127 +175,144 @@ function formatDate(dateStr: string) {
         <table class="match-table">
             <thead>
                 <tr>
-                    <th class="col-result">Result</th>
-                    <th class="col-date sortable-header" :aria-sort="store.sortDesc ? 'descending' : 'ascending'">
+                    <th><span class="wide-only">Result</span></th>
+                    <th :aria-sort="store.sortDesc ? 'descending' : 'ascending'">
                         <button type="button" class="date-sort" @click="store.sortDesc = !store.sortDesc">
                             Date
                             <ArrowDown v-if="store.sortDesc" :size="16" aria-hidden="true" />
                             <ArrowUp v-else :size="16" aria-hidden="true" />
                         </button>
                     </th>
-                    <th class="col-tournament">Tournament</th>
-                    <th class="col-opponent">Opponent</th>
-                    <th class="col-score">Score</th>
-                    <th class="col-duration">Duration</th>
-                    <th class="col-action">Action</th>
+                    <th class="wide-only">Tournament</th>
+                    <th>Opponent</th>
+                    <th>Score</th>
+                    <th><span class="sr-only">Open</span></th>
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="(match, index) in store.filteredMatches" :key="index" @click="emit('openMatch', store.matches.indexOf(match))" class="clickable-row">
+                <tr v-for="(match, index) in store.filteredMatches.slice(0, shownMatches)" :key="index" @click="emit('openMatch', store.matches.indexOf(match))" class="clickable-row">
                     <td>
                         <template v-if="store.resultFor(match.info)">
                             <span class="result" :class="store.resultFor(match.info) === 'W' ? 'won' : 'lost'" aria-hidden="true">{{ store.resultFor(match.info) }}</span>
                             <span class="sr-only">{{ store.resultFor(match.info) === 'W' ? 'Won' : 'Lost' }}</span>
                         </template>
                     </td>
-                    <td>
-                        <div class="date-cell">
-                            <span class="date-date">{{ formatDate(match.info?.date).split(',')[0] }}</span>
-                            <span class="date-time">{{ formatDate(match.info?.date).split(',')[1] }}</span>
-                        </div>
-                    </td>
-                    <td>{{ match.info?.tournament }}</td>
-                    <td>
-                        <div class="opponent-cell">
-                            {{ match.player1.name === 'Player 1' ? match.player2.name : (match.player1.name === 'Player' ? match.player2.name : match.player1.name) }} 
-
-                            <span class="vs-badge">vs</span> 
-                            {{ match.player2.name }}
-                        </div>
-                    </td> 
+                    <td class="date-cell">{{ formatDate(match.info?.date) }}</td>
+                    <td class="wide-only">{{ match.info?.tournament }}</td>
+                    <td class="opponent-cell">{{ opponentOf(match.info) }}</td>
                     <td class="score-cell">{{ match.info?.score }}</td>
-                    <td>{{ match.info?.duration }}</td>
-                    <td><button class="btn btn-sm btn-secondary" :aria-label="`View ${match.info?.player1_name} vs ${match.info?.player2_name}, ${formatDate(match.info?.date)}`">View</button></td>
+                    <td class="open-cell">
+                        <!-- Its click bubbles to the row -->
+                        <button type="button" :aria-label="`Open the match against ${opponentOf(match.info)}, ${formatDate(match.info?.date)}`">
+                            <ArrowRight :size="16" aria-hidden="true" />
+                        </button>
+                    </td>
                 </tr>
                 <tr v-if="store.filteredMatches.length === 0">
-                    <td colspan="7" class="text-center">No matches found matching filters</td>
+                    <td colspan="6" class="text-center">No matches with these filters</td>
                 </tr>
             </tbody>
         </table>
     </div>
+    <button v-if="store.filteredMatches.length > shownMatches" class="btn btn-secondary more" @click="shownMatches += 50">Show more matches</button>
   </div>
 </template>
 
 <style scoped>
-code {
-    background: var(--color-bg-primary);
-    padding: 2px var(--space-2);
-    border-radius: var(--radius-sm);
-    font-family: var(--font-mono);
-    word-break: break-all;
-}
-
-/* Analysis Results */
-
-/* Tabs */
-
-/* Category Filter */
-
-/* ML Section */
-
-/* Dashboard Styles */
 .dashboard-container {
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
 }
 
-
-.back-btn {
-    padding-left: 0;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
+.dashboard-header {
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
     gap: var(--space-2);
 }
 
-.dashboard-title { /* Increased size */
-    margin: 0;
+.dashboard-header .filters-bar {
+    align-self: stretch;
 }
 
-.stat-value {
+.back-btn {
+    padding-left: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+.title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+}
+
+/* Statistics */
+.stats-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-bg-card);
+    border-radius: var(--radius-lg);
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    color: var(--color-text-secondary);
+}
+
+.figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: var(--space-4);
+}
+
+.figures dt {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+.figures dd {
+    margin: 0;
     font-size: var(--font-size-xl);
     font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
 }
 
-.stat-label {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
+.comparison-header {
+    display: grid;
+    grid-template-columns: 1fr 176px 1fr; /* same columns as the table below */
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-4);
+    font-weight: var(--font-weight-bold);
 }
 
+.comparison-header > :first-child {
+    text-align: right;
+}
+
+.comparison-header > :last-child {
+    grid-column: 3;
+}
+
+.more {
+    align-self: flex-start;
+}
+
+/* Match list */
 .match-list-container {
     /* Positioned so the visually hidden result text scrolls with the table */
     position: relative;
     overflow-x: auto;
 }
-
-.date-sort {
-    min-height: 32px;
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    font-weight: inherit;
-    color: inherit;
-}
-
-.result {
-    font-weight: var(--font-weight-bold);
-}
-
-.result.won { color: var(--color-win); }
-.result.lost { color: var(--color-loss); }
 
 .match-table {
     width: 100%;
@@ -366,16 +323,37 @@ code {
 }
 
 .match-table th, .match-table td {
-    padding: var(--space-3);
+    padding: var(--space-3) var(--space-4);
     text-align: left;
+    border: none;
     border-bottom: 1px solid var(--color-border);
 }
 
+.match-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
 .match-table th {
-    background: var(--color-bg-secondary);
-    font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-medium);
     color: var(--color-text-secondary);
 }
+
+.date-sort {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-weight: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.result {
+    font-weight: var(--font-weight-bold);
+}
+
+.result.won { color: var(--color-win); }
+.result.lost { color: var(--color-loss); }
 
 .clickable-row {
     cursor: pointer;
@@ -386,338 +364,101 @@ code {
     background-color: var(--color-bg-hover);
 }
 
+.date-cell,
 .score-cell {
-    font-family: var(--font-mono);
-    font-weight: var(--font-weight-bold);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
 }
 
-/* NEW STYLES */
+.opponent-cell,
+.score-cell {
+    font-weight: var(--font-weight-semibold);
+}
 
-.text-success { color: var(--color-success); }
-.text-danger { color: var(--color-error); }
-.text-muted { color: var(--color-text-muted); }
-.text-sm { font-size: var(--font-size-sm); }
+.open-cell {
+    width: 40px;
+    color: var(--color-text-muted);
+}
 
-.comparison-header {
+.open-cell button {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    padding: 0 var(--space-4) var(--space-2);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-text-secondary);
-    border-bottom: 2px solid var(--color-border);
-    margin-bottom: var(--space-2);
-}
-.col-left { text-align: right; }
-.col-center { text-align: center; width: 160px;}
-.col-right { text-align: left;}
-
-/* Table Cell Styles */
-.date-cell {
-    display: flex;
-    flex-direction: column;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    color: inherit;
+    cursor: pointer;
 }
 
-.date-date {
-    font-weight: var(--font-weight-medium);
-}
-
-.date-time {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-}
-
-.opponent-cell {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-weight: var(--font-weight-medium);
-}
-
-.vs-badge {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    background: var(--color-bg-secondary);
-    padding: 2px var(--space-2);
-    border-radius: var(--radius-sm);
-}
-
-/* ============================================
-   MODERN STATS SECTION WITH TABS
-   ============================================ */
-
-.stats-section {
-    background: var(--color-bg-card);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-}
-
-/* Tab Navigation */
-.stats-tabs-nav {
-    display: flex;
-    gap: var(--space-1);
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-bg-secondary);
-    border-bottom: 1px solid var(--color-border);
-}
-
-/* Tab Content */
-.stats-tab-content {
-    padding: var(--space-4);
-}
-
-.tab-panel {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-}
-
-/* Panel Header */
-.panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-}
-
-.panel-title {
-    font-size: var(--font-size-base);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-secondary);
-}
-
-.match-count {
-    color: var(--color-text-muted);
-}
-
-.panel-controls {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-}
-
-/* Stats Grids */
-.stats-grid {
-    display: grid;
-    gap: var(--space-4);
-}
-
-.stats-grid-3 {
-    grid-template-columns: repeat(3, 1fr);
-}
-
-.stats-grid-4 {
-    grid-template-columns: repeat(4, 1fr);
-}
-
-@media (max-width: 768px) {
-    .stats-grid-3 {
-        grid-template-columns: repeat(3, 1fr);
-    }
-    .stats-grid-4 {
-        grid-template-columns: repeat(2, 1fr);
-    }
+.clickable-row:hover .open-cell {
+    color: var(--color-text-primary);
 }
 
 @media (max-width: 480px) {
-    .stats-grid-3,
-    .stats-grid-4 {
-        grid-template-columns: repeat(2, 1fr);
+    .comparison-header {
+        grid-template-columns: 1fr 110px 1fr;
+        gap: var(--space-2);
+        padding: var(--space-2) 0;
     }
 }
 
-/* Stat Items */
-.stat-item {
-    text-align: center;
-    padding: var(--space-4);
-    background: var(--color-bg-secondary);
-    border-radius: var(--radius-md);
+@media (max-width: 640px) {
+    .wide-only {
+        display: none;
+    }
+
+    .match-table th, .match-table td {
+        padding: var(--space-3) var(--space-1);
+        font-size: var(--font-size-sm);
+    }
+
+    .match-table :is(th, td):first-child {
+        padding-left: var(--space-3);
+    }
 }
 
-.stat-item .stat-value {
-    font-size: var(--font-size-xl);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
-    line-height: var(--line-height-tight);
-}
-
-.stat-item .stat-label {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    margin-top: var(--space-1);
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-wide);
-}
-
-/* Expanded Stats */
-.expanded-stats {
-    border-top: 1px solid var(--color-border);
-    padding-top: var(--space-4);
-    margin-top: var(--space-2);
-}
-
-/* Coming Soon Panels */
-.coming-soon-panel {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: var(--space-12) var(--space-6);
-    background: var(--color-bg-secondary);
-    border-radius: var(--radius-lg);
-}
-
-.coming-soon-panel h3 {
-    margin-bottom: var(--space-2);
-}
-
-.coming-soon-panel p {
-    max-width: 400px;
-    color: var(--color-text-secondary);
-    font-size: var(--font-size-sm);
-    line-height: var(--line-height-normal);
-    margin-bottom: var(--space-4);
-}
-
-.feature-tags {
-    display: flex;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-    justify-content: center;
-    margin-bottom: var(--space-4);
-}
-
-.tag {
-    padding: var(--space-1) var(--space-3);
-    background: var(--color-bg-card);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
-    font-size: var(--font-size-xs);
-    color: var(--color-text-secondary);
-}
-
-.badge-coming-soon {
-    padding: var(--space-1) var(--space-3);
-    background: var(--color-accent);
-    color: var(--color-text-inverse);
-    border-radius: var(--radius-full);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-medium);
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-wide);
-}
-
-/* Btn Ghost Style */
-
-.btn-sm {
-    padding: var(--space-1) var(--space-3);
-    font-size: var(--font-size-sm);
-}
-
-/* ============================================
-   PERCENTAGE COLOR CLASSES
-   ============================================ */
-
-.pct-danger {
-    color: var(--color-pct-danger) !important;  /* Red for 0-30% */
-}
-
-.pct-warning {
-    color: var(--color-pct-warning) !important;  /* Orange for 31-49% */
-}
-
-.pct-neutral {
-    color: var(--color-text-primary) !important;  /* Default for 50-60% */
-}
-
-.pct-good {
-    color: var(--color-pct-good) !important;  /* Green for 61-89% */
-}
-
-.pct-excellent {
-    color: var(--color-brand-primary) !important;  /* Neon yellow-green for 90%+ */
-}
-
-.pct-excellent {
-    color: var(--color-pct-excellent) !important;
-}
-
-/* ============================================
-   HEADER LAYOUT
-   ============================================ */
-
-.dashboard-header {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-2);
-}
-
-.title-row {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-4);
-    margin-bottom: var(--space-4);
-}
-
-.subtitle-actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-}
-
-.dashboard-title {
-    margin: 0;
-}
-
-/* Sortable Table Header */
-.sortable-header {
-    cursor: pointer;
-    user-select: none;
-    transition: background-color 0.2s ease;
-}
-
-.sortable-header:hover {
-    background: var(--color-bg-secondary);
-}
-
-/* Sort Button */
-
-/* Toggle Switch */
+/* Toggle switch */
 .toggle-switch {
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--space-2);
+    min-height: 40px;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
     cursor: pointer;
     user-select: none;
 }
 
 .toggle-switch input {
-    display: none;
+    position: absolute;
+    opacity: 0;
+}
+
+.toggle-switch input:focus-visible + .toggle-slider {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 2px;
 }
 
 .toggle-slider {
+    position: relative;
     width: 40px;
     height: 22px;
     background: var(--color-bg-tertiary);
-    border-radius: var(--radius-full);
-    position: relative;
-    transition: all 0.2s ease;
     border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    transition: background-color var(--transition-fast);
 }
 
 .toggle-slider::before {
     content: '';
     position: absolute;
+    top: 2px;
+    left: 2px;
     width: 16px;
     height: 16px;
     background: var(--color-text-muted);
     border-radius: 50%;
-    top: 2px;
-    left: 2px;
-    transition: all 0.2s ease;
+    transition: transform var(--transition-fast);
 }
 
 .toggle-switch input:checked + .toggle-slider {
@@ -728,32 +469,6 @@ code {
 .toggle-switch input:checked + .toggle-slider::before {
     transform: translateX(18px);
     background: white;
-}
-
-.toggle-label {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-secondary);
-    white-space: nowrap;
-}
-
-/* Identity Button */
-
-/* Date Separator */
-
-/* Ensure filters-bar wraps nicely */
-
-/* Dark mode text fixes */
-.toggle-label {
-    color: var(--color-text-secondary);
-}
-
-.range-separator {
-    color: var(--color-text-muted);
-    font-weight: var(--font-weight-bold);
-}
-
-.dashboard-header .filters-bar {
-    align-self: stretch;
 }
 </style>
 

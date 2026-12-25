@@ -7,51 +7,49 @@ import {
   LinearScale,
   PointElement,
   LineElement,
-  Filler,
-  Tooltip,
-  Legend
+  Tooltip
 } from 'chart.js'
 import { useAnalysisStore } from '@/stores/analysis'
 
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend)
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip)
 
 const store = useAnalysisStore()
 
 // Stat options grouped by category
 const statOptions = [
   { group: 'General', items: [
-    { key: 'elo_cumulative', label: 'ELO Rating', unit: '', decimals: 0 },
-    { key: 'elo_change', label: 'ELO Change Per Match', unit: '', decimals: 0 },
-    { key: 'win_pct_rolling', label: 'Win % (Cumulative)', unit: '%', decimals: 1 },
+    { key: 'elo_cumulative', label: 'ELO rating', unit: '', decimals: 0 },
+    { key: 'elo_change', label: 'ELO change per match', unit: '', decimals: 0 },
+    { key: 'win_pct_rolling', label: 'Matches won so far', unit: '%', decimals: 1 },
   ]},
   { group: 'Serve', items: [
-    { key: 'first_serve_pct', label: '1st Serve %', unit: '%', decimals: 1 },
+    { key: 'first_serve_pct', label: '1st serves in', unit: '%', decimals: 1 },
     { key: 'aces', label: 'Aces', unit: '', decimals: 0 },
-    { key: 'double_faults', label: 'Double Faults', unit: '', decimals: 0 },
-    { key: 'avg_first_serve_kmh', label: 'Avg 1st Serve (km/h)', unit: ' km/h', decimals: 0 },
-    { key: 'avg_second_serve_kmh', label: 'Avg 2nd Serve (km/h)', unit: ' km/h', decimals: 0 },
-    { key: 'fastest_serve_kmh', label: 'Fastest Serve (km/h)', unit: ' km/h', decimals: 0 },
-    { key: 'first_serve_won_pct', label: '1st Serve Won %', unit: '%', decimals: 1 },
-    { key: 'second_serve_won_pct', label: '2nd Serve Won %', unit: '%', decimals: 1 },
+    { key: 'double_faults', label: 'Double faults', unit: '', decimals: 0 },
+    { key: 'avg_first_serve_kmh', label: 'Average 1st serve', unit: ' km/h', decimals: 0 },
+    { key: 'avg_second_serve_kmh', label: 'Average 2nd serve', unit: ' km/h', decimals: 0 },
+    { key: 'fastest_serve_kmh', label: 'Fastest serve', unit: ' km/h', decimals: 0 },
+    { key: 'first_serve_won_pct', label: '1st serve points won', unit: '%', decimals: 1 },
+    { key: 'second_serve_won_pct', label: '2nd serve points won', unit: '%', decimals: 1 },
   ]},
   { group: 'Rally', items: [
-    { key: 'avg_rally_length', label: 'Avg Rally Length', unit: '', decimals: 1 },
-    { key: 'short_rally_won_pct', label: 'Short Rally Won %', unit: '%', decimals: 1 },
-    { key: 'medium_rally_won_pct', label: 'Medium Rally Won %', unit: '%', decimals: 1 },
-    { key: 'long_rally_won_pct', label: 'Long Rally Won %', unit: '%', decimals: 1 },
+    { key: 'avg_rally_length', label: 'Average rally length', unit: '', decimals: 1 },
+    { key: 'short_rally_won_pct', label: 'Rallies under 5 shots won', unit: '%', decimals: 1 },
+    { key: 'medium_rally_won_pct', label: 'Rallies of 5 to 8 won', unit: '%', decimals: 1 },
+    { key: 'long_rally_won_pct', label: 'Rallies over 8 won', unit: '%', decimals: 1 },
   ]},
   { group: 'Points', items: [
     { key: 'winners', label: 'Winners', unit: '', decimals: 0 },
-    { key: 'unforced_errors', label: 'Unforced Errors', unit: '', decimals: 0 },
-    { key: 'forced_errors', label: 'Forced Errors', unit: '', decimals: 0 },
-    { key: 'net_points_won_pct', label: 'Net Points Won %', unit: '%', decimals: 1 },
-    { key: 'return_points_won_pct', label: 'Return Points Won %', unit: '%', decimals: 1 },
-    { key: 'total_points_won_pct', label: 'Total Points Won %', unit: '%', decimals: 1 },
+    { key: 'unforced_errors', label: 'Unforced errors', unit: '', decimals: 0 },
+    { key: 'forced_errors', label: 'Forced errors', unit: '', decimals: 0 },
+    { key: 'net_points_won_pct', label: 'Net points won', unit: '%', decimals: 1 },
+    { key: 'return_points_won_pct', label: 'Return points won', unit: '%', decimals: 1 },
+    { key: 'total_points_won_pct', label: 'Total points won', unit: '%', decimals: 1 },
   ]},
-  { group: 'Break Points', items: [
-    { key: 'break_points_won_pct', label: 'Break Points Won %', unit: '%', decimals: 1 },
-    { key: 'set_points_saved', label: 'Set Points Saved', unit: '', decimals: 0 },
-    { key: 'match_points_saved', label: 'Match Points Saved', unit: '', decimals: 0 },
+  { group: 'Break points', items: [
+    { key: 'break_points_won_pct', label: 'Break points won', unit: '%', decimals: 1 },
+    { key: 'set_points_saved', label: 'Set points saved', unit: '', decimals: 0 },
+    { key: 'match_points_saved', label: 'Match points saved', unit: '', decimals: 0 },
   ]}
 ]
 
@@ -75,7 +73,7 @@ const timeRanges = [
   { value: '3M', label: '3M' },
   { value: '6M', label: '6M' },
   { value: '1Y', label: '1Y' },
-  { value: 'ALL', label: 'ALL' }
+  { value: 'ALL', label: 'All' }
 ]
 const selectedTimeRange = ref('ALL')
 
@@ -144,7 +142,7 @@ const chartData = computed(() => {
   const fts = filteredTimeSeries.value
   if (!fts || !fts.values.length) return null
 
-  const primaryColor = getThemeColor('--color-brand-primary') || '#3BB143'
+  const primaryColor = getThemeColor('--color-player-1')
 
   return {
     labels: fts.dates,
@@ -152,10 +150,8 @@ const chartData = computed(() => {
       label: currentStatMeta.value.label,
       data: fts.values,
       borderColor: primaryColor,
-      backgroundColor: `${primaryColor}22`,
-      fill: true,
-      tension: 0.3,
-      pointRadius: fts.values.length > 50 ? 0 : 3,
+      pointStyle: 'rect' as const,
+      pointRadius: fts.values.length > 150 ? 0 : 3,
       pointHoverRadius: 6,
       pointBackgroundColor: primaryColor,
       pointBorderColor: primaryColor,
@@ -191,7 +187,7 @@ const chartOptions = computed(() => {
             if (!items.length || !filteredTimeSeries.value) return ''
             const idx = items[0].dataIndex
             const fts = filteredTimeSeries.value
-            return `${fts.dates[idx]} — vs ${fts.opponents[idx]}`
+            return `${fts.dates[idx]} vs ${fts.opponents[idx]}`
           },
           label: (item: any) => {
             const val = item.parsed.y
@@ -232,74 +228,53 @@ const summaryStats = computed(() => {
 
   const values = fts.values
   const avg = values.reduce((a, b) => a + b, 0) / values.length
-  const min = Math.min(...values)
   const max = Math.max(...values)
-  const latest = values[values.length - 1]
-  const first = values[0]
-  const trend = latest - first
 
-  return { avg, min, max, latest, trend, count: values.length }
+  const format = (value: number) => value.toFixed(currentStatMeta.value.decimals) + currentStatMeta.value.unit
+  return [
+    { label: 'Latest', value: format(values[values.length - 1]) },
+    { label: 'Average', value: format(avg) },
+    { label: 'Highest', value: format(max) },
+  ]
 })
 </script>
 
 <template>
   <div class="perf-overview">
-    <!-- Header -->
-    <div class="perf-header">
-      <h3>Performance Trends</h3>
-      <div class="perf-controls">
-        <div class="seg" role="group" aria-label="Period">
-          <button 
-            v-for="tr in timeRanges" 
-            :key="tr.value"
-            type="button"
-            :aria-pressed="selectedTimeRange === tr.value"
-            @click="selectedTimeRange = tr.value"
-          >
-            {{ tr.label }}
-          </button>
-        </div>
-        <div class="stat-selector">
-          <label for="stat-select" class="sr-only">Select statistic</label>
-          <select id="stat-select" v-model="selectedStat" class="stat-select">
-            <optgroup v-for="group in statOptions" :key="group.group" :label="group.group">
-              <option v-for="item in group.items" :key="item.key" :value="item.key">
-                {{ item.label }}
-              </option>
-            </optgroup>
-          </select>
-        </div>
+    <div class="perf-controls">
+      <select v-model="selectedStat" class="stat-select" aria-label="Statistic">
+        <optgroup v-for="group in statOptions" :key="group.group" :label="group.group">
+          <option v-for="item in group.items" :key="item.key" :value="item.key">
+            {{ item.label }}
+          </option>
+        </optgroup>
+      </select>
+      <div class="seg" role="group" aria-label="Period">
+        <button
+          v-for="tr in timeRanges"
+          :key="tr.value"
+          type="button"
+          :aria-pressed="selectedTimeRange === tr.value"
+          @click="selectedTimeRange = tr.value"
+        >
+          {{ tr.label }}
+        </button>
       </div>
     </div>
 
-    <!-- Summary Cards -->
-    <div v-if="summaryStats" class="summary-cards">
-      <div class="summary-card">
-        <span class="summary-value">{{ summaryStats.latest.toFixed(currentStatMeta.decimals) }}{{ currentStatMeta.unit }}</span>
-        <span class="summary-label">Latest</span>
+    <dl v-if="summaryStats" class="summary">
+      <div v-for="figure in summaryStats" :key="figure.label">
+        <dt>{{ figure.label }}</dt>
+        <dd>{{ figure.value }}</dd>
       </div>
-      <div class="summary-card">
-        <span class="summary-value">{{ summaryStats.avg.toFixed(currentStatMeta.decimals) }}{{ currentStatMeta.unit }}</span>
-        <span class="summary-label">Average</span>
-      </div>
-      <div class="summary-card">
-        <span class="summary-value">{{ summaryStats.max.toFixed(currentStatMeta.decimals) }}{{ currentStatMeta.unit }}</span>
-        <span class="summary-label">Best</span>
-      </div>
-      <div class="summary-card">
-        <span class="summary-value" :class="summaryStats.trend >= 0 ? 'trend-up' : 'trend-down'">
-          {{ summaryStats.trend >= 0 ? '+' : '' }}{{ summaryStats.trend.toFixed(currentStatMeta.decimals) }}
-        </span>
-        <span class="summary-label">Trend</span>
-      </div>
-    </div>
+    </dl>
 
     <!-- Chart -->
     <div v-if="chartData" class="chart-wrapper">
       <Line :data="chartData" :options="chartOptions" />
     </div>
     <div v-else class="no-data">
-      <p>No data available for the selected filters.</p>
+      <p>No matches with these filters.</p>
     </div>
   </div>
 </template>
@@ -311,88 +286,46 @@ const summaryStats = computed(() => {
   gap: var(--space-4);
 }
 
-.perf-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0,0,0,0);
-  border: 0;
-}
-
 .perf-controls {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  justify-content: space-between;
+  gap: var(--space-3);
   flex-wrap: wrap;
 }
 
 .stat-select {
-  padding: var(--space-2) var(--space-3);
+  min-width: 260px;
+  min-height: 40px;
+  padding: 0 var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--color-bg-card);
+  background: var(--color-bg-primary);
   color: var(--color-text-primary);
   font-size: var(--font-size-sm);
-  min-width: 200px;
   cursor: pointer;
 }
 
-.summary-cards {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: var(--space-3);
-}
-
-.summary-card {
+.summary {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-2);
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-12);
 }
 
-.summary-value {
-  font-size: var(--font-size-lg);
+.summary dt {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.summary dd {
+  margin: 0;
+  font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  font-family: var(--font-mono);
-}
-
-.summary-label {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-wide);
-}
-
-.trend-up {
-  color: var(--color-success) !important;
-}
-
-.trend-down {
-  color: var(--color-error) !important;
+  font-variant-numeric: tabular-nums;
 }
 
 .chart-wrapper {
   height: 350px;
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
 }
 
 .no-data {
@@ -402,15 +335,6 @@ const summaryStats = computed(() => {
 }
 
 @media (max-width: 640px) {
-  .summary-cards {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .perf-header {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
   .stat-select {
     width: 100%;
   }

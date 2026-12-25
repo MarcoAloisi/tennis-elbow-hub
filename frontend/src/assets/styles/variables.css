@@ -64,24 +64,6 @@
   --color-surface-grass: #8CC152;
   --color-surface-indoor: #E0AF4E;
 
-  /* Percentage / Performance Colors */
-  --color-pct-danger: var(--color-error);
-  --color-pct-warning: var(--color-warning);
-  --color-pct-good: var(--color-success);
-  --color-pct-excellent: var(--color-success);
-
-  /* Tag / Badge Colors */
-  --color-tag-xkt: var(--color-text-primary);
-  --color-tag-xkt-bg: var(--color-bg-tertiary);
-  --color-tag-wtsl: var(--color-text-primary);
-  --color-tag-wtsl-bg: var(--color-bg-tertiary);
-  --color-tag-gameplay: var(--color-text-primary);
-  --color-tag-gameplay-bg: var(--color-bg-tertiary);
-  --color-tag-video: var(--color-text-primary);
-  --color-tag-video-bg: var(--color-bg-tertiary);
-  --color-tag-written: var(--color-text-primary);
-  --color-tag-written-bg: var(--color-bg-tertiary);
-
   /* Brand External */
   --color-discord: #5865F2;
 
@@ -97,8 +79,7 @@
   --color-player-2: #D9B48A;
   --color-log-player-2: #7DBDE8; /* the second player in the game log: seen on every court */
 
-  /* Label over a picture (Video, Article, Male) and rating stars */
-  --color-badge-bg: rgba(14, 17, 19, 0.92);
+  /* Rating stars */
   --color-rating: #E0AF4E;
 
   --color-discord-ink: #8690F6;

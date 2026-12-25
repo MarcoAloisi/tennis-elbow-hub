@@ -15,16 +15,6 @@
     border-radius: var(--radius-lg);
 }
 
-.auth-card h1,
-.auth-intro {
-    text-align: center;
-}
-
-.auth-intro {
-    margin-top: var(--space-2);
-    color: var(--color-text-secondary);
-}
-
 .auth-card form {
     display: flex;
     flex-direction: column;

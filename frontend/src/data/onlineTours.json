@@ -4,7 +4,7 @@
         "xkt": {
             "name": "XKT Tour",
             "logo": "/managames_logo.png",
-            "description": "This is the official ManaGames tour, played with XKT mod where players use their own builds.",
+            "description": "The official ManaGames tour. It uses the XKT mod, and players bring their own builds.",
             "settings": [
                 {
                     "label": "Mode",
@@ -16,24 +16,21 @@
                 },
                 {
                     "label": "Tiredness",
-                    "value": "ON"
+                    "value": "On"
                 },
                 {
                     "label": "Preview",
-                    "value": "Service + Rally"
+                    "value": "Service and rally"
                 }
             ],
-            "discord": {
-                "label": "TE4 Tour Discord",
-                "url": "https://discord.com/invite/PY7hZXZcF6"
-            },
+            "discord": "https://discord.com/invite/PY7hZXZcF6",
             "links": [
                 {
-                    "label": "XKT Mod Discord",
+                    "label": "XKT mod Discord",
                     "url": "https://discord.com/invite/F2H3RVcRJ3"
                 },
                 {
-                    "label": "ManaGames Forum",
+                    "label": "ManaGames forum",
                     "url": "https://www.managames.com/Forum/forum13.php"
                 },
                 {
@@ -41,15 +38,15 @@
                     "url": "https://www.managames.com/Forum/OT_Rankings.php"
                 },
                 {
-                    "label": "Tournament Queue",
+                    "label": "Tournaments",
                     "url": "https://www.managames.com/Forum/OnlineTournaments.php"
                 },
                 {
-                    "label": "Full Rules",
+                    "label": "Rules",
                     "url": "https://www.managames.com/Forum/topic13-4767.php"
                 },
                 {
-                    "label": "Tour YouTube Channel",
+                    "label": "YouTube channel",
                     "url": "https://www.youtube.com/@TennisElbowOnlineTour"
                 }
             ]
@@ -57,7 +54,7 @@
         "wtsl": {
             "name": "WTSL Tour",
             "logo": "/wtsl_logo.webp",
-            "description": "This is a fork of the XKT mod, which uses real ATP player builds and also host WTA and doubles tours. Focuses on realism of gameplay. Hosted outside of ManaGames.",
+            "description": "A tour run outside ManaGames. It uses a fork of the XKT mod with the builds of real ATP players, and it also has WTA and doubles tours.",
             "settings": [
                 {
                     "label": "Mode",
@@ -69,28 +66,25 @@
                 },
                 {
                     "label": "Tiredness",
-                    "value": "ON"
+                    "value": "On"
                 },
                 {
                     "label": "Preview",
                     "value": "None"
                 }
             ],
-            "discord": {
-                "label": "WTSL Tour Discord",
-                "url": "https://discord.com/invite/YkPAtGMUrj"
-            },
+            "discord": "https://discord.com/invite/YkPAtGMUrj",
             "links": [
                 {
-                    "label": "XKT Mod Discord",
+                    "label": "XKT mod Discord",
                     "url": "https://discord.com/invite/F2H3RVcRJ3"
                 },
                 {
-                    "label": "WTSL Homepage",
+                    "label": "WTSL website",
                     "url": "https://www.playwtsl.com/TE4/"
                 },
                 {
-                    "label": "WTSL Forum",
+                    "label": "WTSL forum",
                     "url": "https://wtslforum.space/"
                 },
                 {
@@ -98,15 +92,15 @@
                     "url": "https://www.playwtsl.com/TE4/pages/rankings.php?tour=TE4"
                 },
                 {
-                    "label": "Tournament Queue",
+                    "label": "Tournaments",
                     "url": "https://www.playwtsl.com/TE4/pages/tournaments.php?tour=TE4"
                 },
                 {
-                    "label": "Full Rules",
+                    "label": "Rules",
                     "url": "https://www.playwtsl.com/TE4/pages/rules.php"
                 },
                 {
-                    "label": "Tour YouTube Channel",
+                    "label": "YouTube channel",
                     "url": "https://www.youtube.com/@WTSLTennisTour"
                 }
             ]

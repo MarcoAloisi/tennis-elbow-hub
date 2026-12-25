@@ -16,7 +16,7 @@ const props = defineProps<{
 const sortKey = ref('date')
 const sortOrder = ref('desc') // 'asc' or 'desc'
 
-// Table columns configuration - ALL columns from original data
+// Table columns. `title` spells out the short label.
 const columns = [
     // Match info
     { key: 'date', label: 'Date', width: '95px' },
@@ -24,38 +24,38 @@ const columns = [
     { key: 'elo', label: 'ELO', width: '60px' },
     { key: 'result', label: 'Result', width: '90px' },
     { key: 'opponent', label: 'Opponent', width: '120px' },
-    { key: 'opponentElo', label: 'Opp ELO', width: '70px' },
+    { key: 'opponentElo', label: 'Opp ELO', title: 'Opponent ELO', width: '70px' },
     { key: 'tournament', label: 'Tournament', width: '140px' },
     // Serve stats
-    { key: 'firstServePct', label: '1st%', width: '60px', format: 'pct' },
+    { key: 'firstServePct', label: '1st%', title: '1st serves in', width: '60px', format: 'pct' },
     { key: 'aces', label: 'Aces', width: '50px' },
-    { key: 'doubleFaults', label: 'DF', width: '45px' },
-    { key: 'fastestServe', label: 'Fast', width: '55px' },
-    { key: 'avgFirstServeSpeed', label: '1stSpd', width: '60px', format: 'decimal' },
-    { key: 'avgSecondServeSpeed', label: '2ndSpd', width: '60px', format: 'decimal' },
-    { key: 'firstServeWonPct', label: '1stW%', width: '60px', format: 'pct' },
-    { key: 'secondServeWonPct', label: '2ndW%', width: '65px', format: 'pct' },
+    { key: 'doubleFaults', label: 'DF', title: 'Double faults', width: '45px' },
+    { key: 'fastestServe', label: 'Fast', title: 'Fastest serve, km/h', width: '55px' },
+    { key: 'avgFirstServeSpeed', label: '1stSpd', title: 'Average 1st serve, km/h', width: '60px', format: 'decimal' },
+    { key: 'avgSecondServeSpeed', label: '2ndSpd', title: 'Average 2nd serve, km/h', width: '60px', format: 'decimal' },
+    { key: 'firstServeWonPct', label: '1stW%', title: '1st serve points won', width: '60px', format: 'pct' },
+    { key: 'secondServeWonPct', label: '2ndW%', title: '2nd serve points won', width: '65px', format: 'pct' },
     // Points
-    { key: 'winners', label: 'Wnrs', width: '55px' },
-    { key: 'forcedErrors', label: 'FE', width: '45px' },
-    { key: 'unforcedErrors', label: 'UE', width: '45px' },
-    { key: 'totalPointsWon', label: 'Pts', width: '50px' },
+    { key: 'winners', label: 'Wnrs', title: 'Winners', width: '55px' },
+    { key: 'forcedErrors', label: 'FE', title: 'Forced errors', width: '45px' },
+    { key: 'unforcedErrors', label: 'UE', title: 'Unforced errors', width: '45px' },
+    { key: 'totalPointsWon', label: 'Pts', title: 'Total points won', width: '50px' },
     // Return
-    { key: 'returnPointsWonPct', label: 'Ret%', width: '55px', format: 'pct' },
-    { key: 'returnWinners', label: 'RetW', width: '55px' },
+    { key: 'returnPointsWonPct', label: 'Ret%', title: 'Return points won', width: '55px', format: 'pct' },
+    { key: 'returnWinners', label: 'RetW', title: 'Return winners', width: '55px' },
     // Break points
-    { key: 'breakPointsWonPct', label: 'BP%', width: '55px', format: 'pct' },
-    { key: 'breaksPerGamePct', label: 'Brk%', width: '55px', format: 'pct' },
+    { key: 'breakPointsWonPct', label: 'BP%', title: 'Break points won', width: '55px', format: 'pct' },
+    { key: 'breaksPerGamePct', label: 'Brk%', title: 'Return games won', width: '55px', format: 'pct' },
     // Saves
-    { key: 'setPointsSaved', label: 'SPS', width: '50px' },
-    { key: 'matchPointsSaved', label: 'MPS', width: '50px' },
+    { key: 'setPointsSaved', label: 'SPS', title: 'Set points saved', width: '50px' },
+    { key: 'matchPointsSaved', label: 'MPS', title: 'Match points saved', width: '50px' },
     // Net
-    { key: 'netPointsWonPct', label: 'Net%', width: '55px', format: 'pct' },
+    { key: 'netPointsWonPct', label: 'Net%', title: 'Net points won', width: '55px', format: 'pct' },
     // Rallies
-    { key: 'shortRalliesWonPct', label: 'Short%', width: '60px', format: 'pct' },
-    { key: 'mediumRalliesWonPct', label: 'Med%', width: '55px', format: 'pct' },
-    { key: 'longRalliesWonPct', label: 'Long%', width: '60px', format: 'pct' },
-    { key: 'avgRallyLength', label: 'AvgRal', width: '60px', format: 'decimal' },
+    { key: 'shortRalliesWonPct', label: 'Short%', title: 'Rallies under 5 shots won', width: '60px', format: 'pct' },
+    { key: 'mediumRalliesWonPct', label: 'Med%', title: 'Rallies of 5 to 8 shots won', width: '55px', format: 'pct' },
+    { key: 'longRalliesWonPct', label: 'Long%', title: 'Rallies over 8 shots won', width: '60px', format: 'pct' },
+    { key: 'avgRallyLength', label: 'AvgRal', title: 'Average rally length', width: '60px', format: 'decimal' },
 ]
 
 // Sorted data
@@ -126,15 +126,6 @@ function formatValue(value, format) {
     if (format === 'decimal') return value.toFixed(1)
     return value
 }
-
-// Get ELO difference class
-function getEloDiffClass(playerElo, opponentElo) {
-    if (!playerElo || !opponentElo) return ''
-    const diff = playerElo - opponentElo
-    if (diff > 200) return 'elo-higher'
-    if (diff < -200) return 'elo-lower'
-    return ''
-}
 </script>
 
 <template>
@@ -147,6 +138,7 @@ function getEloDiffClass(playerElo, opponentElo) {
                             v-for="col in columns" 
                             :key="col.key" 
                             :style="{ minWidth: col.width }"
+                            :title="col.title"
                             :class="{ 'sortable': true, 'sorted': sortKey === col.key }"
                             :aria-sort="sortKey !== col.key ? undefined : sortOrder === 'asc' ? 'ascending' : 'descending'"
                             @click="toggleSort(col.key)"
@@ -162,10 +154,7 @@ function getEloDiffClass(playerElo, opponentElo) {
                 <tbody>
                     <tr v-for="(row, index) in pageRows" :key="index">
                         <td v-for="col in columns" :key="col.key" 
-                            :class="[
-                                { 'player-cell': col.key === 'player', 'opponent-cell': col.key === 'opponent' },
-                                col.key === 'elo' ? getEloDiffClass(row.elo, row.opponentElo) : ''
-                            ]">
+                            :class="{ 'player-cell': col.key === 'player' }">
                             {{ formatValue(row[col.key], col.format) }}
                         </td>
                     </tr>
@@ -178,7 +167,7 @@ function getEloDiffClass(playerElo, opponentElo) {
             </table>
         </div>
         <div class="table-footer">
-            <span class="row-count" role="status">Showing {{ showingRange.from }}–{{ showingRange.to }} of {{ showingRange.total }} records</span>
+            <span class="row-count" role="status">{{ showingRange.from }} to {{ showingRange.to }} of {{ showingRange.total }}</span>
             <div v-if="totalPages > 1" class="pagination-controls">
                 <button type="button" class="page-btn nav-btn" :disabled="page <= 1" aria-label="Previous page" @click="goToPage(page - 1)">‹</button>
                 <template v-for="(p, idx) in pageNumbers" :key="idx">
@@ -193,10 +182,6 @@ function getEloDiffClass(playerElo, opponentElo) {
                 </template>
                 <button type="button" class="page-btn nav-btn" :disabled="page >= totalPages" aria-label="Next page" @click="goToPage(page + 1)">›</button>
             </div>
-            <span class="sort-info" v-if="sortKey">
-                Sorted by: {{ columns.find(c => c.key === sortKey)?.label }} 
-                ({{ sortOrder === 'asc' ? 'ascending' : 'descending' }})
-            </span>
         </div>
     </div>
 </template>
@@ -206,7 +191,6 @@ function getEloDiffClass(playerElo, opponentElo) {
     background: var(--color-surface);
     border-radius: var(--radius-lg);
     overflow: hidden;
-    border: 1px solid var(--color-border);
 }
 
 .table-scroll {
@@ -275,19 +259,6 @@ function getEloDiffClass(playerElo, opponentElo) {
     font-weight: var(--font-weight-semibold);
 }
 
-.opponent-cell {
-    color: var(--color-text-secondary);
-}
-
-.elo-higher {
-    color: var(--color-success);
-    font-weight: var(--font-weight-semibold);
-}
-
-.elo-lower {
-    color: var(--color-error);
-}
-
 .empty-row {
     text-align: center;
     padding: var(--space-8) !important;
@@ -301,18 +272,10 @@ function getEloDiffClass(playerElo, opponentElo) {
     justify-content: space-between;
     align-items: center;
     padding: var(--space-3) var(--space-4);
-    background: var(--color-bg-secondary);
-    border-top: 1px solid var(--color-border);
 }
 
 .row-count {
     font-size: var(--font-size-sm);
     color: var(--color-text-secondary);
-}
-
-.sort-info {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    font-style: italic;
 }
 </style>

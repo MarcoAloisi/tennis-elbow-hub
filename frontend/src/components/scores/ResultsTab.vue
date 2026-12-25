@@ -122,7 +122,7 @@ onMounted(load)
         v-model="searchQuery"
         type="text"
         class="player-search"
-        placeholder="Search players..."
+        placeholder="Search players"
         aria-label="Search players"
       />
     </div>
@@ -189,19 +189,14 @@ onMounted(load)
 .results-tab {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-4);
 }
 
 .results-filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  gap: var(--space-2) var(--space-4);
 }
 
 .day-nav {
@@ -221,9 +216,12 @@ onMounted(load)
 }
 
 .results-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+}
+
+.results-list > * + * {
+  border-top: 1px solid var(--color-border);
 }
 
 .loading-state,

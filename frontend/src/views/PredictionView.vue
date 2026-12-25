@@ -115,13 +115,15 @@ function formatDeadline(dt: string) {
         dateStyle: 'medium', timeStyle: 'short'
     })
 }
+
+const STATUS = { open: 'Open', closed: 'Closed', finished: 'Finished' }
 </script>
 
 <template>
     <div class="prediction-view">
         <div class="page-header">
-            <h1>Tournament Predictions</h1>
-            <p class="page-lead">Pick winners, predict how many sets each match goes (or a retirement), and earn points. Top 3 go on the podium.</p>
+            <h1>Tournament predictions</h1>
+            <p class="page-lead">Pick the winner of each match and how many sets it takes, or a retirement. Every correct pick gives points.</p>
         </div>
 
         <!-- Admin panel -->
@@ -142,7 +144,7 @@ function formatDeadline(dt: string) {
                 @click="selectedTournamentId = t.id"
             >
                 <span class="trn-pick-name">{{ t.name }}</span>
-                <span class="trn-pick-status" :class="t.status">{{ t.status.toUpperCase() }}</span>
+                <span class="trn-pick-status" :class="t.status">{{ STATUS[t.status] }}</span>
             </button>
         </div>
 
@@ -153,9 +155,9 @@ function formatDeadline(dt: string) {
                 <div>
                     <div class="trn-name">{{ store.activeTournament.name }}</div>
                     <div class="trn-meta">
-                        {{ store.activeTournament.draw_data?.surface }} ·
-                        {{ store.activeTournament.draw_data?.category }} ·
-                        Draw {{ store.activeTournament.draw_data?.draw_size }}
+                        <span>{{ store.activeTournament.draw_data?.surface }}</span>
+                        <span>{{ store.activeTournament.draw_data?.category }}</span>
+                        <span>Draw of {{ store.activeTournament.draw_data?.draw_size }}</span>
                     </div>
                 </div>
                 <div class="banner-right">
@@ -169,7 +171,7 @@ function formatDeadline(dt: string) {
                         class="status-badge"
                         :class="store.activeTournament.status"
                     >
-                        {{ store.activeTournament.status.toUpperCase() }}
+                        {{ STATUS[store.activeTournament.status] }}
                     </span>
                 </div>
             </div>
@@ -190,7 +192,7 @@ function formatDeadline(dt: string) {
                     type="button"
                     :aria-pressed="activeTab === 'leaderboard'"
                     @click="activeTab = 'leaderboard'"
-                >Leaderboard <span class="count">{{ store.entries.length }}</span></button>
+                >Leaderboard</button>
                 <button
                     type="button"
                     :aria-pressed="activeTab === 'all'"
@@ -204,7 +206,7 @@ function formatDeadline(dt: string) {
                 <!-- My Prediction tab -->
                 <div v-if="activeTab === 'prediction'">
                     <div v-if="!store.activeTournament.draw_data?.matches?.length" class="empty">
-                        Draw not yet available.
+                        The draw is not out yet.
                     </div>
                     <template v-else>
                         <ScoringLegend :draw="store.activeTournament.draw_data" />
@@ -231,7 +233,7 @@ function formatDeadline(dt: string) {
 
                         <!-- Main bracket -->
                         <div class="bracket-section">
-                            <h3 class="section-heading">Main Draw</h3>
+                            <h3 class="section-heading">Main draw</h3>
                             <BracketEditor
                                 :draw-data="store.activeTournament.draw_data"
                                 :picks="alreadySubmitted ? (store.entries.find(e => e.nickname === store.myNickname)?.picks ?? store.myPicks) : store.myPicks"
@@ -257,14 +259,14 @@ function formatDeadline(dt: string) {
                                     :disabled="store.loading"
                                     @click="handleSubmit"
                                 >
-                                    {{ store.loading ? 'Submitting...' : 'Submit Prediction' }}
+                                    {{ store.loading ? 'Submitting…' : 'Submit prediction' }}
                                 </button>
                             </div>
-                            <div class="submit-hint">One submission per IP. Cannot be changed after submit.</div>
+                            <div class="submit-hint">You can submit once, and you cannot change it afterwards.</div>
                         </div>
 
                         <div v-if="submitSuccess" class="alert-success" role="status">
-                            Prediction submitted! Check the leaderboard tab.
+                            Prediction submitted. You are in the leaderboard.
                         </div>
                     </template>
                 </div>
@@ -272,7 +274,7 @@ function formatDeadline(dt: string) {
                 <!-- Tournament Draw tab (read-only actual draw + results) -->
                 <div v-if="activeTab === 'draw'">
                     <div v-if="!store.activeTournament.draw_data?.matches?.length" class="empty">
-                        Draw not yet available.
+                        The draw is not out yet.
                     </div>
                     <template v-else>
                         <div v-if="hasQualifyingMatches" class="bracket-section">
@@ -286,7 +288,7 @@ function formatDeadline(dt: string) {
                             />
                         </div>
                         <div class="bracket-section">
-                            <h3 class="section-heading">Main Draw</h3>
+                            <h3 class="section-heading">Main draw</h3>
                             <BracketEditor
                                 :draw-data="store.activeTournament.draw_data"
                                 :picks="actualPicks"
@@ -321,12 +323,12 @@ function formatDeadline(dt: string) {
 
         <!-- No active tournament -->
         <div v-else-if="!store.loading && activeTournaments.length === 0" class="no-tournament">
-            <p>No active tournament at the moment. Check the archive below.</p>
+            <p>There is no open tournament now.</p>
         </div>
 
         <!-- Archive -->
         <div v-if="pastTournaments.length" class="archive-section">
-            <h2 class="archive-title">Past Tournaments</h2>
+            <h2 class="archive-title">Past tournaments</h2>
             <div class="archive-grid">
                 <div
                     v-for="t in pastTournaments"
@@ -362,18 +364,16 @@ function formatDeadline(dt: string) {
     margin-bottom: var(--space-4);
 }
 .trn-name { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); color: var(--color-text-primary); }
-.trn-meta { font-size: var(--font-size-sm); color: var(--color-text-muted); margin-top: var(--space-1); }
+.trn-meta { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--font-size-sm); color: var(--color-text-muted); margin-top: var(--space-1); }
 .banner-right { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
 .deadline-badge { font-size: var(--font-size-xs); font-weight: var(--font-weight-semibold); color: var(--color-warning); background: var(--color-warning-light); border: 1px solid rgba(245,158,11,0.3); padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); }
 .deadline-badge.closed { color: var(--color-text-muted); background: var(--color-bg-secondary); border-color: var(--color-border); }
-.status-badge { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); text-transform: uppercase; letter-spacing: var(--letter-spacing-wide); }
+.status-badge { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); padding: var(--space-1) var(--space-3); border-radius: var(--radius-full); }
 .status-badge.open { background: var(--color-success-light); color: var(--color-brand-live); border: 1px solid rgba(34,197,94,0.2); }
 .status-badge.closed { background: var(--color-bg-secondary); color: var(--color-text-muted); border: 1px solid var(--color-border); }
 .status-badge.finished { background: var(--color-warning-light); color: var(--color-warning); border: 1px solid rgba(245,158,11,0.3); }
 
 /* Tabs */
-.count { font-size: var(--font-size-xs); background: var(--color-bg-secondary); padding: 1px var(--space-2); border-radius: var(--radius-full); color: var(--color-text-muted); }
-
 .tab-content { animation: fadeIn 0.15s ease-out; }
 @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
 

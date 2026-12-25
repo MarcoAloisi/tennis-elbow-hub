@@ -193,17 +193,6 @@
     color: var(--color-text-primary);
 }
 
-/* The longer text about a page goes under its content, so the content comes first on phones */
-.page-about {
-    margin-top: var(--space-12);
-}
-
-.page-about p {
-    max-width: 65ch;
-    margin-top: var(--space-3);
-    color: var(--color-text-secondary);
-}
-
 /* === Filter panel (match dashboard, tour logs) === */
 
 /* === Cards === */

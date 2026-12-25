@@ -38,7 +38,7 @@ function starClass(star: number) {
       ><Star :size="16" fill="currentColor" aria-hidden="true" /></button>
     </div>
     <span v-if="ratingCount > 0" class="rating-meta">
-      {{ avgRating?.toFixed(1) }} · {{ ratingCount }} {{ ratingCount === 1 ? 'rating' : 'ratings' }}
+      {{ avgRating?.toFixed(1) }} ({{ ratingCount }} {{ ratingCount === 1 ? 'rating' : 'ratings' }})
     </span>
     <span v-else class="rating-meta no-ratings">No ratings yet</span>
   </div>
@@ -49,7 +49,7 @@ function starClass(star: number) {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-3);
 }
 
 .stars {

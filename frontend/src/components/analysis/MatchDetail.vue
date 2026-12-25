@@ -13,11 +13,11 @@ const activeTab = ref('table')
 const selectedCategory = ref('all')
 
 const categories = [
-  { value: 'all', label: 'All Stats' },
+  { value: 'all', label: 'All' },
   { value: 'serve', label: 'Serve' },
   { value: 'rally', label: 'Rally' },
   { value: 'points', label: 'Points' },
-  { value: 'break_points', label: 'Break Points' }
+  { value: 'break_points', label: 'Break points' }
 ]
 
 function formatDate(dateStr: string) {
@@ -35,44 +35,28 @@ function formatDate(dateStr: string) {
 
 <template>
   <div class="match-detail-view">
-    <!-- Match Info Header -->
-    <div class="match-info-card">
-      <div class="match-info-header">
-        <button class="btn btn-ghost" @click="emit('back')">
-          <ArrowLeft :size="16" aria-hidden="true" /> Back to Dashboard
-        </button>
-        <span class="badge badge-success">Analysis Complete</span>
-      </div>
-      
-      <div class="match-info-content">
-        <div class="players-display">
-          <div class="player-side">
-            <h2 class="player-name">{{ store.matchInfo?.player1_name }}</h2>
-            <div class="player-meta" v-if="store.matchInfo?.player1_elo">
-                <span class="elo-badge">ELO: {{ store.matchInfo.player1_elo }}</span>
-            </div>
-            <span class="player-label">Player 1</span>
-          </div>
-          <div class="vs-display">
-            <span class="score-display">{{ store.matchInfo?.score }}</span>
-            <span class="vs-text">vs</span>
-          </div>
-          <div class="player-side right">
-            <h2 class="player-name">{{ store.matchInfo?.player2_name }}</h2>
-            <div class="player-meta" v-if="store.matchInfo?.player2_elo">
-                <span class="elo-badge">ELO: {{ store.matchInfo.player2_elo }}</span>
-            </div>
-            <span class="player-label">Player 2</span>
-          </div>
+    <button class="btn btn-ghost back-btn" @click="emit('back')">
+      <ArrowLeft :size="16" aria-hidden="true" /> All matches
+    </button>
+
+    <header class="match-head">
+      <div class="players-display">
+        <div>
+          <h2 class="player-name">{{ store.matchInfo?.player1_name }}</h2>
+          <span v-if="store.matchInfo?.player1_elo">ELO {{ store.matchInfo.player1_elo }}</span>
         </div>
-        
-        <div class="match-meta">
-          <span v-if="store.matchInfo?.tournament">{{ store.matchInfo.tournament }}</span>
-          <span v-if="store.matchInfo?.duration">{{ store.matchInfo.duration }}</span>
-          <span v-if="store.matchInfo?.date">{{ formatDate(store.matchInfo.date) }}</span>
+        <strong class="score-display">{{ store.matchInfo?.score }}</strong>
+        <div>
+          <h2 class="player-name">{{ store.matchInfo?.player2_name }}</h2>
+          <span v-if="store.matchInfo?.player2_elo">ELO {{ store.matchInfo.player2_elo }}</span>
         </div>
       </div>
-    </div>
+      <div class="match-meta">
+        <span v-if="store.matchInfo?.tournament">{{ store.matchInfo.tournament }}</span>
+        <span v-if="store.matchInfo?.duration" title="Duration">{{ store.matchInfo.duration }}</span>
+        <span v-if="store.matchInfo?.date">{{ formatDate(store.matchInfo.date) }}</span>
+      </div>
+    </header>
 
     <!-- Tab Navigation -->
     <div class="seg view-tabs" role="group" aria-label="View">
@@ -106,13 +90,11 @@ function formatDate(dateStr: string) {
         </button>
       </div>
 
-      <div class="stats-container">
-        <StatsTable 
-          :player1="store.player1Stats"
-          :player2="store.player2Stats"
-          :category="selectedCategory"
-        />
-      </div>
+      <StatsTable
+        :player1="store.player1Stats"
+        :player2="store.player2Stats"
+        :category="selectedCategory"
+      />
     </div>
 
     <!-- Tab Content: Charts -->
@@ -130,101 +112,64 @@ function formatDate(dateStr: string) {
 </template>
 
 <style scoped>
-code {
-    background: var(--color-bg-primary);
-    padding: 2px var(--space-2);
-    border-radius: var(--radius-sm);
-    font-family: var(--font-mono);
-    word-break: break-all;
+.back-btn {
+  padding-left: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 
-/* Analysis Results */
-
-.match-info-card {
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-6);
-}
-
-.match-info-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--space-6);
-}
-
-.match-info-content {
+.match-head {
+  margin-top: var(--space-4);
   text-align: center;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
 }
 
+/* The same three columns as the table below, so each name sits over its numbers */
 .players-display {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: var(--space-6);
+  grid-template-columns: 1fr minmax(176px, auto) 1fr;
+  gap: var(--space-4);
   align-items: center;
-  margin-bottom: var(--space-4);
 }
 
-.player-side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+.players-display > :first-child {
+  text-align: right;
+}
+
+.players-display > :last-child {
+  text-align: left;
 }
 
 .player-name {
   font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-bold);
-}
-
-.player-label {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.vs-display {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
+  overflow-wrap: anywhere;
 }
 
 .score-display {
-  font-size: var(--font-size-lg);
-  font-family: var(--font-mono);
-  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-xl);
   color: var(--color-text-primary);
-}
-
-.vs-text {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
 }
 
 .match-meta {
   display: flex;
   justify-content: center;
-  gap: var(--space-2);
   flex-wrap: wrap;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-4);
 }
 
-.match-meta span + span::before {
-  content: '·';
-  margin-right: var(--space-2);
+.view-tabs {
+  margin: var(--space-6) 0 var(--space-4);
 }
-
-/* Tabs */
 
 .tab-content {
+  padding: var(--space-4);
   background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-6);
 }
 
-/* Category Filter */
 .category-filter {
   display: flex;
   flex-wrap: wrap;
@@ -232,114 +177,16 @@ code {
   margin-bottom: var(--space-4);
 }
 
-/* ML Section */
-
-@media (max-width: 768px) {
+@media (max-width: 480px) {
   .players-display {
-    grid-template-columns: 1fr;
-    text-align: center;
+    grid-template-columns: 1fr auto 1fr;
+    gap: var(--space-2);
   }
-  
-  .vs-display {
-    order: -1;
+
+  .player-name,
+  .score-display {
+    font-size: var(--font-size-lg);
   }
-}
-
-/* Dashboard Styles */
-
-/* NEW STYLES */
-
-/* Table Cell Styles */
-
-/* ============================================
-   MODERN STATS SECTION WITH TABS
-   ============================================ */
-
-/* Tab Navigation */
-
-/* Tab Content */
-
-/* Panel Header */
-
-/* Stats Grids */
-
-/* Stat Items */
-
-/* Expanded Stats */
-
-/* Coming Soon Panels */
-
-/* Btn Ghost Style */
-
-/* ============================================
-   PERCENTAGE COLOR CLASSES
-   ============================================ */
-
-.pct-danger {
-    color: var(--color-pct-danger) !important;  /* Red for 0-30% */
-}
-
-.pct-warning {
-    color: var(--color-warning) !important;  /* Orange for 31-49% */
-}
-
-.pct-neutral {
-    color: var(--color-text-primary) !important;  /* Default for 50-60% */
-}
-
-.pct-good {
-    color: var(--color-success) !important;  /* Green for 61-89% */
-}
-
-.pct-excellent {
-    color: var(--color-brand-primary) !important;  /* Neon yellow-green for 90%+ */
-}
-
-.pct-excellent {
-    color: var(--color-brand-primary) !important;  /* Neon in dark mode */
-}
-
-/* ============================================
-   HEADER LAYOUT
-   ============================================ */
-
-/* Sortable Table Header */
-
-/* Sort Button */
-
-/* Toggle Switch */
-
-/* Identity Button */
-
-/* Date Separator */
-
-/* Ensure filters-bar wraps nicely */
-
-/* Dark mode text fixes */
-
-
-.player-meta {
-    margin: var(--space-1) 0;
-}
-
-.elo-badge {
-    display: inline-block;
-    background: rgba(255, 255, 255, 0.1);
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius-sm);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-secondary);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.match-info-header {
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.view-tabs {
-  margin: var(--space-6) 0 var(--space-4);
 }
 </style>
 

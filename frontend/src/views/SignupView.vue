@@ -1,27 +1,27 @@
 <template>
   <div class="auth-page">
     <div class="auth-card">
-      <h1>Join Tennis Elbow Hub</h1>
+      <h1>Sign up</h1>
 
       <form @submit.prevent="handleSignup">
         <div class="field">
-          <label for="signup-name">Display Name</label>
-          <input id="signup-name" v-model="displayName" type="text" required placeholder="Your name" />
+          <label for="signup-name">Display name</label>
+          <input id="signup-name" v-model="displayName" type="text" required />
         </div>
         <div class="field">
           <label for="signup-email">Email</label>
-          <input id="signup-email" v-model="email" type="email" required placeholder="you@email.com" />
+          <input id="signup-email" v-model="email" type="email" required />
         </div>
         <div class="field">
           <label for="signup-password">Password</label>
-          <input id="signup-password" v-model="password" type="password" required placeholder="Min 6 characters" minlength="6" />
+          <input id="signup-password" v-model="password" type="password" required placeholder="At least 6 characters" minlength="6" />
         </div>
 
         <p v-if="authStore.error" class="alert-error" role="alert">{{ authStore.error }}</p>
-        <p v-if="success" class="alert-success" role="status">Account created! Check your email to confirm.</p>
+        <p v-if="success" class="alert-success" role="status">Account created. Open the link in our email to confirm it.</p>
 
         <button type="submit" class="btn btn-primary" :disabled="authStore.loading">
-          {{ authStore.loading ? 'Creating account...' : 'Sign Up' }}
+          {{ authStore.loading ? 'Creating account…' : 'Sign up' }}
         </button>
       </form>
 

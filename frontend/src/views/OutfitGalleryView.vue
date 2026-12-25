@@ -228,19 +228,16 @@ const closeUploadModal = () => {
 <template>
   <div class="gallery-view">
     <header class="gallery-header">
-      <div>
-        <h1>Outfit Code Gallery</h1>
-        <p class="page-lead">Browse, preview, and copy player outfits for Tennis Elbow 4.</p>
-      </div>
-      
+      <h1>Outfits</h1>
+
       <!-- Upload Button (Only for logged-in users) -->
       <button v-if="authStore.isAdmin" class="btn btn-primary" @click="openUploadModal">
-        <Plus :size="16" aria-hidden="true" /> Upload Outfit
+        <Plus :size="16" aria-hidden="true" /> Upload outfit
       </button>
     </header>
 
     <!-- Filters -->
-    <div class="filters-container">
+    <div class="search-filter-bar">
       <div class="seg" role="group" aria-label="Category">
         <button 
           v-for="cat in categories" 
@@ -252,29 +249,23 @@ const closeUploadModal = () => {
           {{ cat }}
         </button>
       </div>
-    </div>
-
-    <!-- Search & Author Filter Bar -->
-    <div class="search-filter-bar">
       <div class="search-bar-wrapper">
         <span class="search-bar-icon"><Search :size="16" aria-hidden="true" /></span>
         <input
           type="text"
           v-model="searchQuery"
-          placeholder="Search outfits by name..."
+          placeholder="Outfit name"
           aria-label="Search outfits by name"
           class="search-bar-input"
         />
         <button v-if="searchQuery" class="search-bar-clear" @click="searchQuery = ''" title="Clear search" aria-label="Clear search"><X :size="16" aria-hidden="true" /></button>
       </div>
-      <div class="uploader-filter-wrapper">
-        <select v-model="selectedUploader" @change="onUploaderChange" aria-label="Filter: All Authors" class="uploader-select">
-          <option value="">All Authors</option>
-          <option v-for="name in outfitsStore.uploaders" :key="name" :value="name">
-            {{ name }}
-          </option>
-        </select>
-      </div>
+      <select v-model="selectedUploader" @change="onUploaderChange" aria-label="Author" class="uploader-select">
+        <option value="">All authors</option>
+        <option v-for="name in outfitsStore.uploaders" :key="name" :value="name">
+          {{ name }}
+        </option>
+      </select>
     </div>
 
     <!-- Gallery Grid -->
@@ -297,8 +288,6 @@ const closeUploadModal = () => {
       </div>
       <div v-else class="no-results">
         <h3>No outfits found</h3>
-        <p v-if="searchQuery || selectedUploader">Try adjusting your search or filters.</p>
-        <p v-else>There are currently no outfits uploaded for this category.</p>
       </div>
     </div>
 
@@ -458,22 +447,16 @@ const closeUploadModal = () => {
 }
 
 /* Filters */
-.filters-container {
-  display: flex;
-  margin-bottom: var(--space-4);
-}
-
-/* Search & Filter Bar */
 .search-filter-bar {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3);
   margin-bottom: var(--space-6);
-  align-items: stretch;
 }
 
 .search-bar-wrapper {
   position: relative;
-  flex: 1;
+  flex: 1 1 220px;
 }
 
 .search-bar-icon {
@@ -487,18 +470,14 @@ const closeUploadModal = () => {
 
 .search-bar-input {
   width: 100%;
-  padding-left: var(--space-12);
-}
-
-.uploader-filter-wrapper {
-  flex-shrink: 0;
-  min-width: 180px;
+  height: 40px;
+  padding: 0 var(--space-3) 0 var(--space-12);
 }
 
 .uploader-select {
-  width: 100%;
-  height: 100%;
-  padding: var(--space-3) var(--space-3);
+  flex: 0 1 200px;
+  height: 40px;
+  padding: 0 var(--space-3);
   background: var(--color-bg-secondary);
   border: 1px solid var(--color-border);
   color: var(--color-text-primary);
@@ -695,12 +674,6 @@ textarea {
 /* Buttons — uses global .btn-primary from components.css */
 
 @media (max-width: 640px) {
-  .search-filter-bar {
-    flex-direction: column;
-  }
-  .uploader-filter-wrapper {
-    min-width: unset;
-  }
   .form-row {
     flex-direction: column;
     gap: var(--space-4);

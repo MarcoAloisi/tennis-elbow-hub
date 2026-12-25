@@ -139,19 +139,11 @@ function closeExpanded() {
 
       <!-- Article Header -->
       <header class="article-header">
-        <div class="article-tags" v-if="tagList.length">
-          <span v-for="tag in tagList" :key="tag" class="tag-pill" :class="tag.toLowerCase()">
-            {{ tag }}
-          </span>
-          <span class="type-badge" :class="guide.guide_type">
-            {{ isVideo ? 'Video' : 'Article' }}
-          </span>
-        </div>
         <h1 class="article-title">{{ guide.title }}</h1>
         <div class="article-meta">
-          <span class="meta-author">By <strong>{{ guide.author_name }}</strong></span>
-          <span class="meta-divider">·</span>
-          <span class="meta-date">{{ formattedDate }}</span>
+          <span>By <strong>{{ guide.author_name }}</strong></span>
+          <span>{{ formattedDate }}</span>
+          <span v-if="tagList.length">{{ tagList.join(', ') }}</span>
         </div>
         <p v-if="guide.description" class="article-description">{{ guide.description }}</p>
       </header>
@@ -290,51 +282,13 @@ function closeExpanded() {
   border-bottom: 1px solid var(--color-border);
 }
 
-.article-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.tag-pill {
-  display: inline-block;
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-sm);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-wide);
-}
-
-.tag-pill.xkt { background: var(--color-tag-xkt-bg); color: var(--color-tag-xkt); }
-.tag-pill.wtsl { background: var(--color-tag-wtsl-bg); color: var(--color-tag-wtsl); }
-.tag-pill.gameplay { background: var(--color-tag-gameplay-bg); color: var(--color-tag-gameplay); }
-.tag-pill:not(.xkt):not(.wtsl):not(.gameplay) {
-  background: var(--color-bg-tertiary);
-  color: var(--color-text-primary);
-}
-
-.type-badge {
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-}
-
-.type-badge.video { background: var(--color-bg-tertiary); color: var(--color-text-primary); }
-.type-badge.written { background: var(--color-bg-tertiary); color: var(--color-text-primary); }
-
 .article-meta {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
   margin-bottom: var(--space-3);
-}
-
-.meta-divider {
 }
 
 .article-description {
@@ -437,13 +391,6 @@ function closeExpanded() {
 }
 
 /* Responsive */
-@media (max-width: 640px) {
-
-  .article-meta {
-    flex-wrap: wrap;
-  }
-}
-
 /* Lightbox */
 .lightbox-overlay {
   position: fixed;

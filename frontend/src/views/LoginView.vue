@@ -17,9 +17,9 @@ async function handleForgotPassword() {
   if (!email) return
   try {
     await authStore.resetPassword(email)
-    alert('Password reset email sent! Check your inbox.')
+    alert('We sent you an email to reset your password.')
   } catch {
-    alert('Failed to send reset email. Please try again.')
+    alert('The email could not be sent. Try again.')
   }
 }
 
@@ -34,7 +34,7 @@ const handleLogin = async () => {
     // Redirect to home or wherever they came from
     router.push('/')
   } catch (error) {
-    errorMessage.value = error.message || 'Failed to sign in. Please check your credentials.'
+    errorMessage.value = error.message || 'Could not log in. Check your email and password.'
   } finally {
     isSubmitting.value = false
   }
@@ -44,18 +44,16 @@ const handleLogin = async () => {
 <template>
   <div class="auth-page">
     <div class="auth-card">
-      <h1>Welcome Back</h1>
-      <p class="auth-intro">Sign in to your Tennis Elbow Hub account</p>
+      <h1>Log in</h1>
 
       <form @submit.prevent="handleLogin">
         <div class="field">
-          <label for="email">Email Address</label>
+          <label for="email">Email</label>
           <input 
             type="email" 
             id="email" 
             v-model="email" 
             required 
-            placeholder="player@example.com"
             :disabled="isSubmitting"
           />
         </div>
@@ -67,7 +65,6 @@ const handleLogin = async () => {
             id="password" 
             v-model="password" 
             required 
-            placeholder="••••••••"
             :disabled="isSubmitting"
           />
         </div>
@@ -77,8 +74,8 @@ const handleLogin = async () => {
         </div>
 
         <button type="submit" class="btn btn-primary" :disabled="isSubmitting">
-          <span v-if="isSubmitting">Signing in...</span>
-          <span v-else>Sign In</span>
+          <span v-if="isSubmitting">Logging in…</span>
+          <span v-else>Log in</span>
         </button>
       </form>
 

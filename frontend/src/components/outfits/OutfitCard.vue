@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Check, Copy, Pencil, Trash2, User } from 'lucide-vue-next'
-import { computed, ref } from 'vue'
+import { Check, Copy, Pencil, Trash2 } from 'lucide-vue-next'
+import { ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { useOutfitsStore } from '@/stores/outfits'
 import StarRating from '@/components/outfits/StarRating.vue'
@@ -59,32 +59,20 @@ async function handleRate(val: number) {
   }
 }
 
-// Format the date (e.g., "Feb 20, 2026")
-const formattedDate = computed(() => {
-  if (!props.outfit.created_at) return ''
-  const date = new Date(props.outfit.created_at)
-  return new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric'
-  }).format(date)
-})
-
 </script>
 
 <template>
   <div class="outfit-card">
     <div class="image-container">
       <img :src="outfit.image_url" :alt="outfit.title" class="outfit-image" loading="lazy" />
-      <div class="category-badge">
-        {{ outfit.category }}
-      </div>
     </div>
     
     <div class="card-content">
       <h3 class="outfit-title">{{ outfit.title }}</h3>
+      <p class="uploader">by {{ outfit.uploader_name }}</p>
 
       <StarRating
+        v-if="authStore.user || outfit.rating_count"
         :avg-rating="outfit.avg_rating ?? null"
         :rating-count="outfit.rating_count ?? 0"
         :user-rating="userRating"
@@ -93,13 +81,6 @@ const formattedDate = computed(() => {
       />
       <p v-if="rateError" class="rate-error">{{ rateError }}</p>
 
-      <div class="meta-info">
-        <span class="uploader">
-          <User :size="16" aria-hidden="true" /> {{ outfit.uploader_name }}
-        </span>
-        <span class="date">{{ formattedDate }}</span>
-      </div>
-      
       <div v-if="authStore.isAdmin" class="admin-actions">
         <button class="btn btn-sm btn-secondary" @click="emit('edit', outfit)" title="Edit Outfit">
           <Pencil :size="16" aria-hidden="true" /> Edit
@@ -110,20 +91,10 @@ const formattedDate = computed(() => {
         </button>
       </div>
       
-      <div class="code-section">
-        <div class="code-preview" :title="outfit.outfit_code">
-          {{ outfit.outfit_code }}
-        </div>
-        <button 
-          class="btn btn-secondary"
-          :class="{ 'copied': copied }"
-          @click="copyCode"
-          :title="copied ? 'Copied!' : 'Copy to clipboard'"
-        >
-          <span v-if="copied" class="icon-text"><Check :size="16" aria-hidden="true" /> Copied</span>
-          <span v-else class="icon-text"><Copy :size="16" aria-hidden="true" /> Copy code</span>
-        </button>
-      </div>
+      <button class="btn btn-secondary copy-btn" :class="{ copied }" @click="copyCode">
+        <template v-if="copied"><Check :size="16" aria-hidden="true" /> Copied</template>
+        <template v-else><Copy :size="16" aria-hidden="true" /> Copy code</template>
+      </button>
     </div>
   </div>
 </template>
@@ -156,23 +127,6 @@ const formattedDate = computed(() => {
   object-fit: contain; /* Often better for outfits to avoid cropping */
 }
 
-.category-badge {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  background-color: var(--color-badge-bg);
-  backdrop-filter: blur(4px);
-  color: var(--color-text-primary);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-wide);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-}
-
 .card-content {
   padding: var(--space-4);
   display: flex;
@@ -184,7 +138,7 @@ const formattedDate = computed(() => {
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
-  margin: 0 0 var(--space-2) 0;
+  margin: 0 0 var(--space-1) 0;
   line-height: var(--line-height-tight);
   overflow-wrap: anywhere;
   display: -webkit-box;
@@ -194,44 +148,15 @@ const formattedDate = computed(() => {
   overflow: hidden;
 }
 
-.meta-info {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-4);
+.uploader {
+  margin-bottom: var(--space-3);
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
-}
-
-.uploader {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.meta-info .date {
-  flex: none;
-}
-
-.code-section {
+.copy-btn {
   margin-top: auto; /* Push to bottom */
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.code-preview {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-  background: var(--color-bg-secondary);
-  padding: var(--space-2);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .copied {

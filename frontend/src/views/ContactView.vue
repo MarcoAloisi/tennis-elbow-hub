@@ -63,64 +63,55 @@ const resetForm = () => {
 <template>
   <div class="contact-view">
     <div class="contact-content">
-      <h1>Contact Us</h1>
+      <h1>Contact</h1>
       <p class="page-lead contact-subtitle">
-        Have a question, suggestion, or issue? Fill out the form below and we'll get back to you.
-        You can also reach us on the
-        <a href="https://discord.com/invite/PY7hZXZcF6" target="_blank" rel="noopener noreferrer">
-          Tennis Elbow 4 Tour Discord</a>.
-        We typically reply within a day or two — for anything time-sensitive, Discord is faster since it's actively
-        monitored by the community and mod team.
+        We answer on Discord, usually within two days. If it is urgent, ask in the
+        <a href="https://discord.com/invite/PY7hZXZcF6" target="_blank" rel="noopener noreferrer">Tennis Elbow 4 Tour Discord</a>.
       </p>
 
       <!-- Success State -->
       <div v-if="status === 'success'" class="success-card">
         <CircleCheck class="success-icon" :size="40" aria-hidden="true" />
-        <h2>Message Sent!</h2>
-        <p>Thanks for reaching out. We'll get back to you as soon as possible.</p>
-        <button class="btn btn-primary" @click="resetForm">Send Another Message</button>
+        <h2>Message sent</h2>
+        <p>We will answer you on Discord.</p>
+        <button class="btn btn-primary" @click="resetForm">Send another message</button>
       </div>
 
       <!-- Form -->
       <form v-else class="contact-form" @submit.prevent="submit">
         <div class="form-group">
-          <label for="contact-name">Name <span class="required">*</span></label>
+          <label for="contact-name">Name</label>
           <input
             id="contact-name"
             v-model="form.name"
             type="text"
-            placeholder="Your name"
             maxlength="100"
             required
           />
         </div>
 
         <div class="form-group">
-          <label for="contact-discord">Discord Tag <span class="required">*</span></label>
+          <label for="contact-discord">Discord username</label>
           <input
             id="contact-discord"
             v-model="form.discord"
             type="text"
-            placeholder="e.g. username#1234 or @username"
             maxlength="100"
             required
           />
-          <span class="field-hint">So we can reach you back on Discord</span>
         </div>
 
         <div class="form-group">
-          <label for="contact-message">Message <span class="required">*</span></label>
+          <label for="contact-message">Message</label>
           <textarea
             id="contact-message"
             v-model="form.message"
-            placeholder="What would you like to tell us? (min 10 characters)"
+            placeholder="At least 10 characters"
             maxlength="2000"
             rows="6"
             required
           ></textarea>
-          <span class="field-hint" :class="{ 'char-warn': charsRemaining < 100 }">
-            {{ charsRemaining }} characters remaining
-          </span>
+          <span v-if="charsRemaining < 100" class="chars-left">{{ charsRemaining }} characters left</span>
         </div>
 
         <div v-if="status === 'error'" class="alert-error" role="alert">
@@ -134,7 +125,7 @@ const resetForm = () => {
           :disabled="!isValid || status === 'sending'"
         >
           <span v-if="status === 'sending'" class="spinner"></span>
-          {{ status === 'sending' ? 'Sending...' : 'Send Message' }}
+          {{ status === 'sending' ? 'Sending…' : 'Send message' }}
         </button>
       </form>
     </div>
@@ -157,9 +148,7 @@ const resetForm = () => {
 }
 
 .contact-subtitle {
-  margin-bottom: var(--space-8);
-  padding-bottom: var(--space-6);
-  border-bottom: 1px solid var(--color-border);
+  margin: var(--space-3) 0 var(--space-6);
 }
 
 .contact-subtitle a {
@@ -191,10 +180,6 @@ const resetForm = () => {
   color: var(--color-text-primary);
 }
 
-.required {
-  color: var(--color-error);
-}
-
 .form-group input,
 .form-group textarea {
   background: var(--color-bg-secondary);
@@ -216,15 +201,10 @@ const resetForm = () => {
   min-height: 120px;
 }
 
-.field-hint {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
-.field-hint.char-warn {
+.chars-left {
+  font-size: var(--font-size-sm);
   color: var(--color-error);
 }
-
 
 .spinner {
   width: 16px;

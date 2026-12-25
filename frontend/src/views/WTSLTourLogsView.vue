@@ -4,9 +4,9 @@ import '@/assets/styles/filters.css'
  * WTSL Tour Logs View
  * Main view for tour logs with subtabs, filters, and data display
  */
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
-import { useTourLogsStore } from '@/stores/tourLogs'
+import { parseDate, useTourLogsStore } from '@/stores/tourLogs'
 import TourLogsTable from '@/components/tourlogs/TourLogsTable.vue'
 import StatsLeaders from '@/components/tourlogs/StatsLeaders.vue'
 import PlayerStatsGrid from '@/components/tourlogs/PlayerStatsGrid.vue'
@@ -26,10 +26,17 @@ onMounted(() => {
 
 // Subtab configuration
 const tabs = [
-    { id: 'data', label: 'Match Data' },
-    { id: 'leaders', label: 'Stats Leaders' },
-    { id: 'playerstats', label: 'Player Stats' },
+    { id: 'data', label: 'Matches' },
+    { id: 'leaders', label: 'Leaders' },
+    { id: 'playerstats', label: 'Averages' },
 ]
+
+const lastMatch = computed(() => store.latestMatchDate &&
+    parseDate(store.latestMatchDate)?.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }))
+const isFiltered = computed(() => {
+    const { player, tournament, dateStart, dateEnd, tour } = store.filters
+    return !!(player || tournament || dateStart || dateEnd) || tour !== 'all'
+})
 
 // Debounced player filter update
 function onPlayerInput(event) {
@@ -74,21 +81,19 @@ function onPlayerInputBlur() {
     <div class="tour-logs-view">
         <!-- Breadcrumb -->
         <RouterLink to="/online-tours/wtsl" class="btn btn-secondary back-link">
-            <ArrowLeft :size="16" aria-hidden="true" /> Back to WTSL Tour
+            <ArrowLeft :size="16" aria-hidden="true" /> WTSL Tour
         </RouterLink>
 
         <!-- Header -->
         <div class="page-header">
-            <div class="header-content">
-                <h1>WTSL Tour Logs</h1>
-                <p class="page-lead">Explore match statistics and leaderboards</p>
-            </div>
+            <h1>WTSL tour logs</h1>
+            <p v-if="lastMatch" class="page-lead">Last match recorded on {{ lastMatch }}</p>
         </div>
 
         <!-- Loading State -->
         <div v-if="store.isLoading" class="loading-container">
             <div class="loading-spinner"></div>
-            <p>Loading tour logs data...</p>
+            <p>Loading matches…</p>
         </div>
 
         <!-- Error State -->
@@ -103,13 +108,12 @@ function onPlayerInputBlur() {
             <div class="filters-bar">
                 <!-- Player search with autocomplete -->
                 <div class="filter-group player-filter">
-                    <label for="tour-logs-player" class="filter-label">Search Player</label>
+                    <label for="tour-logs-player" class="filter-label">Player</label>
                     <div class="autocomplete-container">
                         <input 
                             id="tour-logs-player"
                             type="text" 
                             :value="playerInput" 
-                            placeholder="Type player name..."
                             class="filter-input"
                             @input="onPlayerInput"
                             @focus="onPlayerInputFocus"
@@ -132,7 +136,7 @@ function onPlayerInputBlur() {
                 <div class="filter-group">
                     <label for="tour-logs-tour" class="filter-label">Tour</label>
                     <select id="tour-logs-tour" v-model="store.filters.tour" class="filter-select">
-                        <option value="all">All Tours</option>
+                        <option value="all">All tours</option>
                         <option value="atp">ATP</option>
                         <option value="wta">WTA</option>
                         <option value="dubs">Doubles</option>
@@ -143,7 +147,7 @@ function onPlayerInputBlur() {
                 <div class="filter-group">
                     <label for="tour-logs-tournament" class="filter-label">Tournament</label>
                     <select id="tour-logs-tournament" v-model="store.filters.tournament" class="filter-select">
-                        <option value="">All Tournaments</option>
+                        <option value="">All tournaments</option>
                         <option v-for="t in store.uniqueTournaments" :key="(t as string)" :value="t">
                             {{ t }}
                         </option>
@@ -152,16 +156,16 @@ function onPlayerInputBlur() {
 
                 <!-- Date range -->
                 <div class="filter-group">
-                    <label for="tour-logs-from" class="filter-label">Date Range</label>
+                    <label for="tour-logs-from" class="filter-label">Date</label>
                     <div class="filter-pair">
                         <input id="tour-logs-from" aria-label="Date range start" type="date" v-model="store.filters.dateStart" class="filter-input" />
-                        <span class="date-separator">to</span>
+                        <span>to</span>
                         <input aria-label="Date range end" type="date" v-model="store.filters.dateEnd" class="filter-input" />
                     </div>
                 </div>
 
-                <button @click="resetFilters" class="btn btn-ghost">
-                    Reset Filters
+                <button v-if="isFiltered" @click="resetFilters" class="btn btn-ghost">
+                    Clear filters
                 </button>
             </div>
 
@@ -199,10 +203,6 @@ function onPlayerInputBlur() {
                 />
             </div>
 
-            <!-- Last Updated Footer -->
-            <div v-if="store.latestMatchDate" class="tour-logs-footer">
-                <span class="last-updated">Last match recorded: {{ store.latestMatchDate }}</span>
-            </div>
         </div>
     </div>
 </template>
@@ -278,26 +278,6 @@ function onPlayerInputBlur() {
 .autocomplete-item:hover {
     background: var(--color-bg-hover);
 }
-
-/* Subtabs */
-
-/* Buttons */
-
-/* Footer */
-.tour-logs-footer {
-    margin-top: var(--space-6);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--color-border);
-    text-align: right;
-}
-
-.last-updated {
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    font-style: italic;
-}
-
-/* Responsive */
 
 .subtab-nav {
     margin-bottom: var(--space-4);

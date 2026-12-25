@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { RouterLink } from 'vue-router'
+import { ArrowRight } from 'lucide-vue-next'
 import CourtAssembly from '@/components/court/CourtAssembly.vue'
 import { useScoresStore } from '@/stores/scores'
 
@@ -23,8 +24,8 @@ const liveMatches = computed(() => store.servers.filter((s) => s.is_started))
         <div class="hero-copy">
           <h1>Tennis Elbow 4 online matches, live.</h1>
           <p class="hero-subtitle">
-            Follow the XKT, WTSL and Vanilla boards as they play, upload your match logs for a
-            full breakdown, and find the tour that fits your game.
+            Follow XKT, WTSL and Vanilla matches as they are played, and get statistics from your
+            own match logs.
           </p>
           <div class="hero-actions">
             <RouterLink to="/live" class="btn btn-primary btn-lg">Open live scores</RouterLink>
@@ -42,55 +43,32 @@ const liveMatches = computed(() => store.servers.filter((s) => s.is_started))
           <li>
             <RouterLink to="/live" class="destination">
               <span class="destination-title">Live scores</span>
-              <span class="destination-text">
-                Watch Tennis Elbow 4 online matches unfold in real time. The WebSocket-powered
-                scoreboard updates every few seconds, showing player names, ELO ratings, match
-                scores, surfaces, and tournament details. Filter by surface, search by player
-                name, track the most active players, view daily matches played, and see
-                today's match statistics at a glance.
-              </span>
+              <span class="destination-text">Every online match while it is played, with both ELO ratings and the win probability.</span>
               <span class="destination-meta">
                 <template v-if="liveMatches.length"><i class="dot"></i>{{ liveMatches.length }} playing now</template>
-                <template v-else>Open board</template>
+                <ArrowRight :size="20" aria-hidden="true" />
               </span>
             </RouterLink>
           </li>
           <li>
             <RouterLink to="/analysis" class="destination">
-              <span class="destination-title">Match log analysis</span>
-              <span class="destination-text">
-                Upload your Tennis Elbow 4 HTML match logs and get AI-powered match review
-                analysis with detailed statistical breakdowns. Explore historical data charts,
-                view radar charts comparing power, serve accuracy, net game, consistency,
-                pressure points, and stamina. Analyze head-to-head records, filter by opponent,
-                surface, or tournament, and track your improvement over time with win rate
-                calculations.
-              </span>
-              <span class="destination-meta">Upload logs</span>
+              <span class="destination-title">Match analysis</span>
+              <span class="destination-text">Upload the match logs the game saves and see your serve, return and point statistics.</span>
+              <span class="destination-meta"><ArrowRight :size="20" aria-hidden="true" /></span>
             </RouterLink>
           </li>
           <li>
             <RouterLink to="/online-tours" class="destination">
               <span class="destination-title">Online tours</span>
-              <span class="destination-text">
-                Stay informed about the competitive Tennis Elbow 4 scene. Browse online tours
-                like XKT and WTSL, check tournament schedules, read the rules, and connect with
-                the community. Upload WTSL tour CSV files to see player rankings, statistical
-                leaders, and complete match histories.
-              </span>
-              <span class="destination-meta">XKT and WTSL</span>
+              <span class="destination-text">How to join XKT and WTSL, with their rules, schedules and results.</span>
+              <span class="destination-meta"><ArrowRight :size="20" aria-hidden="true" /></span>
             </RouterLink>
           </li>
           <li>
             <RouterLink to="/guides" class="destination">
               <span class="destination-title">Guides</span>
-              <span class="destination-text">
-                Learn the ropes with curated video tutorials for Tennis Elbow 4 online play.
-                Whether you're a newcomer setting up your first online match or an experienced
-                player looking for advanced strategies, the guide collection has something for
-                every level.
-              </span>
-              <span class="destination-meta">Read and watch</span>
+              <span class="destination-text">Videos and articles about playing Tennis Elbow 4 online.</span>
+              <span class="destination-meta"><ArrowRight :size="20" aria-hidden="true" /></span>
             </RouterLink>
           </li>
         </ul>
@@ -100,87 +78,61 @@ const liveMatches = computed(() => store.servers.filter((s) => s.is_started))
     <!-- What is TE4 Section -->
     <section class="about-te4">
       <h2>What is Tennis Elbow 4?</h2>
-      <div class="te4-content">
-        <p>
-          <strong>Tennis Elbow 4</strong> is a tennis simulation video game developed by
-          <strong>ManaGames</strong>. Known for its realistic gameplay mechanics, deep
-          career modes, and competitive online multiplayer, Tennis Elbow 4 has built a
-          dedicated community of players worldwide. The game features accurate ball physics,
-          strategic gameplay, and an extensive modding scene that brings real-world players,
-          tournaments, and surfaces into the game.
-        </p>
-        <p>
-          Online multiplayer in Tennis Elbow 4 supports singles and doubles matches,
-          competitive and cooperative modes, and a built-in ELO rating system to match
-          players of similar skill. Community-organized tours like <strong>XKT</strong> and
-          <strong>WTSL</strong> bring an extra layer of competitive structure with seasonal
-          rankings, scheduled tournaments, and detailed statistics tracking.
-        </p>
-        <p>
-          Tennis Elbow Hub was created to enhance the online experience by providing
-          tools that the base game doesn't offer — real-time scoreboards visible to
-          spectators, detailed post-match analytics, and a central hub for the
-          competitive community.
-        </p>
-      </div>
+      <p>
+        Tennis Elbow 4 is a tennis simulation made by ManaGames. It has a career mode, online singles
+        and doubles with an ELO rating that pairs players of similar level, and mods that add real
+        players, tournaments and surfaces.
+      </p>
     </section>
 
     <!-- FAQ Section -->
     <section class="faq">
-      <h2>Frequently Asked Questions</h2>
+      <h2>Frequently asked questions</h2>
       <div class="faq-list">
         <details class="faq-item" open>
-          <summary>How does the Live Scores feature work?</summary>
+          <summary>How do the live scores work?</summary>
           <p>
-            Tennis Elbow Hub connects to the Tennis Elbow 4 server list and fetches match
-            data in real time. When players create online matches, they appear on our
-            scoreboard with live score updates, player ELO ratings, surface information,
-            and match duration. The data refreshes every few seconds via WebSocket,
-            so you always see the latest state.
+            The site reads the online match list of Tennis Elbow 4 every few seconds. When a
+            player opens a match, it appears on the board with the score, both ELO ratings, the
+            surface and how long it has been going.
           </p>
         </details>
 
         <details class="faq-item">
           <summary>How do I upload a match log for analysis?</summary>
           <p>
-            After playing online matches in Tennis Elbow 4, the game generates HTML match
-            log files. Go to the <strong>Match Log Analysis</strong> tab, click the upload
-            area, and select your match log file. The system will parse it and display
-            detailed statistics including radar charts, win rates, and performance metrics
-            for each match.
+            After you play online, the game saves an HTML match log in your profile folder. Open
+            <RouterLink to="/analysis">Match analysis</RouterLink>, choose the file and select
+            the names you play with. You get the statistics of every match in it.
           </p>
         </details>
 
         <details class="faq-item">
           <summary>What are the XKT and WTSL tours?</summary>
           <p>
-            XKT and WTSL are community-organized competitive tours for Tennis Elbow 4
-            online players. They feature scheduled tournaments, seasonal rankings, and
-            structured competition. Visit the <strong>Online Tours</strong> tab to learn
-            more about each tour's rules, schedules, and how to join.
+            They are competitive tours run by the community, with scheduled tournaments and
+            season rankings. <RouterLink to="/online-tours">Online tours</RouterLink> explains
+            the rules, the schedule and how to join each one.
           </p>
         </details>
 
         <details class="faq-item">
           <summary>Is Tennis Elbow Hub free to use?</summary>
           <p>
-            Yes! Tennis Elbow Hub is completely free. All features — live scores, match
-            analysis, tour information, and guides — are available to everyone. If you
-            enjoy the site, you can support its development through the Ko-fi donation
-            button.
+            Yes. Live scores, match analysis, tours and guides are free for everyone. You can
+            support the site with the Ko-fi button.
           </p>
         </details>
 
         <details class="faq-item">
           <summary>Does Tennis Elbow Hub store my data?</summary>
           <p>
-            Accounts are optional. Live scores, match analysis and guides work without
-            one. You only need an account for community features such as uploading
-            outfits and managing a profile, and signing up stores your display name and
-            email address. Uploaded match logs are read by our server to produce your
-            statistics and are not saved to our database. If you accept cookies, we use
-            Google Analytics for usage statistics and Google AdSense for advertising. See our
-            <RouterLink to="/privacy-policy">Privacy Policy</RouterLink> for details.
+            You can use live scores, match analysis and guides without an account. An account
+            stores your display name and email address, and you need one to upload outfits.
+            Uploaded match logs are read by our server to produce your statistics and are not
+            saved. If you accept cookies, we use Google Analytics for usage statistics and
+            Google AdSense for advertising. See the <RouterLink to="/privacy-policy">privacy
+            policy</RouterLink>.
           </p>
         </details>
       </div>
@@ -288,25 +240,11 @@ const liveMatches = computed(() => store.servers.filter((s) => s.is_started))
   margin-top: var(--space-16);
 }
 
-.te4-content {
+.about-te4 p {
   margin-top: var(--space-4);
   max-width: 68ch;
-}
-
-.te4-content p {
-  font-size: var(--font-size-base);
   color: var(--color-text-secondary);
   line-height: var(--line-height-relaxed);
-  margin-bottom: var(--space-4);
-}
-
-.te4-content p:last-child {
-  margin-bottom: 0;
-}
-
-.te4-content strong {
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-semibold);
 }
 
 /* FAQ */
@@ -398,11 +336,11 @@ const liveMatches = computed(() => store.servers.filter((s) => s.is_started))
   .destinations {
     grid-area: 2 / 1;
     margin-top: 0;
-    padding-bottom: 30svh;
+    padding-bottom: 20svh;
   }
 
   .destinations li {
-    min-height: 40svh;
+    min-height: 24svh;
   }
 
   .destination {
@@ -426,7 +364,7 @@ const liveMatches = computed(() => store.servers.filter((s) => s.is_started))
   }
 
   .destinations li {
-    min-height: 34svh;
+    min-height: 20svh;
   }
 }
 

@@ -47,8 +47,7 @@ async function handleUpload(files: File[]) {
     <!-- Header -->
     <div class="page-header">
       <div class="header-content">
-        <h1>Match Log Analysis</h1>
-        <p class="page-lead">Upload your Tennis Elbow 4 match logs for detailed statistics</p>
+        <h1>Match analysis</h1>
       </div>
     </div>
 
@@ -69,37 +68,23 @@ async function handleUpload(files: File[]) {
 
     <!-- Upload Section (shown when no analysis) -->
     <div v-if="!store.hasMatches" class="upload-section">
-      <FileUploader 
-        :is-loading="store.isLoading"
-        title="Load Match Log files"
-        @upload="handleUpload"
-      />
-      
-      <div class="help-card">
-        <div class="help-title">
-            Where to find your match logs?
-        </div>
-        <div class="help-content">
-            <div class="method">
-                <span class="method-label">In-Game (Easiest):</span>
-                <p>Go to <strong>Settings › Training Club › Match Logs</strong>. This will open the folder containing your logs.</p>
-            </div>
-            <div class="method">
-                <span class="method-label">Manual Path:</span>
-                <p>Navigate to: <code>%AppData%\LocalLow\Mana Games\Tennis Elbow 4\Profiles\</code></p>
-                <p class="method-note">Inside, open your profile folder (e.g., <strong>XKT</strong> or <strong>WTSL</strong>) to find the HTML files.</p>
-            </div>
-        </div>
+      <div>
+        <FileUploader :is-loading="store.isLoading" @upload="handleUpload" />
+        <p class="help">
+          You get your serve, return, rally and point statistics, your results against each opponent and
+          how they change over time. Our server reads the files and does not save them.
+        </p>
       </div>
 
-      <section class="page-about" aria-labelledby="about-analysis">
-        <h2 id="about-analysis">What you get</h2>
-        <p>
-          Match Log Analysis turns the raw HTML files Tennis Elbow 4 generates after each online match into readable
-          stats: radar charts comparing your shot selection and error rate, win/loss breakdowns by surface and
-          opponent, and head-to-head history if you've played someone before. Your files are uploaded to
-          our server, which reads them to produce the statistics and does not save them to our database.
-          Upload one file for a single-match breakdown, or several at once to see trends across a session.
+      <section>
+        <h2>Where to find your match logs</h2>
+        <p class="help">
+          In the game, open <strong>Settings</strong>, <strong>Training Club</strong> and
+          <strong>Match Logs</strong>. The folder with your logs opens.
+        </p>
+        <p class="help">
+          You can also open this folder on your computer and then the one of your profile, for example XKT:
+          <code>%USERPROFILE%\AppData\LocalLow\Mana Games\Tennis Elbow 4\Profiles</code>
         </p>
       </section>
     </div>
@@ -134,61 +119,34 @@ async function handleUpload(files: File[]) {
 }
 
 .upload-section {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 600px;
-  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--space-8);
 }
 
-.help-card {
-  margin-top: var(--space-6);
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-4);
-  max-width: 100%;
-  width: 100%;
-}
-
-.help-title {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-weight: var(--font-weight-bold);
-  margin-bottom: var(--space-3);
-  color: var(--color-text-primary);
-}
-
-.help-content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  font-size: var(--font-size-sm);
+.help {
+  margin-top: var(--space-3);
   color: var(--color-text-secondary);
 }
 
-.method p {
-    margin: var(--space-1) 0 0;
+.upload-section > div > .help {
+  margin-top: var(--space-6);
 }
 
-.method-label {
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-primary);
-}
-
-.method-note {
-    font-size: var(--font-size-xs);
-    font-style: italic;
-    margin-top: var(--space-1) !important;
+.help strong {
+  color: var(--color-text-primary);
 }
 
 code {
-    background: var(--color-bg-primary);
-    padding: 2px var(--space-2);
-    border-radius: var(--radius-sm);
-    font-family: var(--font-mono);
-    word-break: break-all;
+  display: block;
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
 }
 
 /* Analysis Results */

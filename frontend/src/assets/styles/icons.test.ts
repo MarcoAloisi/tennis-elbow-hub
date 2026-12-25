@@ -26,7 +26,6 @@ const ICONS: Record<string, string> = {
   Plus: 'add',
   RefreshCw: 'load again',
   Search: 'search',
-  Sparkles: 'written by AI',
   Star: 'rating',
   Trash2: 'delete',
   TriangleAlert: 'something went wrong',

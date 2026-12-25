@@ -13,48 +13,44 @@ const props = defineProps({
   category: {
     type: String,
     default: 'all'
-  },
-  displayMode: {
-    type: String,
-    default: 'list' // 'list' or 'grid'
   }
 })
 
 // Define stat categories
 const statCategories = {
   serve: [
-    { key: 'first_serve_in', label: '1st Serve %', format: 'rate_pct', path: 'serve', total: 'first_serve_total' },
+    { key: 'first_serve_in', label: '1st serves in', format: 'rate_pct', path: 'serve', total: 'first_serve_total' },
     { key: 'aces', label: 'Aces', format: 'num', path: 'serve' },
-    { key: 'double_faults', label: 'Double Faults', format: 'num', path: 'serve', lower: true },
-    { key: 'avg_first_serve_kmh', label: 'Avg 1st Serve (km/h)', format: 'speed', path: 'serve' },
-    { key: 'avg_second_serve_kmh', label: 'Avg 2nd Serve (km/h)', format: 'speed', path: 'serve' },
-    { key: 'fastest_serve_kmh', label: 'Fastest Serve (km/h)', format: 'speed', path: 'serve' }
+    { key: 'double_faults', label: 'Double faults', format: 'num', path: 'serve', lower: true },
+    { key: 'avg_first_serve_kmh', label: 'Average 1st serve', format: 'speed', path: 'serve' },
+    { key: 'avg_second_serve_kmh', label: 'Average 2nd serve', format: 'speed', path: 'serve' },
+    { key: 'fastest_serve_kmh', label: 'Fastest serve', format: 'speed', path: 'serve' }
   ],
   rally: [
-    { key: 'short_rallies_won', label: 'Short Rallies (<5)', format: 'rate_pct', path: 'rally', total: 'short_rallies_total' },
-    { key: 'normal_rallies_won', label: 'Medium Rallies (5-8)', format: 'rate_pct', path: 'rally', total: 'normal_rallies_total' },
-    { key: 'long_rallies_won', label: 'Long Rallies (>8)', format: 'rate_pct', path: 'rally', total: 'long_rallies_total' },
-    { key: 'avg_rally_length', label: 'Avg Rally Length', format: 'dec', path: 'rally' }
+    { key: 'short_rallies_won', label: 'Rallies under 5 shots won', format: 'rate_pct', path: 'rally', total: 'short_rallies_total' },
+    { key: 'normal_rallies_won', label: 'Rallies of 5 to 8 won', format: 'rate_pct', path: 'rally', total: 'normal_rallies_total' },
+    { key: 'long_rallies_won', label: 'Rallies over 8 won', format: 'rate_pct', path: 'rally', total: 'long_rallies_total' },
+    { key: 'avg_rally_length', label: 'Average rally length', format: 'dec', path: 'rally' }
   ],
   points: [
     { key: 'winners', label: 'Winners', format: 'num', path: 'points' },
-    { key: 'forced_errors', label: 'Forced Errors', format: 'num', path: 'points', lower: true },
-    { key: 'unforced_errors', label: 'Unforced Errors', format: 'num', path: 'points', lower: true },
-    { key: 'points_on_first_serve_won', label: '1st Serve Won %', format: 'rate_pct', path: 'points', total: 'points_on_first_serve_total' },
-    { key: 'points_on_second_serve_won', label: '2nd Serve Won %', format: 'rate_pct', path: 'points', total: 'points_on_second_serve_total' },
-    { key: 'return_points_won', label: 'Return Points Won', format: 'rate_pct', path: 'points', total: 'return_points_total' },
-    { key: 'return_winners', label: 'Return Winners', format: 'num', path: 'points' },
-    { key: 'net_points_won', label: 'Net Points Won', format: 'rate_pct', path: 'points', total: 'net_points_total' },
-    { key: 'total_points_won', label: 'Total Points Won', format: 'num', path: 'points' }
+    { key: 'forced_errors', label: 'Forced errors', format: 'num', path: 'points', lower: true },
+    { key: 'unforced_errors', label: 'Unforced errors', format: 'num', path: 'points', lower: true },
+    { key: 'points_on_first_serve_won', label: '1st serve points won', format: 'rate_pct', path: 'points', total: 'points_on_first_serve_total' },
+    { key: 'points_on_second_serve_won', label: '2nd serve points won', format: 'rate_pct', path: 'points', total: 'points_on_second_serve_total' },
+    { key: 'return_points_won', label: 'Return points won', format: 'rate_pct', path: 'points', total: 'return_points_total' },
+    { key: 'return_winners', label: 'Return winners', format: 'num', path: 'points' },
+    { key: 'net_points_won', label: 'Net points won', format: 'rate_pct', path: 'points', total: 'net_points_total' },
+    { key: 'total_points_won', label: 'Total points won', format: 'num', path: 'points' }
   ],
   break_points: [
-    { key: 'break_points_won', label: 'Break Points Won', format: 'rate_pct', path: 'break_points', total: 'break_points_total' },
-    { key: 'break_games_won', label: 'Breaks / Games', format: 'rate_pct', path: 'break_points', total: 'break_games_total' }, 
-    { key: 'set_points_saved', label: 'Set Points Saved', format: 'num', path: 'break_points' },
-    { key: 'match_points_saved', label: 'Match Points Saved', format: 'num', path: 'break_points' }
+    { key: 'break_points_won', label: 'Break points won', format: 'rate_pct', path: 'break_points', total: 'break_points_total' },
+    { key: 'break_games_won', label: 'Return games won', format: 'rate_pct', path: 'break_points', total: 'break_games_total' },
+    { key: 'set_points_saved', label: 'Set points saved', format: 'num', path: 'break_points' },
+    { key: 'match_points_saved', label: 'Match points saved', format: 'num', path: 'break_points' }
   ],
   general: [
-    { key: 'elo_diff', label: 'ELO Change', format: 'dec', path: 'general' }
+    { key: 'elo_diff', label: 'ELO change', format: 'num', path: 'general' }
   ]
 }
 
@@ -94,17 +90,8 @@ function formatValue(player, stat) {
     case 'ratio':
       return total ? `${r(val)}/${r(total)}` : r(val).toString()
     case 'rate_pct':
-      if (!total) {
-          if (stat.total && !player[stat.path]?.[stat.total]) {
-              return `${val.toFixed(1)}%`
-          }
-          return r(val).toString()
-      }
-      const totalVal = player[stat.path]?.[stat.total] || 0
-      if (!totalVal) return `${val.toFixed(1)}%`
-      
-      const pct = totalVal > 0 ? Math.round((val / totalVal) * 100) : 0
-      return `${r(val)}/${r(totalVal)} (${pct}%)`
+      if (!total) return val ? `${val.toFixed(1)}%` : '0/0'
+      return `${r(val)}/${r(total)} (${Math.round((val / total) * 100)}%)`
     case 'dec':
       return val.toFixed(1)
     case 'num':
@@ -157,231 +144,72 @@ function isWinner(stat) {
   return { p1: v1 > v2, p2: v2 > v1 }
 }
 
-// Get color class for percentage values based on ranges
-// Get color class for percentage values based on ranges
-function getPercentClass(player, stat) {
-  // Disable percentage coloring in comparison mode (Match Detail)
-  // User requested only "Winner" green highlight for match details
-  if (isComparison.value) return ''
-
-  // Only apply to percentage-type stats
-  if (stat.format !== 'rate_pct' && stat.format !== 'pct') return ''
-  
-  const v = getValue(player, stat)
-  const t = getTotal(player, stat)
-  
-  let pct = v
-  if (t && t > 0) {
-    pct = (v / t) * 100
-  }
-  
-  if (isNaN(pct)) return ''
-  if (pct <= 30) return 'pct-danger'
-  if (pct < 50) return 'pct-warning'
-  if (pct <= 60) return 'pct-neutral'
-  if (pct < 90) return 'pct-good'
-  return 'pct-excellent'
-}
 </script>
 
 <template>
-  <div class="stats-table" :class="[{ 'single-col': !isComparison }, displayMode]">
-    <div 
-      v-for="stat in displayStats" 
-      :key="stat.key"
-      class="stats-row"
-      :class="{ 'card-item': displayMode === 'grid' }"
-    >
-      <!-- Comparison View (Normal) -->
-      <template v-if="displayMode === 'list'">
-           <div 
-             class="stats-value left"
-             :class="[isComparison && isWinner(stat).p1 ? 'winner' : '', getPercentClass(player1, stat)]"
-           >
-             {{ formatValue(player1, stat) }}
-           </div>
-           <div class="stats-label">
-             {{ stat.label }}
-           </div>
-           <div 
-             v-if="isComparison"
-             class="stats-value right"
-             :class="[isComparison && isWinner(stat).p2 ? 'winner' : '', getPercentClass(player2, stat)]"
-           >
-             {{ formatValue(player2, stat) }}
-           </div>
-        </template>
-
-       <!-- Grid View (Cards) -->
-       <template v-else>
-           <div class="card-label">{{ stat.label }}</div>
-           <div class="card-values">
-               <div class="p1-value" :class="[isComparison && isWinner(stat).p1 ? 'winner' : '', getPercentClass(player1, stat)]">
-                   <small v-if="isComparison">You</small>
-                   <span>{{ formatValue(player1, stat) }}</span>
-               </div>
-               <div v-if="isComparison" class="vs-divider">vs</div>
-               <div v-if="isComparison" class="p2-value" :class="[isComparison && isWinner(stat).p2 ? 'winner' : '', getPercentClass(player2, stat)]">
-                   <small>{{ player2.name || 'Opponent' }}</small>
-                   <span>{{ formatValue(player2, stat) }}</span>
-               </div>
-           </div>
-       </template>
+  <div class="stats-table" :class="{ 'single-col': !isComparison }">
+    <div v-for="stat in displayStats" :key="stat.key" class="stats-row">
+      <div class="stats-value left" :class="{ winner: isWinner(stat).p1 }">{{ formatValue(player1, stat) }}</div>
+      <div class="stats-label">{{ stat.label }}</div>
+      <div v-if="isComparison" class="stats-value right" :class="{ winner: isWinner(stat).p2 }">{{ formatValue(player2, stat) }}</div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.stats-table {
-  display: flex;
-  flex-direction: column;
-}
-
-/* List Mode */
-.stats-table.list .stats-row {
+.stats-row {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 1fr 176px 1fr;
   gap: var(--space-4);
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--color-border);
-  transition: background-color var(--transition-fast);
 }
 
-.stats-table.list.single-col .stats-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: var(--space-3) var(--space-6);
-}
-
-.stats-table.list.single-col .stats-label {
-    text-align: left;
-    min-width: 0;
-    color: var(--color-text-primary);
-    font-weight: var(--font-weight-medium);
-}
-
-.stats-table.list.single-col .stats-value.left {
-    text-align: right;
-    width: auto;
-    margin: 0;
-    font-weight: var(--font-weight-bold);
-    color: var(--color-text-primary);
-}
-
-.stats-table.list .stats-row:last-child {
+.stats-row:last-child {
   border-bottom: none;
 }
 
-/* Grid Mode */
-.stats-table.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: var(--space-4);
-}
-
-.stats-table.grid .stats-row.card-item {
-    display: flex;
-    flex-direction: column;
-    padding: var(--space-4);
-    background: var(--color-bg-card);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    gap: var(--space-3);
-    align-items: center;
-    text-align: center;
-}
-
-.card-label {
-    font-size: var(--font-size-xs);
-    text-transform: uppercase;
-    letter-spacing: var(--letter-spacing-wide);
-    color: var(--color-text-muted);
-    font-weight: var(--font-weight-bold);
-}
-
-.card-values {
-    display: flex;
-    align-items: baseline; /* Align by baseline for better text flow */
-    justify-content: center;
-    gap: var(--space-4);
-    width: 100%;
-}
-
-.p1-value, .p2-value {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    font-family: var(--font-mono);
-    font-weight: var(--font-weight-bold);
-    font-size: var(--font-size-base); /* Reduced from lg to prevent overflow */
-}
-
-.p1-value small, .p2-value small {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    font-weight: var(--font-weight-normal);
-    margin-bottom: 2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 80px; /* Constrain name width */
-}
-
-.vs-divider {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
-    align-self: center;
-}
-
-/* Common Value Styles */
 .stats-value {
   font-weight: var(--font-weight-medium);
-  color: var(--color-text-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .stats-value.left {
   text-align: right;
 }
 
-.stats-value.right {
-  text-align: left;
-}
-
-.stats-value.winner, .p1-value.winner, .p2-value.winner span {
+.stats-value.winner {
   color: var(--color-win);
   font-weight: var(--font-weight-bold);
 }
 
 .stats-label {
   text-align: center;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
-  min-width: 160px;
 }
 
-/* Percentage Color Classes */
-.pct-danger {
-    color: var(--color-pct-danger) !important;
+/* One player: name and number side by side, in as many columns as fit */
+.single-col {
+  columns: 320px;
+  column-gap: var(--space-8);
 }
 
-.pct-warning {
-    color: var(--color-pct-warning) !important;
+.single-col .stats-row {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--space-2) 0;
+  break-inside: avoid;
 }
 
-.pct-neutral {
-    color: var(--color-text-primary) !important;
-}
-
-.pct-good {
-    color: var(--color-pct-good) !important;
-}
-
-.pct-excellent {
-    color: var(--color-pct-excellent) !important;
-}
-
-.pct-excellent {
-    color: var(--color-pct-excellent) !important;
+@media (max-width: 480px) {
+  .stats-row {
+    grid-template-columns: 1fr 110px 1fr;
+    gap: var(--space-2);
+    padding: var(--space-3) 0;
+    font-size: var(--font-size-sm);
+  }
 }
 </style>

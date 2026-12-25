@@ -49,6 +49,15 @@ const props = defineProps({
 
 const selectedChart = ref(props.chartType)
 
+const AXES = {
+  'Serve power': 'Average and fastest serve speed',
+  'Serve accuracy': '1st serves in and 2nd serve points won, minus double faults',
+  'Consistency': 'Winners against errors',
+  'Net game': 'Net points won, counting less with few of them',
+  'Rallies': 'Rallies won, the long ones counting more',
+  'Pressure points': 'Break points and return points won',
+}
+
 // Helper to get CSS variable value
 function getThemeColor(variable) {
   const styles = getComputedStyle(document.documentElement)
@@ -167,7 +176,7 @@ const radarData = computed(() => {
     return Math.min(100, Math.max(0, score))
   }
 
-  const labels = ['Serve Power', 'Serve Accuracy', 'Consistency', 'Net Game', 'Rally Resilience', 'Pressure Points']
+  const labels = Object.keys(AXES)
   
   const p1Values = [
     calcPower(p1),
@@ -213,6 +222,7 @@ const radarData = computed(() => {
         backgroundColor: hexToRgba(primaryColor, 0.2),
         borderColor: primaryColor,
         borderWidth: 2,
+        pointStyle: 'rect',
         pointBackgroundColor: primaryColor
       },
       {
@@ -222,6 +232,7 @@ const radarData = computed(() => {
         borderColor: secondaryColor,
         borderDash: [5, 5],
         borderWidth: 2,
+        pointStyle: 'rect',
         pointBackgroundColor: secondaryColor
       }
     ]
@@ -237,7 +248,7 @@ const barData = computed(() => {
   const secondaryColor = getThemeColor('--color-player-2')
 
   return {
-    labels: ['Winners', 'Aces', 'Break Pts', 'Net Pts'],
+    labels: ['Winners', 'Aces', 'Break points won', 'Net points won'],
     datasets: [
       {
         label: p1.name || 'Player 1',
@@ -325,39 +336,13 @@ const barOptions: any = {
     <div class="content-grid">
       <!-- Legend / Explainer (Only for Radar) -->
       <div v-if="selectedChart === 'radar'" class="chart-legend">
-        <h3>How it Works</h3>
-        <ul class="legend-list">
-          <li>
-            <span class="label">Serve Power</span>
-            <span class="desc">Weighted Speed Index</span>
-            <span class="formula">((Avg/210)*70) + ((Pk/230)*30)</span>
-          </li>
-          <li>
-            <span class="label">Serve Accuracy</span>
-            <span class="desc">Reliability & Discipline</span>
-            <span class="formula">((1st*0.6)+(2nd*0.4)) - (DF/Pts*100)</span>
-          </li>
-          <li>
-            <span class="label">Consistency</span>
-            <span class="desc">Point Ending Efficiency</span>
-            <span class="formula">Win / (Win + UE + 0.25*FE)</span>
-          </li>
-          <li>
-            <span class="label">Net Game</span>
-            <span class="desc">Success Rate with Volume Penalty</span>
-            <span class="formula">Net% * Vol_Coef (0.5, 1.0, 1.1)</span>
-          </li>
-          <li>
-            <span class="label">Rally Resilience</span>
-            <span class="desc">All-Range Domination</span>
-            <span class="formula">(Sht*0.2) + (Med*0.4) + (Lng*0.4)</span>
-          </li>
-          <li>
-            <span class="label">Pressure Points</span>
-            <span class="desc">Clutch & Mental Toughness</span>
-            <span class="formula">(BP*0.5) + (Ret*0.3) + Bonus(+5)</span>
-          </li>
-        </ul>
+        <h3>What each axis measures</h3>
+        <dl>
+          <div v-for="(text, label) in AXES" :key="label">
+            <dt>{{ label }}</dt>
+            <dd>{{ text }}</dd>
+          </div>
+        </dl>
       </div>
 
       <!-- Charts -->
@@ -378,13 +363,6 @@ const barOptions: any = {
 </template>
 
 <style scoped>
-.stats-chart {
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  padding: var(--space-6);
-}
-
 .header-row {
   display: flex;
   margin-bottom: var(--space-6);
@@ -406,41 +384,22 @@ const barOptions: any = {
   flex: 1;
   min-width: 200px;
   max-width: 300px;
-  background: var(--color-bg-secondary);
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-}
-
-.chart-legend h3 {
-  color: var(--color-text-secondary);
-  margin-bottom: var(--space-3);
-}
-
-.legend-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.legend-list li {
-  display: flex;
-  flex-direction: column;
-}
-
-.legend-list .label {
-  font-weight: var(--font-weight-semibold);
   font-size: var(--font-size-sm);
-  color: var(--color-text-primary);
 }
 
-.legend-list .desc {
-  font-size: var(--font-size-xs);
+.chart-legend dl {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.chart-legend dt {
+  font-weight: var(--font-weight-semibold);
+}
+
+.chart-legend dd {
+  margin: 0;
   color: var(--color-text-secondary);
-  margin-top: 2px;
 }
 
 .chart-container {

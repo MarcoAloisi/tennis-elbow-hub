@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { surfaceLabel } from '@/utils/surface'
 import GameLogButton from './GameLogButton.vue'
 import type { ResultEntry } from '@/composables/useResults'
 import type { MatchRef } from '@/stores/scores'
 
 const props = defineProps<{ result: ResultEntry }>()
 const emit = defineEmits<{ 'open-match-detail': [match: MatchRef] }>()
+
+const MODS: Record<string, string> = { xkt: 'XKT', wtsl: 'WTSL', vanilla: 'Vanilla' }
+
+// The same words as on the live cards.
+const surface = computed(() => {
+  const name = props.result.surface
+  return name ? surfaceLabel({ surface_name: name, surface_display: name }) : ''
+})
 
 const players = computed<[string, string] | null>(() => {
   const parts = props.result.match_name.split(' vs ')
@@ -26,49 +35,39 @@ function openGameLog() {
   <div class="result-card">
     <div class="result-players">
       <template v-if="players">
-        <span :class="{ winner: result.winner === players[0] }">{{ players[0] }}</span>
-        <span class="vs">vs</span>
-        <span :class="{ winner: result.winner === players[1] }">{{ players[1] }}</span>
+        <span :class="{ winner: result.winner === players[0] }">{{ players[0] }} <small v-if="result.p1_elo">{{ result.p1_elo }}</small></span>
+        <span :class="{ winner: result.winner === players[1] }">{{ players[1] }} <small v-if="result.p2_elo">{{ result.p2_elo }}</small></span>
       </template>
       <span v-else>{{ result.match_name }}</span>
     </div>
-
-    <div class="result-meta">
-      <span v-if="result.score" class="result-score">{{ result.score }}</span>
-      <span v-if="result.surface" class="footer-tag">{{ result.surface }}</span>
-      <span v-if="result.mod" class="footer-tag mod-tag">{{ result.mod }}</span>
-      <span v-if="result.p1_elo || result.p2_elo" class="footer-tag">
-        {{ result.p1_elo ?? '?' }} / {{ result.p2_elo ?? '?' }}
-      </span>
-      <GameLogButton v-if="players" class="log-btn" :match-name="result.match_name" @click="openGameLog" />
-    </div>
+    <span class="result-score">{{ result.score }}</span>
+    <span class="result-surface">{{ surface }}</span>
+    <span class="result-mod">{{ MODS[result.mod ?? ''] ?? result.mod }}</span>
+    <GameLogButton v-if="players" class="log-btn" :match-name="result.match_name" @click="openGameLog" />
   </div>
 </template>
 
 <style scoped>
 .result-card {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px 130px 72px 110px;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  column-gap: var(--space-4);
+  min-height: 56px;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
 }
 
 .result-players {
-  display: flex;
-  flex-wrap: wrap;
-  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
-  align-items: center;
-  gap: var(--space-2);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
 }
 
 .result-players .winner {
@@ -76,42 +75,20 @@ function openGameLog() {
   font-weight: var(--font-weight-bold);
 }
 
-.vs {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+.result-players small {
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-normal);
-  text-transform: uppercase;
-}
-
-.result-meta {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
+  color: var(--color-text-muted);
 }
 
 .result-score {
-  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-text-secondary);
-}
-
-.footer-tag {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-  background: var(--color-bg-secondary);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-sm);
-  font-weight: var(--font-weight-semibold);
-}
-
-.mod-tag {
   color: var(--color-text-primary);
-  text-transform: uppercase;
 }
 
 .log-btn {
-  min-height: 32px;
+  justify-self: end;
+  min-height: 36px;
   padding: 0 var(--space-3);
 }
 
@@ -129,6 +106,19 @@ function openGameLog() {
 }
 
 .result-card:has(.log-btn):hover {
-  border-color: var(--color-border-hover);
+  background: var(--color-bg-secondary);
+}
+
+@media (max-width: 768px) {
+  .result-card {
+    grid-template-columns: auto auto 1fr auto;
+    row-gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .result-players {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>

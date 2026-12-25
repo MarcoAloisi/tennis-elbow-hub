@@ -15,3 +15,10 @@ export function surfaceOf(server: { surface_name?: string; surface_display?: str
   // any other name it cannot identify.
   return (match as Surface) ?? (server.surface_display === 'Hard Court' ? 'hard' : 'unknown')
 }
+
+/** What people read. A court the site does not know keeps its own name, with spaces: NewLineSynthetic. */
+export function surfaceLabel(server: { surface_name?: string; surface_display?: string }): string {
+  const surface = surfaceOf(server)
+  if (surface === 'unknown' && server.surface_display) return server.surface_display.replace(/([a-z])([A-Z])/g, '$1 $2')
+  return surface.charAt(0).toUpperCase() + surface.slice(1)
+}

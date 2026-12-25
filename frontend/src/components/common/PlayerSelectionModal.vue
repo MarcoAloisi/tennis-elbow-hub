@@ -49,16 +49,13 @@ function confirm() {
 const sortedPlayers = computed(() => {
     return [...props.players].sort((a, b) => b.count - a.count)
 })
-
-const title = computed(() => props.initialSelected.length > 0 ? 'Manage Identity' : 'Who are you?')
-const subtitle = computed(() => props.initialSelected.length > 0 ? 'Update the player name(s) that represent YOU.' : 'Select the player name(s) that represent YOU in the logs.')
 </script>
 
 <template>
   <div v-if="isOpen" class="modal-overlay">
     <div id="player-selection-modal" class="modal-content" role="dialog" aria-modal="true" aria-labelledby="player-selection-title">
-      <h2 id="player-selection-title">{{ title }}</h2>
-      <p class="subtitle">{{ subtitle }}</p>
+      <h2 id="player-selection-title">Which player are you?</h2>
+      <p class="subtitle">Select every name you have played with.</p>
       
       <div class="players-list">
         <button
@@ -81,16 +78,9 @@ const subtitle = computed(() => props.initialSelected.length > 0 ? 'Update the p
         </button>
       </div>
 
-      <div class="actions">
-        <!-- <button class="btn btn-secondary" @click="emit('cancel')">Cancel</button> -->
-        <button 
-          class="btn btn-primary" 
-          :disabled="selectedPlayers.length === 0"
-          @click="confirm"
-        >
-          Confirm Identity
-        </button>
-      </div>
+      <button class="btn btn-primary" :disabled="selectedPlayers.length === 0" @click="confirm">
+        Show my statistics
+      </button>
     </div>
   </div>
 </template>
@@ -127,13 +117,11 @@ const subtitle = computed(() => props.initialSelected.length > 0 ? 'Update the p
 
 h2 {
     margin-bottom: var(--space-2);
-    text-align: center;
 }
 
 .subtitle {
-    color: var(--color-text-muted);
-    text-align: center;
-    margin-bottom: var(--space-6);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-4);
 }
 
 .players-list {
@@ -200,12 +188,6 @@ h2 {
     height: 20px;
     border: 2px solid var(--color-text-muted);
     border-radius: var(--radius-sm);
-}
-
-.actions {
-    display: flex;
-    justify-content: center;
-    gap: var(--space-4);
 }
 
 .btn {

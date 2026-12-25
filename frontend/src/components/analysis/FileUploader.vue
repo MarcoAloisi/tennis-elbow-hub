@@ -108,16 +108,6 @@ function clearSelection() {
   }
 }
 
-// Format file size
-function formatSize(bytes: number) {
-  if (bytes < 1024) return bytes + ' B'
-  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB'
-  return (bytes / (1024 * 1024)).toFixed(1) + ' MB'
-}
-
-const totalSize = () => {
-  return selectedFiles.value.reduce((sum, f) => sum + f.size, 0)
-}
 </script>
 
 <template>
@@ -151,17 +141,10 @@ const totalSize = () => {
       
       <template v-else>
         <div class="files-preview" @click.stop>
-          <div class="files-header">
-            <span class="files-count">{{ selectedFiles.length }} file{{ selectedFiles.length > 1 ? 's' : '' }} selected</span>
-            <span class="files-total-size">{{ formatSize(totalSize()) }}</span>
-          </div>
           <div class="files-list">
             <div v-for="(file, index) in selectedFiles" :key="file.name + file.size" class="file-item">
               <FileText class="file-icon" :size="16" aria-hidden="true" />
-              <div class="file-info">
-                <span class="file-name">{{ file.name }}</span>
-                <span class="file-size">{{ formatSize(file.size) }}</span>
-              </div>
+              <span class="file-name">{{ file.name }}</span>
               <button 
                 class="file-remove" 
                 @click.stop="removeFile(index)"
@@ -191,7 +174,7 @@ const totalSize = () => {
         @click="clearSelection"
         :disabled="isLoading"
       >
-        Clear All
+        Clear
       </button>
       <button 
         class="btn btn-primary btn-lg upload-btn"
@@ -199,7 +182,7 @@ const totalSize = () => {
         @click="uploadFiles"
       >
         <span v-if="isLoading" class="spinner"></span>
-        {{ isLoading ? 'Analyzing...' : `Analyze ${selectedFiles.length} File${selectedFiles.length > 1 ? 's' : ''}` }}
+        {{ isLoading ? 'Analyzing…' : `Analyze ${selectedFiles.length} file${selectedFiles.length > 1 ? 's' : ''}` }}
       </button>
     </div>
   </div>
@@ -266,25 +249,6 @@ const totalSize = () => {
   width: 100%;
 }
 
-.files-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.files-count {
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-sm);
-}
-
-.files-total-size {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
-}
-
 .files-list {
   display: flex;
   flex-direction: column;
@@ -317,27 +281,16 @@ const totalSize = () => {
   transition: background-color var(--transition-fast);
 }
 
-.file-info {
-  flex: 1;
-  text-align: left;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
 .file-name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
   font-weight: var(--font-weight-medium);
   color: var(--color-text-primary);
   font-size: var(--font-size-sm);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.file-size {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
 }
 
 .file-remove {
